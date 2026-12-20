@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Медиатека · AMISCat</title>
+  <meta name="theme-color" content="#0b1220">
+  <link rel="icon" href="../media/amiscat-seal.png">
+  <link rel="stylesheet" href="library.css">
+  <script defer src="library.js"></script>
+</head>
+<body>
+  <header>
+    <a class="logo" href="../#home"><img src="../media/amiscat-seal.png" width="40" height="40" alt="">AMISCat</a>
+    <nav><a href="../#music" data-text="music">Музыка</a><a href="../#books" data-text="books">Книги</a><a href="../support/" data-text="support" target="_top">Поддержать</a></nav>
+    <div class="lang"><button lang="ru" aria-pressed="true">RU</button><button lang="en">EN</button><button lang="pl">PL</button></div>
+  </header>
+  <main>
+    <div class="intro">
+      <div><h1 data-text="library">Медиатека</h1>
+      <div class="links"><a href="https://open.spotify.com/artist/5DAtpVsHCNoIqowCxkjUkh" target="_blank" rel="noopener">Spotify ↗</a>
+      <a href="https://music.yandex.ru/artist/26474471" target="_blank" rel="noopener" data-text="yandex">Яндекс Музыка ↗</a></div></div>
+      <img src="../media/cat-companion.webp" alt="">
+    </div>
+    <div class="columns">
+      <section><h2><span data-text="music">Музыка</span><small>S‑94</small></h2>
+        <ol id="tracks"></ol>
+        <a id="fallback" data-text="all" href="../#music">Открыть плеер</a>
+      </section>
+      <section><h2><span data-text="books">Книги</span><small>V.V.V.</small></h2>
+        <div id="books"></div>
+        <noscript><a href="../#books">Книги</a></noscript>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

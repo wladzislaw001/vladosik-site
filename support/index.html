@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090e18">
+  <meta name="robots" content="noindex">
+  <title>Поддержать автора · AMISCat</title>
+  <meta name="description" content="Личная поддержка автора AMISCat. Книги V.V.V., музыка S-94 и интерактивные проекты Владислава.">
+  <meta property="og:title" content="AMISCat · Поддержать автора · Wesprzyj autora">
+  <meta property="og:description" content="Uladzislau Vandzich · V.V.V. · S-94 · WorkHub">
+  <meta property="og:image" content="https://wladzislaw001.github.io/vladosik-site/support/heart.webp">
+  <meta property="og:image:width" content="1672">
+  <meta property="og:image:height" content="941">
+  <link rel="icon" href="../media/amiscat.webp">
+  <link rel="preload" href="heart.webp" as="image">
+  <link rel="stylesheet" href="support.css">
+  <script defer src="support.js"></script>
+</head>
+<body>
+  <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="heart" viewBox="0 0 24 24"><path d="M12 21C10 19 2 14 2 8a5.5 5.5 0 0 1 10-3 5.5 5.5 0 0 1 10 3c0 6-8 11-10 13Z"/></symbol>
+    <symbol id="qr" viewBox="0 0 24 24"><path d="M3 3h6v6H3zM15 3h6v6h-6zM3 15h6v6H3zM14 14h3v3h-3zM21 14v3m-7 4h3m4-1v1"/></symbol>
+    <symbol id="mail" viewBox="0 0 24 24"><rect x="2" y="4.5" width="20" height="15" rx="3"/><path d="m3 6 9 7 9-7"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2.5"/><path d="M15 4.5a2 2 0 0 0-2-2H5A2.5 2.5 0 0 0 2.5 5v8a2 2 0 0 0 2 2"/></symbol>
+    <symbol id="share" viewBox="0 0 24 24"><circle cx="5" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8 10.5 7-4M8 13.5l7 4"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+  </svg>
+  <header>
+    <div class="mast">
+      <a class="brand" href="../#home"><img src="../media/amiscat-seal.png" alt="" width="38" height="38">AMISCat</a>
+      <nav aria-label="AMISCat">
+        <a href="../#home" data-i="home">Главная</a>
+        <a href="../#books" data-i="books">Книги</a>
+        <a href="../#music" data-i="music">Музыка</a>
+        <a href="../workhub/index.html" data-workhub>WorkHub</a>
+        <a href="../72/#ru" data-game>72h</a>
+      </nav>
+      <div class="langs" role="group" aria-label="Language">
+        <button lang="ru" data-lang="ru" aria-pressed="true" aria-label="Русский">RU</button>
+        <button lang="en" data-lang="en" aria-pressed="false" aria-label="English">EN</button>
+        <button lang="pl" data-lang="pl" aria-pressed="false" aria-label="Polski">PL</button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <section class="hero" aria-labelledby="title">
+      <div class="art">
+        <div class="scene">
+          <img src="heart.webp" alt="Кот AMISCat держит светящееся сердце над раскрытой книгой" data-alt="cat" width="1672" height="941" fetchpriority="high">
+          <span class="glow"></span>
+        </div>
+      </div>
+      <div class="wrap">
+        <div class="intro">
+          <div class="signature">V.V.V.
+            <svg aria-hidden="true" viewBox="0 0 85 30" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
+              <path d="M2 14v2m5-4v6m5-8v10m5-6v2m5-10v18m5-14v10m5-8v6m5-16v26m5-20v14m5-18v22m5-13v4m5-7v10m5-13v16m5-11v6m5-8v10m5-7v4m5-3v2"/>
+            </svg>
+            S-94
+          </div>
+          <h1 id="title"><span data-i="first">Поддержать</span> <em data-i="second">автора</em></h1>
+          <p data-i="intro">Я Владислав. Пишу книги под именем V.V.V., выпускаю музыку как S-94 и создаю WorkHub.</p>
+          <p data-i="why">Ваша поддержка помогает мне оплачивать повседневные расходы и оставлять время на новые главы, записи и разработку.</p>
+          <div class="actions">
+            <a class="primary" id="transfer" href="https://revolut.me/uladzislauv94" target="_blank" rel="noopener noreferrer">
+              <svg aria-hidden="true"><use href="#heart"/></svg><span data-i="donate">Поддержать через Revolut</span>
+            </a>
+            <button class="outline" data-open="scan" aria-haspopup="dialog">
+              <svg aria-hidden="true"><use href="#qr"/></svg><span data-i="qr">QR-код</span>
+            </button>
+          </div>
+          <p class="fine" data-i="once">Разовый перевод. Сумму вы выбираете в Revolut.</p>
+          <button class="patron text-link" data-open="patronage" aria-haspopup="dialog">
+            <svg aria-hidden="true"><use href="#mail"/></svg><span data-i="patron">Обсудить регулярную поддержку</span>
+          </button>
+        </div>
+      </div>
+    </section>
+    <section class="works wrap" aria-labelledby="what">
+      <div class="note">
+        <h2 id="what" data-i="what">Над чем я работаю</h2>
+        <div class="choices" role="group" aria-labelledby="what">
+          <button data-work="pages" aria-pressed="true" data-i="books">Книги</button>
+          <button data-work="sound" aria-pressed="false" data-i="music">Музыка</button>
+          <button data-work="code" aria-pressed="false">WorkHub</button>
+        </div>
+        <div aria-live="polite" aria-atomic="true">
+          <p id="story">В «Жизни в рассрочку» у мужчины на кассе не проходит оплата. Из этой сцены выросла история для двоих «72 часа без денег». Её можно пройти на одном телефоне.</p>
+          <div class="links"><a id="work-link" href="../#books">Читать книги</a><a id="extra" href="../72/#pair-ru">Играть вдвоём</a></div>
+        </div>
+      </div>
+      <div class="works-art" aria-hidden="true">
+        <div class="covers" id="pages">
+          <img src="../media/threshold.jpg" alt=""><img src="../media/alive.jpg" alt=""><img src="../media/installments.jpg" alt="">
+        </div>
+        <div id="sound" hidden><span class="vinyl"></span><img src="../media/s94.jpg" alt=""></div>
+        <div id="code" hidden><img src="../media/work-code.webp" alt=""></div>
+      </div>
+    </section>
+    <section class="share">
+      <div class="wrap">
+        <div>
+          <h2 data-i="shareTitle">Поделиться с друзьями</h2>
+          <p data-i="shareWhy">Иногда новый читатель или слушатель появляется благодаря одному сообщению. Спасибо, что рассказываете обо мне.</p>
+        </div>
+        <button class="outline" id="share-page"><svg aria-hidden="true"><use href="#share"/></svg><span data-i="share">Поделиться страницей</span></button>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <a class="brand" href="../#home"><img src="../media/amiscat-seal.png" alt="" width="34" height="34">AMISCat</a>
+    <span>Uladzislau Vandzich · V.V.V. / S-94</span>
+    <a href="mailto:hello.s94.vvv@gmail.com" class="email">hello.s94.vvv@gmail.com</a>
+  </footer>
+  <dialog id="scan" aria-labelledby="scan-title">
+    <button class="close" data-close data-label="close" aria-label="Закрыть"><svg aria-hidden="true"><use href="#close"/></svg></button>
+    <h2 data-i="scan" id="scan-title">Перевод в Revolut</h2>
+    <p data-i="scanHelp">Наведите камеру телефона на QR-код. Перед переводом проверьте получателя и сумму в Revolut.</p>
+    <img class="qr-image" src="revolut.svg" alt="Revolut @uladzislauv94" width="232" height="232">
+    <a href="https://revolut.me/uladzislauv94" target="_blank" rel="noopener noreferrer" class="pay-url">https://revolut.me/uladzislauv94</a>
+    <button class="outline copy" data-copy="pay"><svg aria-hidden="true"><use href="#copy"/></svg><span data-i="copyPay">Скопировать ссылку на перевод</span></button>
+  </dialog>
+  <dialog id="patronage" aria-labelledby="patron-title">
+    <button class="close" data-close data-label="close" aria-label="Закрыть"><svg aria-hidden="true"><use href="#close"/></svg></button>
+    <h2 id="patron-title" data-i="regular">Регулярная поддержка</h2>
+    <p data-i="regularHelp">Напишите мне, если хотите помогать регулярно. Сумму и сроки обсудим лично. Автоматических списаний нет.</p>
+    <label for="letter" data-i="letter">Текст письма можно изменить</label>
+    <textarea id="letter" rows="5" maxlength="900"></textarea>
+    <a id="write" class="primary" href="mailto:hello.s94.vvv@gmail.com"><svg aria-hidden="true"><use href="#mail"/></svg><span data-i="compose">Открыть в почте</span></a>
+    <p data-i="fallback" class="fine">Если почта не открылась, скопируйте адрес и текст.</p>
+    <div class="email">hello.s94.vvv@gmail.com</div>
+    <div class="line"><button class="text-link copy" data-copy="mail" data-i="copyMail">Копировать адрес</button><button class="text-link copy" data-copy="body" data-i="copyText">Копировать текст</button></div>
+  </dialog>
+  <dialog id="send" aria-labelledby="share-heading">
+    <button class="close" data-close data-label="close" aria-label="Закрыть"><svg aria-hidden="true"><use href="#close"/></svg></button>
+    <h2 data-i="share" id="share-heading">Поделиться страницей</h2>
+    <label for="share-url" data-i="url">Ссылка на эту страницу</label>
+    <textarea id="share-url" rows="3" readonly></textarea>
+    <button class="primary copy" data-copy="url"><svg aria-hidden="true"><use href="#copy"/></svg><span data-i="copyUrl">Скопировать ссылку</span></button>
+    <a class="text-link" id="share-mail" href="mailto:"><svg aria-hidden="true"><use href="#mail"/></svg><span data-i="byMail">Отправить по почте</span></a>
+  </dialog>
+</body>
+</html>

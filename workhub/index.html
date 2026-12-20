@@ -1,0 +1,1403 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WorkHub — AMISCat</title><style>:root{--brand:#7c3aed;--accent:#06b6d4;--ink:#e6ebff;--muted:#b9c3e2;--bg:#0a0f1e}
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);overflow-x:hidden}
+#bgfx{position:fixed;inset:0;z-index:-1;background:#070b18}
+a{text-decoration:none;color:var(--ink)} .muted{color:var(--muted)} .small{font-size:.88rem}
+.container{max-width:1140px;margin:0 auto;padding:24px}
+.row{display:flex}.between{justify-content:space-between}.center{align-items:center}.wrap{flex-wrap:wrap}
+.gap-12{gap:12px}.gap-16{gap:16px}.gap-24{gap:24px}.gap-32{gap:32px}
+.col{flex:1 1 380px}
+.top{position:sticky;top:0;z-index:20;background:linear-gradient(180deg,rgba(10,15,30,.85),rgba(10,15,30,.35));backdrop-filter:blur(10px);border-bottom:1px solid #1a2340}
+.demo-banner{font-size:.9rem;text-align:center;padding:8px 12px;background:linear-gradient(90deg,#7c3aed33,#06b6d433);border-top:1px solid #1a2340;border-bottom:1px solid #1a2340}
+.brand{font-weight:900;letter-spacing:.3px}
+.nav a{padding:10px 8px;border-radius:12px}.nav a:hover{background:#ffffff18}
+.lang button{border:1px solid #293255;background:#0c1122;color:#e7ecff;border-radius:10px;padding:8px 12px;cursor:pointer}
+.lang button.active{background:linear-gradient(135deg,var(--brand),var(--accent));border-color:transparent;color:#fff}
+.btn{padding:10px 14px;border-radius:12px;border:1px solid #2a3458;background:#0c1122}
+.btn.primary{background:linear-gradient(135deg,var(--brand),var(--accent));border-color:transparent;color:#fff}
+.btn.ghost{border-color:#33406b;background:#0c1122;color:#dfe7ff}
+.btn.pill{border-radius:999px}
+.btn.tiny{padding:8px 10px;border-radius:10px;font-size:.92rem}
+.in, select{background:#0e1733;border:1px solid #22305b;border-radius:10px;padding:10px;color:#dce6ff}
+.hero{padding:42px 0 8px}
+.hero .lead{color:#cdd7f5;max-width:660px}
+.hero-list{margin-top:10px;line-height:1.6;color:#cfd6fb}
+.accent{color:#a78bfa}
+.cta-phrase{margin-top:12px;padding:10px 12px;border:1px dashed #2d3a64;border-radius:10px;background:#0c1227;color:#e6ecff}
+.phone-side{display:flex;flex-direction:column;align-items:center;gap:8px}
+.phone{width:320px;height:640px;border-radius:36px;background:#0c1122;border:1px solid #233153;box-shadow:0 16px 40px rgba(0,0,0,.55);position:relative;overflow:hidden}
+.notch{width:140px;height:22px;background:#050814;border-radius:0 0 14px 14px;position:absolute;left:50%;transform:translateX(-50%);top:0}
+.tabs{position:absolute;top:26px;left:18px;right:18px;display:flex;gap:8px;z-index:2}
+.tabs button{flex:1;border-radius:12px;padding:8px 0;border:1px solid #2a3458;background:#0c1122;color:#e7ecff}
+.tabs button.active{background:linear-gradient(135deg,var(--brand),var(--accent));border-color:transparent;color:#fff}
+.screen{position:absolute;inset:64px 16px 16px 16px;background:#0b1020;border:1px solid #1b294f;border-radius:24px;padding:16px;overflow:auto}
+.view{animation:fade .25s ease}.hidden{display:none}
+.list{display:grid;gap:10px;margin:10px 0}.item{background:#0e1733;border:1px solid #22305b;border-radius:12px;padding:12px;color:#dce6ff}
+.form .input{background:#0e1733;border:1px solid #22305b;border-radius:10px;padding:10px;margin-bottom:8px;color:#dce6ff}
+.input-area{height:70px;resize:none}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}.thumbs img{width:42px;height:42px;border-radius:8px;border:1px solid #22305b;object-fit:cover}
+.card{background:linear-gradient(180deg,#121b3a,#0c142b);border:1px solid #22305b;border-radius:14px;padding:12px;margin:10px 0}
+.price{color:#7dd3fc}
+.timeline{display:grid;grid-template-columns:16px 1fr;gap:8px;align-items:center;margin:8px 0}
+.timeline .dot{width:12px;height:12px;border-radius:999px;background:#33406b;border:2px solid #7c3aed}
+.timeline .dot.done{background:#22c55e;border-color:#22c55e}.timeline .dot.active{background:#f59e0b;border-color:#f59e0b}
+.chat{display:grid;gap:8px}.bubble{padding:10px 12px;border-radius:12px;background:#10173a;border:1px solid #24325a;line-height:1.25}
+.bubble.me{justify-self:end;background:#1a2140}
+.slots .btn{margin:4px 4px 0 0}
+.section{padding:36px 0}
+.grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.k{background:linear-gradient(180deg,#121b3a,#0c142b);border:1px solid #22305b;border-radius:16px;padding:16px}
+.check{list-style:none;margin:0;padding:0}.check li{margin:8px 0}.check li::before{content:'✔ ';color:#22c55e}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-top:14px}
+.cardPro{background:linear-gradient(180deg,#111a38,#0b132b);border:1px solid #22305b;border-radius:14px;overflow:hidden}
+.cardPro img{width:100%;height:140px;object-fit:cover}
+.cardPro .body{padding:12px}
+.badge{display:inline-block;background:#152149;border:1px solid #254081;border-radius:999px;padding:4px 8px;font-size:.8rem;margin-right:6px}
+.brev{font-size:.82rem;color:#b9c6ff;margin-top:6px}
+.deck{margin-top:10px;border:1px solid #22305b;border-radius:16px;overflow:hidden;background:#0c1122}
+.deck-frame{width:100%;height:560px;border:0}
+.video-wrap{display:flex;justify-content:center;align-items:center;border-radius:18px;border:1px solid #22305b;background:#0c1122;padding:10px;max-width:760px;margin:0 auto 8px}
+.video-wrap img{max-width:100%;border-radius:12px}
+.foot{border-top:1px solid #1a2340;padding:22px 0;background:#0a0f1e}
+@media (max-width:980px){.nav{display:none}.grid-2{grid-template-columns:1fr}.phone{width:300px;height:620px}.deck-frame{height:420px}}
+
+:root{--ink:#141d2e;--muted:#495972;--brand:#163dce;--accent:#163dce}body{background:#eeeee9;font-family:system-ui,sans-serif}.mast{display:flex;align-items:center;justify-content:space-between;padding:18px max(5vw,16px);border-bottom:1px solid #c1c6cb}.mast strong{font-size:23px;letter-spacing:-.05em}.mast strong span{color:#163dce}.lang{display:flex;gap:4px}.lang button{border:1px solid #b8c2d0;border-radius:4px;background:transparent;color:#122343;font-weight:700}.lang button.active{background:#163dce}.plan{min-height:calc(100vh - 84px);max-width:1550px;margin:auto;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr) minmax(0,.66fr);gap:clamp(22px,4.4vw,70px);align-items:center;padding:32px max(4vw,18px);background-image:linear-gradient(#233d7420 1px,transparent 1px),linear-gradient(90deg,#233d7420 1px,transparent 1px);background-size:48px 48px}.eyebrow{font-size:12px;font-weight:750;color:#183ab0;letter-spacing:.13em;text-transform:uppercase}.plan h1{font-size:clamp(40px,5.6vw,89px);line-height:.98;letter-spacing:-.065em;margin:16px 0 24px}.copy p,.notes p{font-size:15px;line-height:1.55}.copy .lead{max-width:450px;font-size:18px}.blueprint{min-width:0;background:#173cbe;padding:22px 10px 12px;border:1px solid #aac2f5;color:white;box-shadow:8px 8px 0 #fff,9px 9px 0 #211e33;transform:rotate(-1.5deg)}.blueprint>*{transform:rotate(1.5deg)}.blueprint .phone{width:min(100%,345px);height:590px;margin:auto;background:#202733;border:5px solid #222734;box-shadow:0 12px 25px #0e1f7860;border-radius:35px}.blueprint .screen{background:#fff;color:#15203a;border:0;inset:65px 6px 6px;padding:14px}.blueprint .screen h4{font-size:21px;line-height:1.15;margin:6px 0 12px}.blueprint .item,.blueprint .input,.blueprint .card,.blueprint .bubble{background:#eef2fa;color:#15203a;border:1px solid #d5deee;border-radius:7px}.blueprint .item[aria-pressed=true]{border:2px solid #163dce;background:#e1e9ff}.blueprint .price{color:#163dce}.blueprint .form .input{width:100%}.blueprint .btn{background:#163dce;color:white;border:1px solid #163dce;border-radius:6px;cursor:pointer}.blueprint .btn.ghost{color:#18359c;background:white}.blueprint .btn.ghost.primary{color:white;background:#163dce}.blueprint .btn:disabled{opacity:.5}.blueprint .tabs button{border-radius:5px;background:#303b50}.blueprint .tabs .active{background:#dbe5ff;color:#15295c}.demo-label{font-size:12px;line-height:1.35;margin:13px 10px 4px;text-align:center}.notes article{border-top:2px solid #2042bb;padding:12px 0}.notes h2{font-size:18px;margin:0}.notes p{margin:5px 0 15px}.notes a{text-decoration:underline;color:#173ab5;font-weight:700}button:focus-visible,a:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid #d65b12;outline-offset:3px}@media(max-width:1050px){.plan{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.notes{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}}@media(max-width:620px){.plan{grid-template-columns:minmax(0,1fr)}.notes{display:block}.blueprint{width:min(100%,380px);margin:auto}.plan h1{font-size:48px}.mast{padding:10px 16px}.lang button{padding:5px 8px}}
+
+body{background:#0b1020;color:#f6f7fa}.mast{background:#10141d;border-color:#ffffff30}.mast strong{font:italic 26px Georgia,serif}.mast strong span{color:#7690ff}.lang button{color:#f4f6ff;border-color:#ffffff50;border-radius:0}.lang button.active{background:#203ed6}
+.plan{max-width:none;min-height:calc(100svh - 72px);position:relative;isolation:isolate;grid-template-columns:minmax(0,1.15fr) minmax(0,390px);justify-content:space-between;align-content:center;column-gap:clamp(32px,9vw,160px);row-gap:24px;padding:48px max(6vw,20px);background:#121928 url(gallery.webp) center/cover no-repeat}.plan::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#0a1020f2 4%,#0a1020ed 30%,#0a10209c 49%,#0a102026 72%,#0a102051),linear-gradient(0deg,#090e1abd,transparent 55%)}
+.copy{align-self:end}.eyebrow{color:#c3d0ff}.plan h1{font:italic clamp(72px,10vw,148px)/.87 Georgia,serif;letter-spacing:-.08em;margin:19px 0 25px}.copy .lead{max-width:530px;color:#eff2fd;font-size:clamp(17px,2vw,22px);line-height:1.55}.notes{grid-column:1;grid-row:2;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 22px;max-width:570px;align-self:start}.notes article{border-color:#7990ff;padding-top:10px}.notes article:last-child{grid-column:1/-1;border-top:1px solid #ffffff50}.notes p{color:#e0e6f4;margin-bottom:8px;font-size:16px}.notes a{color:#dae4ff}
+.blueprint,.blueprint>*{transform:none}.blueprint{grid-column:2;grid-row:1/3;background:#1529a3e8;border:none;border-top:3px solid #6e80ff;box-shadow:18px 20px 0 #070c2055,0 30px 60px #060813aa;padding:20px 18px 13px}.blueprint .phone{height:min(640px,76svh);min-height:490px;background:#121721;border-color:#252e3d}.blueprint .screen{background:#f8faff}.blueprint .tabs button{font-weight:700}.demo-label{color:#fff}
+@media(max-width:850px){.plan{padding:32px 20px;gap:24px}.copy .lead{font-size:17px}.plan h1{font-size:clamp(56px,12vw,90px)}}@media(max-width:660px){.plan{grid-template-columns:minmax(0,1fr);background-position:66% top}.plan::before{background:#090f21b8}.copy,.blueprint,.notes{grid-column:1;grid-row:auto}.copy{padding-top:12px}.blueprint{width:min(100%,390px)}.notes{width:100%}}
+
+.plan{grid-template-columns:minmax(0,1.08fr) minmax(0,430px);gap:clamp(28px,6vw,105px);padding-block:52px;background-position:50% 32%}.plan::before{background:linear-gradient(90deg,#090e1df9 0%,#11192bee 29%,#10183364 66%,#080d1722),linear-gradient(0deg,#070e23db,transparent 58%)}.copy{align-self:center}.pitch{font-size:clamp(23px,3vw,39px);line-height:1.13;letter-spacing:-.03em;max-width:570px;margin:0 0 15px}.hero-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px 25px;margin-top:27px}.hero-actions a{font-weight:650;color:white}.launch{background:#2344e1;padding:13px 20px}.blueprint{grid-row:1;background:#111729eb;border:1px solid #aebdef80;border-top:4px solid #6280ff;padding:19px;border-radius:4px;box-shadow:19px 22px 0 #09112a70,0 30px 60px #060813aa}.blueprint .phone{width:min(100%,358px);height:min(610px,72svh);min-height:470px}.demo-label{color:#d8e1ff}.section-inner{max-width:1450px;margin:auto;padding:64px max(6vw,20px)}.process{background:#e5e7ea;color:#151c2d}.process .eyebrow{color:#203ca9}.section-inner h2{font:italic clamp(34px,5.2vw,68px)/1.04 Georgia,serif;letter-spacing:-.04em;margin:10px 0 28px}.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 34px;padding:0;list-style-position:inside;margin:0}.steps li{border-top:3px solid #203dc7;padding:15px 0;line-height:1.55}.steps li::marker{font-weight:800;color:#203dc7}.steps h3{display:inline;margin:0;font-size:19px}.steps p{margin:8px 0 0;color:#333d51}.pro-section{background:#142c9f}.pro-section .section-inner{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 35px}.pro-section h2{grid-row:span 2;margin:0}.pro-section p{margin:0;line-height:1.65}.pro-section a,.site-footer a{text-decoration:underline;text-underline-offset:4px}.site-footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:20px max(6vw,20px);background:#10141d;color:#eef2ff}.site-footer a{color:inherit}@media(max-width:660px){.plan{grid-template-columns:minmax(0,1fr);padding-block:32px}.blueprint{grid-column:1;grid-row:auto}.steps,.pro-section .section-inner{grid-template-columns:minmax(0,1fr)}.section-inner{padding-block:42px}}
+
+.progress-label{position:absolute;inset:67px 17px auto;color:#e3eafe;font-size:.81rem;font-weight:650;line-height:20px;letter-spacing:.015em}.progress-track{position:absolute;top:91px;left:17px;right:17px;height:3px;background:#34405c}.progress-track div{height:100%;background:#7892ff;transition:width .24s ease}.blueprint .screen{top:102px}.blueprint .screen .bottom{position:sticky;bottom:-14px;background:#f8faff;padding:10px 0;border-top:1px solid #d5deee;margin-top:12px}.blueprint .phone{min-height:500px}.blueprint .tabs button{min-height:36px}.pro-section a{justify-self:start;padding:9px 14px;border:1px solid #d6deff;text-decoration:none}.hero-actions a:hover,.pro-section a:hover{filter:brightness(1.13)}@media(prefers-reduced-motion:reduce){.progress-track div,.view{transition:none;animation:none}}
+
+.mast{position:relative;background:#0b0e14;min-height:74px}.mast strong{font:500 21px/1 system-ui,sans-serif;letter-spacing:-.055em}.mast strong span{margin:0 6px;font-weight:400}.plan{min-height:calc(100svh - 74px);background-position:55% center;gap:clamp(32px,8vw,130px);padding-block:52px;align-items:center}.plan::before{background:linear-gradient(90deg,#090e17f5,#0b1425de 31%,#111b3920 75%),linear-gradient(0deg,#070c18c7,transparent 58%)}.copy{padding-bottom:22px}.copy .eyebrow{display:flex;align-items:center;gap:12px;color:#c3d2ff}.copy .eyebrow::before{content:'';width:30px;height:2px;background:#839fff}.plan h1{font-size:clamp(78px,11vw,155px);margin:18px 0 29px}.plan h1 span{color:#c4d2ff}.pitch{font-weight:550;max-width:510px}.copy .lead{max-width:475px;color:#dfe7fb}.launch{background:#2849e6;box-shadow:inset 0 1px #ffffff65,0 8px 26px #142b9570}.hero-actions a:not(.launch){border-bottom:1px solid #bfceff;padding-bottom:3px}.blueprint{background:linear-gradient(145deg,#172748db,#080d1aee 77%);border:1px solid #8199d6a0;border-top:3px solid #7894ff;box-shadow:0 30px 60px #010613a0;position:relative;padding:16px 21px 14px;backdrop-filter:blur(8px)}.device-title{display:flex;justify-content:space-between;align-items:center;margin:0 auto 13px;width:min(100%,358px);color:#eaf0ff;font-size:15px;letter-spacing:-.03em}.device-title span{font-size:11px;letter-spacing:.14em;color:#d3dfff;border:1px solid #aebdef80;padding:3px 7px}.blueprint .phone{height:min(565px,69svh);min-height:480px;box-shadow:0 18px 30px #000b;border-color:#485677}.blueprint .screen{background:#f9faff}.blueprint .screen h4{font-size:23px;letter-spacing:-.035em}.blueprint .item{background:white;border-color:#dbe3f2;min-height:42px}.blueprint .item[aria-pressed=true]{background:#e5edff}.blueprint .bottom .btn{min-height:40px}.appointment{background:#e8efff;border-left:3px solid #2444cf;padding:10px;font-weight:650}.process{background:#f0f0ee}.section-inner{padding-block:clamp(48px,7vw,98px)}.steps li{border-color:#7180b0}.steps li::marker{font-size:1.04em}.pro-section{background:#0e1e57;border-top:6px solid #2849e6}@media(max-width:850px){.plan{gap:26px}.plan h1{font-size:clamp(56px,12vw,100px)}}@media(max-width:660px){.plan{background-position:58% top}.plan::before{background:linear-gradient(180deg,#0b1021ca,#080e1dbb)}.copy{padding-bottom:0}.blueprint{padding-inline:13px}.blueprint .phone{min-height:490px}}
+@media(min-width:1050px){.plan{background-size:auto 100%;background-position:right clamp(250px,25vw,415px) center;background-color:#101927}.blueprint{margin-left:10px}}
+.plan{overflow:hidden;background-size:cover;background-position:center}.blueprint{isolation:isolate;border:0;border-radius:0;background:transparent;backdrop-filter:none;box-shadow:none;padding-block:20px;align-self:center}.terminal-mount{position:absolute;inset:-26px -26px -23px -32px;z-index:-1;background:repeating-linear-gradient(169deg,#ffffff06 0 1px,transparent 1px 5px),linear-gradient(142deg,#44516a,#1a2539 55%,#111827);transform:skewY(-7deg);border:1px solid #8490a2;border-left:13px solid #2746da;box-shadow:inset -13px -13px 25px #0b132891,19px 24px 24px #020508a0}.terminal-mount::before,.terminal-mount::after{content:'';position:absolute;right:13px;width:7px;height:7px;border-radius:50%;background:#c2cee2;box-shadow:0 2px 3px #000}.terminal-mount::before{top:12px}.terminal-mount::after{bottom:12px}.device-title,.blueprint .phone,.demo-label{position:relative;z-index:2}.cat-switch{position:absolute;z-index:3;top:-46px;left:-192px;width:248px;height:251px;padding:0;border:0;background:transparent;transform-origin:70% 70%;transition:transform .24s;filter:drop-shadow(11px 15px 8px #0008)}.cat-switch img{display:block;width:100%;height:100%;object-fit:contain;object-position:bottom right}.cat-switch:hover{transform:translate(6px,6px)}.contact .cat-switch img{animation:tap-terminal .51s ease both}.terminal-contact{position:absolute;z-index:4;pointer-events:none;top:108px;left:8px;width:8px;height:8px;border-radius:50%;background:#a7c7ff;border:2px solid #dfeaff;box-shadow:0 0 12px #63a4ff}.blueprint[data-role=pro] .terminal-contact{background:#a7ffc8;box-shadow:0 0 12px #80ffaa}.contact .terminal-contact{animation:terminal-pulse .62s ease-out}.demo-label{color:#eef2ff}@keyframes tap-terminal{40%{transform:translate(9px,12px) rotate(3deg)}to{transform:none}}@keyframes terminal-pulse{45%{box-shadow:0 0 0 12px #a4caff65,0 0 14px #87bbff}}@media(max-width:1050px){.cat-switch{width:173px;height:192px;left:-122px;top:-27px}}@media(max-width:660px){.plan{overflow:clip;gap:46px}.blueprint{margin-top:22px}.terminal-mount{inset:-17px -9px -16px -10px;transform:skewY(-4deg);border-left-width:7px}.cat-switch{width:130px;height:126px;left:auto;right:-12px;top:-88px}.terminal-contact{top:57px;right:11px;left:auto}}@media(prefers-reduced-motion:reduce){.cat-switch,.contact .cat-switch img,.contact .terminal-contact{animation:none;transition:none}}
+
+.cat-switch .cat-gait{display:none;position:absolute;inset:auto 0 0;width:150px;height:94.44px;margin:auto;background:url(terminal-walk.webp) no-repeat 0 0/1200px 94.44px;transform:scaleX(-1) rotate(13deg);animation:terminal-gait .56s steps(8) infinite}.cat-switch.is-traveling img{visibility:hidden}.cat-switch.is-traveling .cat-gait{display:block}.cat-switch.is-returning .cat-gait{transform:rotate(13deg)}.paw-ripple{position:absolute;z-index:5;pointer-events:none;width:24px;height:24px;border:2px solid #6f9aff;border-radius:50%;opacity:0;box-shadow:0 0 12px #9dc5ff}.audiences{background:#121c32}.audiences .section-inner h2{margin-bottom:14px}.aud-intro{max-width:680px;color:#d4def2;font-size:1.13rem;margin-bottom:32px}.aud-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1px;background:#546380;border:1px solid #546380}.aud-grid article{grid-column:span 2;background:#17233c;padding:22px 24px}.aud-grid article.aud-bank{grid-column:1/-1}.aud-grid h3{margin:0 0 10px;color:#fff;font-size:1.18rem;line-height:1.2}.aud-grid p{margin:0;color:#e0e7f6;line-height:1.6}@keyframes terminal-gait{to{background-position:-1200px 0}}@media(max-width:660px){.aud-grid{grid-template-columns:1fr}.aud-grid article,.aud-grid article:nth-last-child(-n+2){grid-column:auto}.cat-switch .cat-gait{width:96px;height:60.44px;background-size:768px 60.44px;animation-name:terminal-gait-small}@keyframes terminal-gait-small{to{background-position:-768px 0}}}
+.cat-switch{left:-248px;top:-75px}.cat-switch:not(.is-reaching) img{visibility:hidden}.cat-switch:not(.is-reaching) .cat-gait{display:block}.cat-switch:not(.is-traveling) .cat-gait{animation-play-state:paused}.cat-switch .cat-gait{bottom:13%;right:0;left:auto;margin:0}.cat-switch:hover:not(.is-traveling):not(.is-reaching){transform:translate(4px,2px)}@media(max-width:1050px){.cat-switch{left:-146px;top:-44px}}@media(max-width:660px){.cat-switch{left:auto;right:26px;top:-100px}}
+.blueprint .phone{transition:filter .25s ease}.blueprint.intro-pending .phone{filter:brightness(.64)}.aud-grid article{display:flex;flex-direction:column;gap:7px}.aud-example{margin-top:auto;padding-top:13px;border-top:1px solid #6f86b166}.aud-example strong{display:block;color:#a8bbfe;font-size:.81rem;letter-spacing:.055em;margin-bottom:5px}.aud-example p{color:#f4f6fb}.aud-grid article:nth-last-child(-n+2){background:#1b2b4a}@media(prefers-reduced-motion:reduce){.blueprint .phone{transition:none}}
+
+.blueprint .tabs{gap:4px;left:8px;right:8px}.blueprint .tabs button{font-size:.77rem;min-width:0;padding-inline:3px}.extra-pick{text-align:left;display:grid;gap:4px}.extra-pick span{color:#495973;font-size:.81rem}.extra-form label{display:block}.extra-form .product{display:grid;grid-template-columns:20px 1fr auto;gap:6px;align-items:center;padding:8px 0;border-bottom:1px solid #d5deee}.extra-form .product input{margin:0}.extra-form .product strong{white-space:nowrap}.aud-demo-link{align-self:start;margin-top:8px;color:#dce7ff;text-underline-offset:4px;text-decoration:underline;font-weight:650}.aud-demo-link:hover{color:white}
+
+.linked-request{border-left:3px solid #2444cf!important}.linked-request p{margin-block:5px;overflow-wrap:anywhere;white-space:pre-wrap}.linked-request small{overflow-wrap:anywhere}.linked-quote p{margin-block:6px}.linked-request .thumbs{margin-top:7px}.roam-control{border:1px solid #7790bf;background:#142039;color:#e3ecff;padding:6px 10px;font-size:.74rem;cursor:pointer;margin-inline:auto 12px}.page-cat{position:fixed;left:0;bottom:15px;width:104px;height:66px;z-index:10;pointer-events:none;visibility:hidden;animation:page-prowl 19s linear infinite paused;filter:drop-shadow(3px 4px 3px #0008)}.page-cat.is-visible{visibility:visible;animation-play-state:running}.page-cat-gait{width:104px;height:66px;background:url(terminal-walk.webp) no-repeat 0 0/832px 66px;animation:roam-gait .53s steps(8) infinite paused}.page-cat.is-visible .page-cat-gait{animation-play-state:running}@keyframes roam-gait{to{background-position:-832px 0}}@keyframes page-prowl{0%{transform:translate(0,-6px) scaleX(-1)}24%{transform:translate(calc(50vw - 52px),-42px) scaleX(-1)}49%{transform:translate(calc(100vw - 104px),-6px) scaleX(-1)}50%{transform:translate(calc(100vw - 104px),-6px) scaleX(1)}74%{transform:translate(calc(50vw - 52px),-84px) scaleX(1)}100%{transform:translate(0,-6px) scaleX(1)}}@media(max-width:660px){.roam-control{font-size:.68rem;max-width:112px;margin-inline:8px}.mast strong{font-size:17px}}@media(prefers-reduced-motion:reduce){.page-cat:not(.is-visible){animation:none}}
+
+.progress-label{right:104px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.history-open{position:absolute;top:66px;right:13px;border:0;background:transparent;color:#e3eafe;font-size:.73rem;text-decoration:underline;text-underline-offset:3px;padding:2px 3px;z-index:2;max-width:100px;white-space:nowrap}.history-item{overflow-wrap:anywhere}.history-item .history-status{color:#2548b1;font-weight:700}.history-item:hover,.history-open:hover{filter:brightness(.85)}.history-item:focus-visible,.history-open:focus-visible{outline:2px solid #6f9aff;outline-offset:2px}
+
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}.theme-label select{background:#121c32;color:#eaf0ff;border:1px solid #6f82af;border-radius:4px;padding:3px 6px;font-size:.76rem}.visit-buttons{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0}.visit-confirm{padding:9px;border:1px solid #bd775d;border-radius:7px;margin:9px 0}.blueprint .btn.danger{background:#a33727;border-color:#a33727;color:white}.blueprint:is([data-theme=dark],[data-theme=amiscat]) .screen{color:#eaf0ff;background:#121b2c;color-scheme:dark}.blueprint:is([data-theme=dark],[data-theme=amiscat]) .screen .card,.blueprint:is([data-theme=dark],[data-theme=amiscat]) .screen .item,.blueprint:is([data-theme=dark],[data-theme=amiscat]) .screen .input,.blueprint:is([data-theme=dark],[data-theme=amiscat]) .screen .bubble,.blueprint:is([data-theme=dark],[data-theme=amiscat]) .screen .appointment{background:#1e2c47;color:#edf2ff;border-color:#425375}.blueprint:is([data-theme=dark],[data-theme=amiscat]) .screen .item[aria-pressed=true]{background:#253d76;border-color:#8ca9ff}.blueprint:is([data-theme=dark],[data-theme=amiscat]) .screen .muted,.blueprint:is([data-theme=dark],[data-theme=amiscat]) .extra-pick span{color:#c3cee9}.blueprint:is([data-theme=dark],[data-theme=amiscat]) .screen .bottom{background:#121b2c;border-color:#415373}.blueprint:is([data-theme=dark],[data-theme=amiscat]) .screen .btn.ghost{color:#e4edff;background:#233355;border-color:#667ba8}.blueprint:is([data-theme=dark],[data-theme=amiscat]) .screen .btn.ghost.primary{background:#355fde}.blueprint:is([data-theme=dark],[data-theme=amiscat]) .screen .price,.blueprint:is([data-theme=dark],[data-theme=amiscat]) .history-status{color:#adbeff}.blueprint:is([data-theme=dark],[data-theme=amiscat]) .screen .product{border-color:#425375}
+
+.progress-label{right:133px}.inbox-open{position:absolute;z-index:3;top:62px;right:104px;width:27px;height:26px;padding:0;border:1px solid #7286a8;border-radius:4px;background:#1a2a46;color:#fff;font-size:.81rem;cursor:pointer}.inbox-open:focus-visible{outline:2px solid #87a7ff;outline-offset:2px}.inbox-count{position:absolute;top:-7px;right:-7px;min-width:16px;padding:1px 3px;border-radius:20px;background:#cbe1ff;color:#0a2355;font-weight:800;font-size:.64rem;line-height:14px}.inbox-panel{position:absolute;z-index:4;inset:102px 6px 6px;border-radius:24px;padding:14px;overflow:auto;background:#f8faff;color:#15203a}.inbox-head{display:flex;justify-content:space-between;align-items:start;gap:6px;margin-bottom:12px}.inbox-head h4{font-size:1.04rem;line-height:1.2;margin:5px 0}.inbox-item i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;background:#2c58d5}.inbox-item{overflow-wrap:anywhere}.blueprint:is([data-theme=dark],[data-theme=amiscat]) .inbox-panel{color:#eaf0ff;background:#121b2c}.blueprint:is([data-theme=dark],[data-theme=amiscat]) .inbox-panel .item,.blueprint:is([data-theme=dark],[data-theme=amiscat]) .inbox-panel .btn.ghost{color:#edf2ff;background:#1e2c47;border-color:#53698f}.blueprint:is([data-theme=dark],[data-theme=amiscat]) .inbox-panel .muted{color:#c3cee9}.blueprint:is([data-theme=dark],[data-theme=amiscat]) .inbox-item i{background:#96b9ff}
+
+.cat-signature{position:absolute;top:7px;left:15px;color:#edce8c;font:italic 13px/1 Georgia,serif;letter-spacing:-.03em}.cat-signature i{display:inline-block;width:9px;height:7px;margin-right:4px;background:linear-gradient(180deg,#48875e 0 34%,#e0b24d 34% 67%,#b34c43 67%);border-radius:4px 4px 2px 2px}.shared-chat-panel{z-index:5}.chat-entry{margin:5px 0 9px}.chat-transcript{max-height:210px;overflow:auto;display:grid;gap:8px;align-content:start;margin-bottom:12px;padding:2px}.message-bubble{max-width:92%;background:#e8eefb;color:#142340;border-radius:10px;padding:8px 10px;overflow-wrap:anywhere}.message-bubble.mine{justify-self:end;background:#dce7ff}.message-bubble strong{font-size:.72rem}.message-bubble p{margin:4px 0 0;white-space:pre-wrap}.shared-chat-panel .input-area{min-height:64px;width:100%;margin-top:4px}.blueprint:is([data-theme=dark],[data-theme=amiscat]) .message-bubble{background:#243757;color:#edf2ff}.blueprint:is([data-theme=dark],[data-theme=amiscat]) .message-bubble.mine{background:#314b7d}
+.blueprint[data-theme=amiscat] .phone{background:#101714;border-color:#587357}.blueprint[data-theme=amiscat] .screen,.blueprint[data-theme=amiscat] .inbox-panel,.blueprint[data-theme=amiscat] .screen .bottom{background:#10241d;color:#f8eed5}.blueprint[data-theme=amiscat] .screen .card,.blueprint[data-theme=amiscat] .screen .item,.blueprint[data-theme=amiscat] .screen .input,.blueprint[data-theme=amiscat] .screen .appointment,.blueprint[data-theme=amiscat] .inbox-panel .item,.blueprint[data-theme=amiscat] .message-bubble{background:#203b30;color:#f8eed5;border-color:#486a54}.blueprint[data-theme=amiscat] .screen .item[aria-pressed=true],.blueprint[data-theme=amiscat] .message-bubble.mine{background:#315442;border-color:#92aa78}.blueprint[data-theme=amiscat] .btn.primary,.blueprint[data-theme=amiscat] .tabs button.active{background:#ebc87a;color:#202317;border-color:#ebc87a}.blueprint[data-theme=amiscat] .tabs button{background:#273c31;color:#f4e3ba}.blueprint[data-theme=amiscat] .inbox-panel .input{background:#203b30;color:#f8eed5;border-color:#486a54}.blueprint[data-theme=amiscat] .screen .btn.ghost,.blueprint[data-theme=amiscat] .inbox-panel .btn.ghost{color:#f8eed5;background:#294638;border-color:#6e886d}.blueprint[data-theme=amiscat] .progress-track div{background:#ebc87a}.blueprint[data-theme=amiscat] .price,.blueprint[data-theme=amiscat] .history-status{color:#ebc87a}
+
+.chat-compose-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:space-between;align-items:center}.chat-photo-draft{display:flex;align-items:center;gap:9px;margin-top:8px}.chat-photo-draft img{width:60px;height:53px;object-fit:cover;border-radius:6px}.chat-photo-draft[hidden]{display:none}.chat-attachment{display:block;border:0;padding:0;margin-top:5px;background:none;border-radius:6px;max-width:100%;cursor:zoom-in}.chat-attachment img{display:block;max-width:100%;width:140px;max-height:105px;object-fit:contain;object-position:left;border-radius:6px}.chat-attachment.is-expanded{cursor:zoom-out}.chat-attachment.is-expanded img{width:100%;max-height:280px}.message-bubble.has-expanded-photo{width:100%;max-width:100%}.shared-chat-panel .btn:disabled{opacity:.55;cursor:default}#chat-photo-status:empty{display:none}
+
+.page-cat{top:0;bottom:auto;animation:none}.page-cat.is-visible .page-cat-gait{animation-play-state:paused}.page-cat.is-moving .page-cat-gait{animation-play-state:running}.page-cat[data-direction=right] .page-cat-gait{transform:scaleX(-1)}.cat-signature{font:italic 600 15px/1 Georgia,serif;letter-spacing:-.055em;top:6px;left:13px;padding:1px 5px 3px 1px;color:#fae3aa;white-space:nowrap;transform:rotate(-4deg);text-shadow:0 1px #000}.cat-signature::after{content:'';position:absolute;left:13px;right:2px;bottom:1px;height:1px;background:linear-gradient(90deg,transparent,#eccc81 23%,#eccc81 78%,transparent);transform:rotate(-5deg);transform-origin:left}.cat-signature i{vertical-align:1px}.blueprint[data-theme=amiscat] .cat-signature{color:#ffe19b;text-shadow:0 0 9px #ddb85755}
+
+button.cat-signature{display:flex;align-items:center;gap:3px;top:3px;left:9px;background:transparent;border:0;padding:0 2px;color:#ffe1a3;font-size:12px;transform:none;line-height:1}.cat-signature::after{display:none}.cat-signature img{display:block;width:23px;height:23px;filter:invert(94%) sepia(65%) saturate(505%) hue-rotate(317deg) brightness(114%)}.seal-dialog{border:1px solid #746341;padding:clamp(18px,4vw,36px);background:#faf5e8;color:#17140c;border-radius:5px;width:min(88vw,440px);max-width:100%;box-shadow:0 20px 70px #000b}.seal-dialog::backdrop{background:#050a16c9}.seal-dialog img{display:block;width:100%;height:auto}.seal-close{position:absolute;right:9px;top:8px;border:1px solid #afa085;border-radius:4px;background:#fff9eb;color:#17140c;font-size:23px;cursor:pointer;width:35px;height:35px;line-height:1}
+.workhub-currency{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.65rem;margin:1rem auto;font-size:1rem}.workhub-currency select{font:inherit;padding:.25rem .5rem;border-radius:.35rem}.workhub-currency small:empty{display:none}
+.catalog-product{display:flex;align-items:flex-start;gap:.55rem;cursor:pointer}.catalog-product input{margin-top:.24rem}.catalog-product s{margin-inline-start:.25rem}.catalog-method{display:grid;gap:.35rem}.partner-catalog select{width:100%;margin-bottom:.4rem}.repair-summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.45rem .65rem;margin:.7rem 0}.repair-summary dd{margin:0;text-align:end;font-weight:700}.repair-confirm{margin:.55rem 0;line-height:1.45}.repair-summary,.repair-confirm,.repair-item-list,.repair-actions button,.repair-open-contractor,.catalog-method,.workhub-currency{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.65rem;margin:1rem auto;font-size:1rem}.workhub-currency select{font:inherit;padding:.25rem .5rem;border-radius:.35rem}.workhub-currency small:empty{display:none}
+.catalog-product{font-size:1rem}.repair-item-list{list-style:none;margin:.5rem 0;padding:0;display:grid;gap:.5rem}.repair-item-list li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.65rem}.repair-item-list li strong{white-space:nowrap}.repair-actions{display:flex;flex-wrap:wrap;gap:.45rem}.repair-actions button,.repair-open-contractor{white-space:normal;min-height:44px}.repair-summary dd{overflow-wrap:anywhere}.repair-summary dd:last-child{font-size:1.05em}</style><link rel="stylesheet" href="../gravity.css?v=19"><body><header class="mast gallery-mast"><a class="gallery-wordmark" href="../#home"><img src="amiscat-seal.png" alt="AMISCat · NO COPIES" width="46" height="46"><span>AMISCat</span></a><nav aria-label="AMISCat"><a href="../#home" data-site-link="home">Главная</a><a href="../#books" data-site-link="books">Книги</a><a href="../#music" data-site-link="music">Музыка</a><a href="./index.html" aria-current="page">WorkHub</a></nav><button type="button" class="roam-control" id="roam-control" aria-pressed="true"></button><div class="right"></div></header><main class="plan" data-cigar-art="gallery.webp" data-cigar-point=".906,.431"><section class="copy"><div class="eyebrow" data-i18n="eyebrow"></div><h1>Work<span>Hub</span></h1><h2 class="pitch" data-i18n="pitch"></h2><p class="lead" data-i18n="detail"></p><div class="hero-actions"><a class="launch" href="#demo" data-i18n="launch"></a><a href="#how" data-i18n="how"></a></div></section><section id="demo" class="blueprint" aria-label="WorkHub"><div class="terminal-mount" aria-hidden="true"></div><button class="cat-switch" id="cat-switch" aria-label="Сменить роль в демо" type="button"><span class="cat-gait" aria-hidden="true"></span><img src="terminal-cat.webp" alt=""><span class="cigar-effect terminal-cigar-effect" aria-hidden="true"><span class="cigar-ember"></span><span class="cigar-smoke"><img src="../media/gravity-smoke.webp" alt=""><img src="../media/gravity-smoke.webp" alt=""></span></span></button><div class="paw-ripple" aria-hidden="true"></div><div class="terminal-contact" aria-hidden="true"></div><div class="device-title"><strong>WorkHub</strong><label class="theme-label"><span class="sr-only" id="theme-label"></span><select id="phone-theme" aria-labelledby="theme-label"><option value="light"></option><option value="dark"></option><option value="amiscat">AMISCat</option></select></label></div><div class="phone"><div class="notch"></div><button type="button" class="cat-signature" aria-controls="seal-dialog" aria-haspopup="dialog"><img src="amiscat-seal.png" width="23" height="23" alt=""> <span>AMISCat</span></button><div class="tabs"><button class="active" data-role-tab></button><button data-role-tab></button><button type="button" id="extra-tab"></button></div><div class="progress-label" id="progress-label" role="status"></div><button type="button" class="inbox-open" id="inbox-open" aria-controls="inbox-panel" aria-expanded="false"><span aria-hidden="true">🔔</span><span class="inbox-count" id="inbox-count" aria-hidden="true" hidden></span></button><button type="button" class="history-open" id="history-open"></button><div class="progress-track" aria-hidden="true"><div id="progress-fill"></div></div><div class="screen" id="screen"></div><section class="inbox-panel" id="inbox-panel" aria-labelledby="inbox-title" hidden><div class="inbox-head"><h4 id="inbox-title"></h4><button type="button" class="btn tiny ghost" id="inbox-close"></button></div><div id="inbox-items"></div></section><section class="inbox-panel shared-chat-panel" id="shared-chat" aria-labelledby="shared-chat-title" hidden><div class="inbox-head"><h4 id="shared-chat-title"></h4><button type="button" class="btn tiny ghost" id="shared-chat-close"></button></div><p id="chat-peer" class="muted small"></p><div id="chat-transcript" class="chat-transcript" role="log"></div><form id="shared-chat-form" class="form"><label for="chat-message" id="chat-message-label"></label><textarea class="input input-area" id="chat-message" maxlength="1000"></textarea><div class="chat-compose-actions"><button type="button" class="btn tiny ghost" id="chat-attach"></button><input id="chat-file" type="file" accept="image/*" hidden><button type="submit" class="btn tiny primary" id="chat-send"></button></div><div class="chat-photo-draft" id="chat-photo-draft" hidden><img alt="" id="chat-photo-preview"><button type="button" class="btn tiny ghost" id="chat-photo-remove"></button></div><p class="muted small" id="chat-photo-status" role="status"></p></form></section></div><p class="demo-label" data-i18n="demo"></p></section></main>
+<section id="how" class="process"><div class="section-inner"><p class="eyebrow" data-i18n="how"></p><h2 data-i18n="case"></h2><ol class="steps"><li><h3 data-i18n="step1"></h3><p data-i18n="detail1"></p></li><li><h3 data-i18n="step2"></h3><p data-i18n="detail2"></p></li><li><h3 data-i18n="step3"></h3><p data-i18n="detail3"></p></li></ol></div></section>
+<section id="installment-pilot" class="process"><div class="section-inner">
+  <h2 id="pilot-title"></h2><p id="pilot-intro"></p>
+  <button type="button" class="btn primary" id="pilot-start"></button>
+  <p id="pilot-notice" class="muted"></p><ol class="steps" id="pilot-terms"></ol>
+</div></section>
+<section class="audiences" id="workhub-benefits"><div class="section-inner"><h2 data-i18n="audTitle"></h2><p class="aud-intro" data-i18n="audIntro"></p><div class="aud-grid"><article><h3 data-i18n="homeTitle"></h3><p data-i18n="homeBody"></p><div class="aud-example"><strong data-i18n="example"></strong><p data-i18n="homeEx"></p></div></article><article class="aud-senior"><h3 data-i18n="seniorTitle"></h3><p data-i18n="seniorBody"></p><div class="aud-example"><strong data-i18n="example"></strong><p data-i18n="seniorEx"></p></div></article><article><h3 data-i18n="gigTitle"></h3><p data-i18n="gigBody"></p><div class="aud-example"><strong data-i18n="example"></strong><p data-i18n="gigEx"></p></div><a class="aud-demo-link" href="#demo" data-demo-route="gig" data-i18n="gigDemo"></a></article><article><h3 data-i18n="soloTitle"></h3><p data-i18n="soloBody"></p><div class="aud-example"><strong data-i18n="example"></strong><p data-i18n="soloEx"></p></div></article><article><h3 data-i18n="firmsTitle"></h3><p data-i18n="firmsBody"></p><div class="aud-example"><strong data-i18n="example"></strong><p data-i18n="firmsEx"></p></div><a class="aud-demo-link" href="#demo" data-demo-route="firms" data-i18n="firmDemo"></a></article><article><h3 data-i18n="storesTitle"></h3><p data-i18n="storesBody"></p><div class="aud-example"><strong data-i18n="example"></strong><p data-i18n="storesEx"></p></div><a class="aud-demo-link" href="#demo" data-demo-route="stores" data-i18n="storeDemo"></a></article><article class="aud-bank"><h3 data-i18n="bankTitle"></h3><p data-i18n="bankBody"></p><div class="aud-example"><strong data-i18n="example"></strong><p data-i18n="bankEx"></p></div><a class="aud-demo-link" href="#installment-pilot" id="aud-installments"></a></article></div></div></section><section class="pro-section"><div class="section-inner"><h2 data-i18n="liveTitle"></h2><p data-i18n="liveBody"></p><a href="#demo" id="pro-launch" data-i18n="proLaunch"></a></div></section><div class="page-cat" id="page-cat" aria-hidden="true"><div class="page-cat-gait"></div></div><footer class="site-footer"><strong>AMISCat / WorkHub</strong><a class="gallery-support-link" href="../support/" target="_top"><strong id="workhub-support-label">Поддержать автора</strong></a><a href="https://wladzislaw001.github.io/WorkHub-site/" data-i18n="original"></a></footer><dialog id="seal-dialog" class="seal-dialog" aria-label="AMISCat · NO COPIES"><form method="dialog"><button type="submit" class="seal-close" aria-label="Закрыть">×</button></form><img src="amiscat-seal.png" width="1254" height="1254" alt="AMISCat — NO COPIES"></dialog><script src="installments.js?v=4"></script><script>const walkthrough={"ru": ["Открыть демо мастера", "Шаг", "Категория", "Заявка", "Предложения", "Чат", "Время визита", "Подтверждение", "Начало", "Профиль", "Район выезда", "Расценки", "График", "Готово"], "pl": ["Otwórz demo fachowca", "Krok", "Kategoria", "Zgłoszenie", "Oferty", "Czat", "Termin", "Potwierdzenie", "Start", "Profil", "Obszar", "Cennik", "Dostępność", "Gotowe"], "en": ["Open the pro demo", "Step", "Category", "Request", "Quotes", "Chat", "Visit time", "Confirmation", "Start", "Profile", "Service area", "Rates", "Availability", "Complete"]};
+const chatPhotoCopy={"ru": ["Прикрепить фото", "Убрать фото", "Фото в чате", "Увеличить фото", "Свернуть фото", "Подготавливаю фото…", "Не удалось открыть изображение. Выбери другое фото.", "Не удалось сохранить сообщение в браузере. Попробуй убрать фото или освободить место.", "Новое фото в чате"], "pl": ["Dodaj zdjęcie", "Usuń zdjęcie", "Zdjęcie w czacie", "Powiększ zdjęcie", "Zmniejsz zdjęcie", "Przygotowywanie zdjęcia…", "Nie udało się otworzyć obrazu. Wybierz inne zdjęcie.", "Nie udało się zapisać wiadomości w przeglądarce. Usuń zdjęcie lub zwolnij miejsce.", "Nowe zdjęcie na czacie"], "en": ["Attach photo", "Remove photo", "Chat photo", "Enlarge photo", "Collapse photo", "Preparing photo…", "Could not open this image. Choose a different photo.", "Could not save this message in the browser. Remove the photo or free up space.", "New photo in chat"]};
+const chatCopy={"ru": ["Чат заявки", "Закрыть", "Сообщение", "Отправить", "Напиши первое сообщение по заявке.", "Чат откроется после выбора предложения мастера или фирмы.", "Клиент", "Мастер", "Фирма", "Новое сообщение в чате"], "pl": ["Czat zgłoszenia", "Zamknij", "Wiadomość", "Wyślij", "Napisz pierwszą wiadomość w sprawie zgłoszenia.", "Czat otworzy się po wybraniu oferty fachowca lub firmy.", "Klient", "Fachowiec", "Firma", "Nowa wiadomość na czacie"], "en": ["Request chat", "Close", "Message", "Send", "Write the first message about this request.", "Chat opens after selecting a pro or company quote.", "Customer", "Pro", "Company", "New chat message"]};
+const inboxCopy={"ru": ["Уведомления", "Закрыть", "Прочитать все", "Уведомлений пока нет", "Клиент", "Мастер", "Фирма", "Новая заявка", "Новое предложение мастера", "Новое предложение фирмы", "Новый комплект магазина", "Новый отклик на подработку", "Предложение выбрано", "Клиент выбрал другое предложение", "Визит подтверждён", "Визит перенесён", "Визит отменён", "Непрочитанные", "Открыть заявку", "Предыдущее время"], "pl": ["Powiadomienia", "Zamknij", "Oznacz wszystkie jako przeczytane", "Brak powiadomień", "Klient", "Fachowiec", "Firma", "Nowe zgłoszenie", "Nowa oferta fachowca", "Nowa oferta firmy", "Nowy zestaw ze sklepu", "Nowa odpowiedź na pracę dorywczą", "Oferta wybrana", "Klient wybrał inną ofertę", "Wizyta potwierdzona", "Wizyta przełożona", "Wizyta odwołana", "Nieprzeczytane", "Otwórz zgłoszenie", "Poprzedni termin"], "en": ["Notifications", "Close", "Mark all as read", "No notifications yet", "Customer", "Pro", "Company", "New request", "New pro quote", "New company quote", "New retailer kit", "New side job application", "Quote selected", "Customer chose another quote", "Visit confirmed", "Visit rescheduled", "Visit cancelled", "Unread", "Open request", "Previous appointment"]};
+const visitCopy={"ru": ["Тема телефона", "Светлая", "Тёмная", "Предложение выбрано", "Выбрано другое предложение", "Визит перенесён", "Визит отменён", "Перенести визит", "Отменить визит", "Подтвердить отмену", "Оставить визит", "Текущее время", "Решение клиента ещё ожидается", "Выбрано предложение", "Бывшее время визита"], "pl": ["Motyw telefonu", "Jasny", "Ciemny", "Oferta wybrana", "Wybrano inną ofertę", "Wizyta przełożona", "Wizyta odwołana", "Zmień termin wizyty", "Odwołaj wizytę", "Potwierdź odwołanie", "Zachowaj wizytę", "Aktualny termin", "Oczekiwanie na decyzję klienta", "Wybrana oferta", "Poprzedni termin wizyty"], "en": ["Phone theme", "Light", "Dark", "Quote selected", "Another quote was selected", "Visit rescheduled", "Visit cancelled", "Reschedule visit", "Cancel visit", "Confirm cancellation", "Keep visit", "Current appointment", "Awaiting customer decision", "Selected quote", "Previous appointment"]};
+const historyCopy={"ru": ["Мои заявки", "Новая заявка", "Пока нет сохранённых заявок.", "Новая", "Есть предложения", "Визит подтверждён", "Предложений", "Открыть заявку", "История хранится в этом браузере.", "Не удалось сохранить данные в браузере. До обновления они доступны в демо.", "Фото не удалось прочитать. Попробуй другое изображение."], "pl": ["Moje zgłoszenia", "Nowe zgłoszenie", "Brak zapisanych zgłoszeń.", "Nowe", "Są oferty", "Wizyta potwierdzona", "Oferty", "Otwórz zgłoszenie", "Historia zapisuje się w tej przeglądarce.", "Nie udało się zapisać danych w przeglądarce. Są dostępne do odświeżenia.", "Nie udało się odczytać zdjęcia. Wybierz inny obraz."], "en": ["My requests", "New request", "No saved requests yet.", "New", "Offers received", "Visit confirmed", "Offers", "Open request", "History is saved in this browser.", "Could not save in this browser. Changes are available until refresh.", "Could not read the photo. Try a different image."]};
+const linkedCopy={"ru": ["Связанное демо", "Текущая заявка", "Входящая заявка", "Новое предложение", "Предложить свою цену", "Предложение мастера", "Предложение фирмы", "Комплект магазина", "Отклик на подработку", "К предложениям клиента", "Пример без заявки", "Включить прогулку кота", "Остановить прогулку кота", "Фото заявки", "Предложений пока нет", "Связанные предложения появятся здесь. Переключись на мастера или открой фирму и магазин во вкладке «Ещё»."], "pl": ["Połączone demo", "Bieżące zgłoszenie", "Nowe zgłoszenie", "Nowa oferta", "Zaproponuj cenę", "Oferta fachowca", "Oferta firmy", "Zestaw sklepu", "Odpowiedź na pracę dorywczą", "Wróć do ofert klienta", "Przykład bez zgłoszenia", "Włącz spacer kota", "Zatrzymaj spacer kota", "Zdjęcie zgłoszenia", "Brak ofert", "Oferty pojawią się tutaj. Przełącz na wykonawcę albo otwórz firmę lub sklep w zakładce „Więcej”."], "en": ["Connected demo", "Current request", "Incoming request", "New quote", "Offer your price", "Tradesperson quote", "Company quote", "Store kit", "Side job application", "Back to customer quotes", "Sample without a request", "Start cat walk", "Pause cat walk", "Request photo", "No offers yet", "Connected offers will appear here. Switch to the pro role or open the company or store under More."]};
+const categoryProducts={"ru": [["Смеситель для мойки", "Комплект подводок", "Монтажный комплект"], ["Розетка с заземлением", "Монтажная коробка", "Соединительные клеммы"], ["Набор креплений", "Монтажные шурупы", "Монтажные клинья"], ["Сливной шланг", "Комплект уплотнителей", "Хомуты"], ["Триммерная леска", "Перчатки", "Мешки для травы"], ["Мешки для отходов", "Защитные перчатки", "Щётка для двора"], ["Универсальное чистящее средство", "Салфетки", "Перчатки"], ["Набор крепежа", "Защитные очки", "Монтажная лента"]], "pl": [["Bateria kuchenna", "Zestaw wężyków", "Zestaw montażowy"], ["Gniazdo z uziemieniem", "Puszka instalacyjna", "Złączki"], ["Zestaw mocowań", "Wkręty montażowe", "Kliny montażowe"], ["Wąż odpływowy", "Uszczelki", "Opaski zaciskowe"], ["Żyłka do podkaszarki", "Rękawice", "Worki na trawę"], ["Worki na odpady", "Rękawice ochronne", "Szczotka do podwórka"], ["Uniwersalny środek czyszczący", "Ściereczki", "Rękawice"], ["Zestaw mocowań", "Okulary ochronne", "Taśma montażowa"]], "en": [["Kitchen tap", "Compatible hose kit", "Mounting kit"], ["Grounded outlet", "Mounting box", "Wire connectors"], ["Mounting set", "Fitting screws", "Installation wedges"], ["Drain hose", "Seal set", "Hose clamps"], ["Trimmer line", "Gloves", "Grass bags"], ["Waste bags", "Protective gloves", "Yard brush"], ["All-purpose cleaner", "Cleaning cloths", "Gloves"], ["Fastener kit", "Safety glasses", "Mounting tape"]]};
+const categoryPrices=[[169, 32, 19], [42, 18, 24], [59, 22, 15], [35, 24, 16], [24, 19, 14], [18, 13, 28], [22, 13, 12], [12, 16, 19]];
+const extraDemos={"ru": [["Ещё", "Другие сценарии", "Шаг", "Назад", "Готово", "Пробные действия. Заявки и покупки остаются в демо.", "Подработка, заказы для фирм и подбор товаров доступны во вкладке «Ещё» прямо в телефоне."], ["Подработка рядом", "Найти разовую работу по времени и оплате", "Сборка шкафа", "Краков, район Подгуже · суббота, 10:00–12:00", "Собрать шкаф из готовых деталей. Инструменты есть на месте.", "Откликнуться", "Отклик на подработку", "Сообщение заказчику", "Отправить пробный отклик", "Отклик сохранён в демо"], ["Заказы для фирмы", "Оценить заявку и предложить бригаду", "Установка двух межкомнатных дверей", "Краков, район Кроводжа · четверг", "Двери и фурнитура на объекте. Нужны монтаж и регулировка.", "Подготовить предложение", "Предложение фирмы", "Цена за работу, zł", "Бригада", "Монтажная бригада A", "Монтажная бригада B", "Отправить пробное предложение", "Предложение сохранено в демо"], ["Товары магазина", "Собрать комплект под реальную задачу", "Замена смесителя на кухне", "Подберите комплект из каталога магазина к этой заявке.", "Подобрать комплект", "Смеситель для мойки · монтаж в одно отверстие", "Комплект совместимых подводок · 2 шт.", "Комплект крепления для смесителя", "Всего", "Сохранить комплект в демо", "Комплект сохранён"], ["Открыть подработку", "Открыть заказ для фирмы", "Открыть подбор товаров"]], "pl": [["Więcej", "Inne scenariusze", "Krok", "Wstecz", "Gotowe", "To symulacja. Zgłoszenia i zakupy pozostają w demo.", "Prace dorywcze, zlecenia dla firm i dobór produktów znajdziesz w zakładce „Więcej” w telefonie."], ["Praca dorywcza", "Znajdź pracę według terminu i stawki", "Montaż szafy", "Kraków, Podgórze · sobota, 10:00–12:00", "Złóż szafę z gotowych elementów. Narzędzia są na miejscu.", "Zgłoś się", "Odpowiedź na ogłoszenie", "Wiadomość do klienta", "Wyślij próbne zgłoszenie", "Zgłoszenie zapisane w demo"], ["Zlecenia dla firm", "Oceń zadanie i zaproponuj ekipę", "Montaż dwojga drzwi wewnętrznych", "Kraków, Krowodrza · czwartek", "Drzwi i okucia są na miejscu. Potrzebny montaż i regulacja.", "Przygotuj ofertę", "Oferta firmy", "Cena za pracę, zł", "Ekipa", "Ekipa montażowa A", "Ekipa montażowa B", "Wyślij próbą ofertę", "Wyślij próbną ofertę"], ["Produkty sklepu", "Dobierz komplet do konkretnej pracy", "Wymiana baterii kuchennej", "Dobierz zestaw z katalogu sklepu do tego zgłoszenia.", "Dobierz zestaw", "Bateria kuchenna · montaż jednootworowy", "Zestaw pasujących wężyków · 2 szt.", "Zestaw mocujący do baterii", "Razem", "Zapisz zestaw w demo", "Zestaw zapisany"], ["Otwórz pracę dorywczą", "Otwórz zlecenie dla firmy", "Otwórz dobór produktów"]], "en": [["More", "Other demos", "Step", "Back", "Done", "Sample actions only. Requests and purchases stay in the demo.", "Try side jobs, company orders and retailer products under “More” on the phone."], ["Side jobs nearby", "Find a one-off job by time and pay", "Wardrobe assembly", "Kraków, Podgórze · Saturday, 10:00–12:00", "Assemble a flat-pack wardrobe. Tools are available on site.", "Apply", "Side job application", "Message to customer", "Send sample application", "Application saved in demo"], ["Company orders", "Review a request and offer a crew", "Install two interior doors", "Kraków, Krowodrza · Thursday", "Doors and fittings are on site. Installation and adjustment are needed.", "Prepare a quote", "Company quote", "Labour charge, zł", "Crew", "Installation crew A", "Installation crew B", "Send sample quote", "Quote saved in demo"], ["Store products", "Build a kit for a specific job", "Replace a kitchen tap", "Select compatible items from the store catalogue for this job.", "Build a kit", "Kitchen tap · single-hole fitting", "Compatible hose kit · 2 pieces", "Tap mounting kit", "Total", "Save demo kit", "Kit saved"], ["Open side job", "Open company order", "Open product selection"]]};
+const examples={"ru":{"example":"Например","homeEx":"Смеситель протекает. Клиент отправляет фото, сравнивает два предложения и уточняет, входит ли демонтаж в цену.","gigEx":"Человек свободен в субботу утром и договаривается о двухчасовой сборке шкафа рядом с домом.","soloEx":"Электрик получает заявку с фото розеток. Он уточняет, сколько точек нужно заменить, и предлагает цену и время.","firmsEx":"У фирмы свободна бригада в четверг. Она берёт установку дверей в своём районе и заранее оценивает объём по фото.","storesEx":"По заявке на замену смесителя магазин предлагает модель по акции и подходящие подводки с самовывозом.","seniorEx":"Пенсионерке нужно заменить дверную ручку. Она описывает проблему и выбирает удобное дневное время по предложению мастера.","bankEx":"Покупатель выбрал комплект материалов и хочет оплатить его частями. Он видит рассрочку в момент покупки и подаёт заявку в банке."},"pl":{"example":"Przykład","homeEx":"Bateria przecieka. Klient wysyła zdjęcie, porównuje dwie oferty i pyta, czy demontaż jest w cenie.","gigEx":"Osoba wolna w sobotę rano umawia się na dwugodzinny montaż szafy blisko domu.","soloEx":"Elektryk dostaje zdjęcie gniazdek, ustala ich liczbę i proponuje cenę oraz termin.","firmsEx":"Firma ma wolną ekipę w czwartek. Wybiera montaż drzwi w swojej okolicy i szacuje zakres ze zdjęć.","storesEx":"Sklep proponuje baterię w promocji oraz pasujące wężyki, dostępne do odbioru.","seniorEx":"Seniorka potrzebuje wymiany klamki. Opisuje problem i wybiera dogodną godzinę wizyty w ciągu dnia.","bankEx":"Klient ma już zestaw materiałów i chce zapłacić w ratach. Opcję widzi przy zakupie i składa wniosek w banku."},"en":{"example":"Example","homeEx":"A tap is leaking. The customer sends a photo, compares two quotes and asks whether removal is included.","gigEx":"Someone with a free Saturday morning takes a two-hour job assembling a wardrobe nearby.","soloEx":"An electrician reviews a photo of the sockets, confirms how many need replacing and quotes a price and time.","firmsEx":"A company with a crew free on Thursday takes a nearby door installation and estimates the job from photos.","storesEx":"A store offers a tap on special and compatible fittings for pickup.","seniorEx":"An older customer needs a door handle replaced. She describes the issue and picks a convenient daytime appointment.","bankEx":"A customer has chosen their materials and wants to pay over time. They see the option at checkout and apply through the bank."}};
+const audiences={"ru":{"audTitle":"Кому помогает WorkHub","audIntro":"Одна заявка с описанием и фотографиями помогает клиенту сравнить предложения, исполнителю — оценить работу, а магазину — подобрать материалы.","homeTitle":"Для клиентов","homeBody":"Опишите задачу своими словами и приложите фото. В предложениях можно сравнить цену, объём работ и время визита. Детали остаются в чате заявки, поэтому к ним легко вернуться.","gigTitle":"Для тех, кто ищет подработку","gigBody":"Ищите разовые задачи рядом с домом: сборку мебели, уборку, кошение газона или помощь по хозяйству. Смотрите объём, время и предлагаемую оплату. Откликайтесь на те задачи, которые подходят по навыкам и графику.","soloTitle":"Для частных мастеров","soloBody":"Укажите специализацию и район выезда, покажите примеры работ. По описанию и фото можно заранее понять, какие инструменты понадобятся, и отправить клиенту предложение с ценой и сроком.","firmsTitle":"Для сервисных фирм","firmsBody":"Ищите заявки по району и специализации. Фото и описание помогут оценить объём, назначить подходящую бригаду и заполнить свободные окна в расписании. Заявки от людей, которым уже нужна услуга, могут снизить зависимость от платной рекламы.","storesTitle":"Для строительных магазинов","storesBody":"Отправляйте предложения на материалы по конкретной заявке. Включайте подходящие товары по акции, указывайте наличие и условия доставки или самовывоза. Это помогает покупателю собрать весь комплект в одном магазине.","liveTitle":"Что можно попробовать сейчас","liveBody":"В телефоне работают пробная заявка, предложения, чат, выбор времени и настройка профиля мастера. Поиск подработок и заявок для фирм описан как развитие сервиса, продажи через магазины — как партнёрский пилот.","seniorTitle":"Для пенсионеров","seniorBody":"Выберите нужную услугу, коротко опишите проблему и сравните предложения в одном месте. Фото можно добавить, если оно помогает объяснить задачу. Перед визитом можно ещё раз проверить, кто придёт, когда и о какой цене договорились.","bankTitle":"Для банков","bankBody":"Банк может привлечь дополнительных клиентов в момент покупки: список материалов уже собран, магазин выбран, цена известна. В предлагаемом пилоте покупатель подаёт заявку в банке. После одобрения и заключения договора банк переводит деньги магазину, а покупатель выплачивает взносы банку."},"pl":{"audTitle":"Komu pomaga WorkHub","audIntro":"Jedno zgłoszenie z opisem i zdjęciami pomaga klientowi porównać oferty, wykonawcy oszacować pracę, a sklepowi dobrać materiały.","homeTitle":"Dla klientów","homeBody":"Opisz zadanie własnymi słowami i dołącz zdjęcia. Porównaj cenę, zakres i termin wizyty. Ustalenia zapisują się w czacie zgłoszenia i łatwo do nich wrócić.","gigTitle":"Dla osób szukających pracy dorywczej","gigBody":"Szukaj w okolicy jednorazowych zleceń, takich jak montaż mebli, sprzątanie, koszenie trawy czy pomoc w domu. Sprawdź zakres, termin i proponowane wynagrodzenie. Odpowiadaj na zlecenia pasujące do Twoich umiejętności i grafiku.","soloTitle":"Dla samodzielnych fachowców","soloBody":"Wskaż specjalizację i obszar dojazdu oraz pokaż przykłady prac. Opis i zdjęcia pomagają ocenić potrzebne narzędzia i zaproponować klientowi cenę oraz termin.","firmsTitle":"Dla firm usługowych","firmsBody":"Szukaj zleceń według obszaru i specjalizacji. Zdjęcia i opis pomagają ocenić zakres, dobrać ekipę i wykorzystać wolne terminy. Dostęp do klientów, którzy już potrzebują usługi, może zmniejszyć zależność od płatnych reklam.","storesTitle":"Dla sklepów budowlanych","storesBody":"Przedstawiaj oferty na materiały do konkretnego zlecenia. Uwzględniaj pasujące produkty promocyjne, podawaj dostępność oraz warunki dostawy lub odbioru. Klient może kupić cały zestaw w jednym sklepie.","liveTitle":"Co można wypróbować","liveBody":"Telefon obsługuje przykładowe zgłoszenie, oferty, czat, termin i profil. Szukanie prac dorywczych i zleceń dla firm to kierunki rozwoju, a sprzedaż w sklepach to propozycja pilotażu.","seniorTitle":"Dla seniorów","seniorBody":"Wybierz usługę, krótko opisz problem i porównaj oferty w jednym miejscu. Zdjęcie możesz dodać, jeśli ułatwia wyjaśnienie. Przed wizytą łatwo sprawdzisz, kto przyjdzie, kiedy i za jaką cenę.","bankTitle":"Dla banków","bankBody":"Bank może dotrzeć do dodatkowych klientów w momencie zakupu, gdy lista materiałów, sklep i cena są już znane. W proponowanym pilotażu klient składa wniosek w banku. Po pozytywnej decyzji i podpisaniu umowy bank płaci sklepowi, a klient spłaca raty do banku."},"en":{"audTitle":"Who WorkHub is for","audIntro":"One request with a description and photos helps clients compare quotes, providers assess the job, and retailers match the materials.","homeTitle":"For customers","homeBody":"Describe the job in your own words and attach photos. Compare price, scope and available times. Keep the agreed details in the request chat for easy reference.","gigTitle":"For people looking for extra work","gigBody":"Find one-off jobs nearby, such as furniture assembly, cleaning, lawn mowing or help around the home. Check the scope, timing and proposed pay. Apply for jobs that fit your skills and schedule.","soloTitle":"For independent tradespeople","soloBody":"List your specialty and service area, and share work samples. The description and photos help you identify the tools you need and send a quote with a price and time.","firmsTitle":"For service companies","firmsBody":"Find requests by location and specialty. Use photos and descriptions to size up the work, assign the right crew and fill gaps in the schedule. Requests from people already looking for a service can reduce dependence on paid ads.","storesTitle":"For building supply retailers","storesBody":"Quote on materials for a specific job. Include suitable specials and show stock, delivery or pickup terms. Customers can buy the full set from one store.","liveTitle":"What you can try today","liveBody":"The phone demo covers requests, quotes, chat, booking and pro profiles. Side work and company job search are planned capabilities. Retail sales are a proposed partner pilot.","seniorTitle":"For older customers","seniorBody":"Choose a service, describe the issue briefly and compare offers in one place. Add a photo if it helps explain the problem. Before the visit, you can check who is coming, when, and what price you agreed.","bankTitle":"For banks","bankBody":"Banks can reach additional customers at the point of purchase, once the materials list, retailer and price are known. In the proposed pilot, customers apply through the bank. After approval and an agreement, the bank pays the retailer and the customer repays the bank."}};
+const narrative={"ru": {"pitch": "Мастер для дома. Условия понятны заранее.", "detail": "Опишите, что нужно сделать, приложите фото и сравните предложения местных специалистов. Согласуйте детали в чате и выберите время визита.", "launch": "Попробовать приложение", "how": "Как это работает", "case": "Замена смесителя: от фото до визита", "step1": "Оформите заявку", "detail1": "Выберите «Сантехника», опишите поломку и добавьте фото. Укажите адрес и ориентир по бюджету.", "step2": "Сравните предложения", "detail2": "Посмотрите цену, оценку и время прибытия. Уточните в чате, что входит в работу и кто привезёт материалы.", "step3": "Выберите время", "detail3": "Откройте расписание мастера и подтвердите удобный час. В демо можно пройти весь путь до подтверждения.", "proTitle": "Что получает мастер", "proDetail": "Профиль собирает портфолио, специализацию, район выезда, расценки и график в одном месте. Клиенту проще понять, подходит ли мастер, ещё до обсуждения заказа."}, "pl": {"pitch": "Fachowiec do domu. Jasne warunki od początku.", "detail": "Opisz pracę, dodaj zdjęcia i porównaj oferty lokalnych fachowców. Ustal szczegóły na czacie i wybierz termin wizyty.", "launch": "Wypróbuj aplikację", "how": "Jak to działa", "case": "Wymiana baterii: od zdjęcia do wizyty", "step1": "Opisz zadanie", "detail1": "Wybierz hydraulikę, opisz usterkę i dodaj zdjęcie. Podaj adres oraz orientacyjny budżet.", "step2": "Porównaj oferty", "detail2": "Sprawdź cenę, ocenę i czas dojazdu. Ustal na czacie zakres pracy i kto zapewni materiały.", "step3": "Wybierz termin", "detail3": "Otwórz harmonogram i potwierdź dogodną godzinę. W demo możesz przejść cały proces.", "proTitle": "Co zyskuje fachowiec", "proDetail": "Profil łączy portfolio, specjalizację, obszar dojazdu, cennik i dostępność. Klient może ocenić dopasowanie przed rozmową."}, "en": {"pitch": "Find a home repair pro. Know the terms up front.", "detail": "Describe the job, add photos and compare quotes from local tradespeople. Agree on the details in chat and pick a visit time.", "launch": "Try the app", "how": "How it works", "case": "Replacing a tap: from photo to visit", "step1": "Create a request", "detail1": "Choose plumbing, describe the issue and add a photo. Include the address and an indicative budget.", "step2": "Compare quotes", "detail2": "Check the price, rating and arrival time. Use chat to clarify the work and who will supply materials.", "step3": "Choose a visit time", "detail3": "Open the schedule and confirm a suitable slot. The demo takes you all the way to confirmation.", "proTitle": "What tradespeople get", "proDetail": "A single profile brings together portfolio, specialties, service area, rates and availability. Customers can see whether a pro fits the job before discussing it."}};
+const copy={
+ru:{eyebrow:'Ремонт и бытовые услуги',headline:'Мастер для работы по дому',intro:'Опишите задачу, приложите фото и сравните предложения местных специалистов. Выберите время визита прямо в WorkHub.',customer:'Для клиента',customer_note:'Объём работ, ориентир по цене и время визита — в одной заявке.',pro:'Для мастера',pro_note:'Профиль с портфолио, район выезда, расценки и график.',guide:'Пройди демо',guide_note:'Выбери категорию в телефоне и пройди путь до бронирования. Вкладка исполнителя открывает настройку профиля.',demo:'Демонстрация · цены и время условные · данные остаются на странице',original:'Оригинальная демонстрация',done:'Время выбрано в демо',donep:'На этом пробный сценарий бронирования завершён.',p_done:'Профиль заполнен',p_donep:'На этом пробный сценарий исполнителя завершён.'},
+pl:{eyebrow:'Remonty i usługi domowe',headline:'Fachowiec do prac w domu',intro:'Opisz zadanie, dodaj zdjęcia i porównaj oferty lokalnych fachowców. Wybierz termin wizyty w WorkHub.',customer:'Dla klienta',customer_note:'Zakres prac, cena orientacyjna i termin wizyty w jednym zgłoszeniu.',pro:'Dla fachowca',pro_note:'Profil z portfolio, obszar dojazdu, cennik i dostępność.',guide:'Wypróbuj demo',guide_note:'Wybierz kategorię w telefonie i przejdź do rezerwacji. Zakładka wykonawcy otwiera konfigurację profilu.',demo:'Demo · ceny i terminy przykładowe · dane pozostają na stronie',original:'Oryginalne demo',done:'Termin wybrany w demo',donep:'To koniec próbnej rezerwacji.',p_done:'Profil wypełniony',p_donep:'To koniec próbnej konfiguracji.'},
+en:{eyebrow:'Home repairs and services',headline:'Find a pro for work at home',intro:'Describe the job, add photos and compare quotes from local tradespeople. Pick a visit time in WorkHub.',customer:'For customers',customer_note:'Scope, indicative pricing and visit time in one request.',pro:'For tradespeople',pro_note:'Portfolio, service area, rates and availability in one profile.',guide:'Try the demo',guide_note:'Choose a category on the phone and follow the booking flow. Switch to the pro tab to set up a profile.',demo:'Demo · sample prices and dates · data stays on this page',original:'Original demo',done:'Demo time selected',donep:'This completes the sample booking.',p_done:'Profile completed',p_donep:'This completes the sample setup.'}
+};
+  // i18n dictionary (PL / RU / EN)
+  const t = {
+    pl:{nav_app:"Aplikacja",nav_benefits:"Korzyści",nav_find:"Znajdź wykonawcę",nav_video:"Wideo & Pitch",nav_faq:"FAQ",nav_inv:"Dla inwestorów",
+        demo_banner:"DEMO / prototyp — ceny i terminy poglądowe. Funkcje w rozwoju.",
+        hero_h1:"„Znajdowanie fachowca staje się <span class='accent'>bliższe</span> i <span class='accent'>przyjemniejsze</span>.”",
+        hero_lead:"Masz dość obietnic bez pokrycia i fałszywych komentarzy? W WorkHub <b>komentarze ze zdjęciami</b> przechodzą weryfikację — widzi to realny człowiek. Remont staje się przyjemnością, bo <b>Twój mistrz zawsze pod ręką</b> — dosłownie w telefonie.",
+        cta_phrase:"Dziś zlecasz — jutro zrobione. Koniec z przypadkowymi fachowcami.",
+        h1:"Zgłoszenie 30 s (opis, zdjęcia, budżet, adres)", h2:"Oferty z ETA i ceną + czat i rezerwacja", h3:"Płatność po odbiorze — escrow, wsparcie w sporach", h4:"Opinie ze zdjęciami — zero marketingowych bajek",
+        tab_client:"Klient", tab_pro:"Wykonawca", legend:"Klient: zgłoszenie → oferty → czat → rezerwacja • Wykonawca: profil + portfolio → weryfikacja → zlecenia • Dorywcze: koszenie, sprzątanie, pomoc",
+        benefits_t:"Jak WorkHub pomaga", benefits_c_t:"Dla klientów", benefits_p_t:"Dla firm i fachowców",
+        b_c1:"Oszczędzasz 60–80% czasu — bez obdzwaniania", b_c2:"Realne ETA i widełki cenowe", b_c3:"Escrow: płatność po odbiorze + wsparcie sporów", b_c4:"Komentarze ze zdjęciami → prawdziwy obraz jakości",
+        b_p1:"Mniej wydatków na reklamę — leady przychodzą do Ciebie", b_p2:"Dopasowanie po lokalizacji, kategorii i reputacji", b_p3:"Szybkie wypłaty (escrow), kalendarz i automatyczne faktury", b_p4:"Portfolio, opinie i ranking zwiększają zaufanie",
+        b_p5:"Dorywcze zlecenia: koszenie, sprzątanie, pomoc domowa",
+        find_t:"Znajdź wykonawcę", f_cat:"Kategoria", f_city:"Miasto", f_radius:"Promień (km)", f_rate:"Min. ocena", f_btn:"Szukaj", f_gig:"Tylko dorywcze",
+        inv_t:"Dla inwestorów", inv_note:"To DEMO / wersja prototypowa. Ceny i parametry mają charakter informacyjny. Funkcje są rozwijane.", inv_dl:"Pobierz PDF pitch", inv_cta:"Kontakt do założyciela",
+        video_t:"Wideo i prezentacje", faq_t:"FAQ", fq1_q:"Czy muszę płacić z góry?", fq1_a:"Nie. Depozyt escrow to blokada środków. Wypłata po odbiorze.", fq2_q:"Co z fałszywymi opiniami?", fq2_a:"Opinie są powiązane z zakończonym zleceniem i mogą zawierać zdjęcia. Zgłoszenia nadużyć weryfikuje moderator.",
+        // Client
+        c_cat:"Kategorie", back:"Wstecz", next:"Dalej", send:"Wyślij",
+        c_items:["Hydraulik","Elektryk","Montaż i naprawy","AGD/RTV","Koszenie trawy","Sprzątanie terenu","Pomoc domowa","Inne / Własne zlecenie"],
+        c_det:"Szczegóły zgłoszenia", c_sel:"Wybrana kategoria", c_desc:"Opis usterki / zadania", c_ph:"Zdjęcia", c_add:"+ Dodaj zdjęcia", c_budget:"Budżet (PLN)", c_addr:"Adres (miasto/ulica)",
+        c_type_t:"Typ zlecenia", c_type_one:"Jednorazowe", c_type_rec:"Cykliczne",
+        c_off:"Oferty", choose:"Wybierz", eta:"ETA", rating:"Ocena",
+        c_track:"Śledzenie", c_status:["Wysłane","Przyjęte","W drodze","Zakończone"], c_thanks:"Dziękujemy! Zgłoszenie otrzymane.", c_ok:"Zlecenie przyjęte ✅", c_talk:"Możemy omówić szczegóły albo od razu zarezerwować termin.",
+        discuss:"Omów szczegóły", book:"Zarezerwuj termin", sched:"Wybierz termin", confirm:"Potwierdź", done:"Rezerwacja zapisana 🎉", donep:"Potwierdzenie wysłane na e‑mail.", new:"Nowe zgłoszenie",
+        me:"Czy dziś 18:00 pasuje?", ok:"Tak, proszę zarezerwować w aplikacji.",
+        // Pro
+        p_intro:"Rejestracja wykonawcy — krok po kroku",
+        p_prof:"Profil i umiejętności", p_name:"Imię i nazwisko", p_cat:"Kategorie", p_tags:"Tagi/Umiejętności", p_exp:"Lata doświadczenia", p_desc:"Opis profilu (linki, certyfikaty)", p_lang:"Języki", p_vat:"Płatnik VAT", p_nip:"NIP (opcjonalnie)",
+        p_port:"Portfolio (do 6 zdjęć)", p_addph:"+ Dodaj zdjęcia", p_gig:"Przyjmuję zlecenia dorywcze",
+        p_area:"Obszar działania", p_city:"Miasto", p_radius:"Promień (km)",
+        p_price:"Cennik", p_hour:"Stawka godzinowa (PLN/h)", p_fixed:"Ceny stałe (opis → cena)", p_examples:"np. Montaż baterii 150 zł; Koszenie trawnika 90 zł/h",
+        p_avail:"Dostępność i płatności", p_days:"Dni pracy", p_pay:"Konto do wypłat (IBAN)", p_terms:"Akceptuję regulamin i politykę prywatności", p_submit:"Wyślij profil",
+        p_done:"Profil przyjęty do weryfikacji", p_donep:"Wkrótce uruchomimy Twoje zlecenia."
+    },
+    ru:{nav_app:"Приложение",nav_benefits:"Преимущества",nav_find:"Найти мастера",nav_video:"Видео и презентации",nav_faq:"FAQ",nav_inv:"Для инвесторов",
+        demo_banner:"DEMO / прототип — цены и сроки ознакомительные. Функции в разработке.",
+        hero_h1:"«Находить мастера становится <span class='accent'>ближе</span> и <span class='accent'>приятнее</span>.»",
+        hero_lead:"Надоели обещания и ложные отзывы? В WorkHub <b>комментарии с фото</b> проходят модерацию — их проверяет реальный человек. Ремонт — в удовольствие, потому что <b>ваш мастер всегда под рукой</b> — прямо в телефоне.",
+        cta_phrase:"Сегодня — заявка, завтра — готово. Хватит случайных мастеров.",
+        h1:"Заявка за 30 сек (описание, фото, бюджет, адрес)", h2:"Оферты с ETA и ценой + чат и бронь", h3:"Оплата после приёмки — эскроу, поддержка споров", h4:"Отзывы с фото — без маркетинговых сказок",
+        tab_client:"Клиент", tab_pro:"Исполнитель", legend:"Клиент: заявка → оферты → чат → бронь • Исполнитель: профиль + портфолио → верификация → заказы • Подработка: косить траву, уборка, помощь",
+        benefits_t:"Как помогает WorkHub", benefits_c_t:"Для клиентов", benefits_p_t:"Для компаний и мастеров",
+        b_c1:"Экономия 60–80% времени — без обзвона", b_c2:"Реальный ETA и ценовые вилки", b_c3:"Эскроу + поддержка споров", b_c4:"Отзывы с фото → реальная картинка качества",
+        b_p1:"Меньше расходов на рекламу — лиды приходят сами", b_p2:"Подбор по гео, категории и репутации", b_p3:"Быстрые выплаты (эскроу), календарь и счета", b_p4:"Портфолио, отзывы и рейтинг усиливают доверие",
+        b_p5:"Подработки: кошение травы, уборка, помощь по дому",
+        find_t:"Найти мастера", f_cat:"Категория", f_city:"Город", f_radius:"Радиус (км)", f_rate:"Мин. рейтинг", f_btn:"Искать", f_gig:"Только подработки",
+        inv_t:"Для инвесторов", inv_note:"Это DEMO / прототип. Цены и параметры носят ознакомительный характер. Функции развиваются.", inv_dl:"Скачать pitch PDF", inv_cta:"Связаться с основателем",
+        video_t:"Видео и презентации", faq_t:"FAQ", fq1_q:"Плачу ли я заранее?", fq1_a:"Нет. Депозит эскроу — блокировка средств. Выплата после приёмки.", fq2_q:"Что с фейковыми отзывами?", fq2_a:"Отзывы привязаны к завершённым заказам и могут содержать фото. Жалобы проверяет модератор.",
+        c_cat:"Категории", back:"Назад", next:"Далее", send:"Отправить",
+        c_items:["Сантехника","Электрика","Монтаж и ремонт","Бытовая техника","Кошение травы","Уборка территории","Помощь по дому","Другое / Своя задача"],
+        c_det:"Детали заявки", c_sel:"Выбранная категория", c_desc:"Описание задачи/проблемы", c_ph:"Фото", c_add:"+ Добавить фото", c_budget:"Бюджет (PLN)", c_addr:"Адрес (город/улица)",
+        c_type_t:"Тип задания", c_type_one:"Разовое", c_type_rec:"Периодическое",
+        c_off:"Оферты", choose:"Выбрать", eta:"ETA", rating:"Оценка",
+        c_track:"Статусы", c_status:["Отправлено","Принято","В пути","Завершено"], c_thanks:"Спасибо! Заявка получена.", c_ok:"Заказ принят ✅", c_talk:"Можем обсудить детали или сразу забронировать.",
+        discuss:"Обсудить детали", book:"Забронировать", sched:"Выберите время", confirm:"Подтвердить", done:"Бронирование сохранено 🎉", donep:"Подтверждение отправлено на e‑mail.", new:"Новая заявка",
+        me:"Подойдёт сегодня в 18:00?", ok:"Да, забронируйте, пожалуйста.",
+        // Pro
+        p_intro:"Регистрация исполнителя — пошагово",
+        p_prof:"Профиль и навыки", p_name:"Имя и фамилия", p_cat:"Категории", p_tags:"Теги/Навыки", p_exp:"Годы опыта", p_desc:"Описание профиля (ссылки, сертификаты)", p_lang:"Языки", p_vat:"Плательщик VAT", p_nip:"NIP (опционально)",
+        p_port:"Портфолио (до 6 фото)", p_addph:"+ Добавить фото", p_gig:"Беру разовые подработки",
+        p_area:"Район работы", p_city:"Город", p_radius:"Радиус (км)",
+        p_price:"Прайс", p_hour:"Почасовая (PLN/ч)", p_fixed:"Фиксированные цены (описание → цена)", p_examples:"напр. Установка смесителя 150 zł; Кошение 90 zł/ч",
+        p_avail:"Доступность и выплаты", p_days:"Дни работы", p_pay:"Счёт для выплат (IBAN)", p_terms:"Принимаю правила и политику конфиденциальности", p_submit:"Отправить профиль",
+        p_done:"Профиль принят на модерацию", p_donep:"Скоро начнут приходить заказы."
+    },
+    en:{nav_app:"App",nav_benefits:"Benefits",nav_find:"Find a pro",nav_video:"Video & Pitch",nav_faq:"FAQ",nav_inv:"For investors",
+        demo_banner:"DEMO / prototype — pricing and timing are indicative. Features in development.",
+        hero_h1:"“Finding a pro becomes <span class='accent'>closer</span> and <span class='accent'>nicer</span>.”",
+        hero_lead:"Tired of wrong promises and fake reviews? On WorkHub, <b>photo reviews</b> are moderated by a real human. Home repair becomes enjoyable because <b>your pro is always at hand</b> — right on your phone.",
+        cta_phrase:"Request today — done tomorrow. No more random pros.",
+        h1:"30‑second request (description, photos, budget, address)", h2:"Offers with ETA & price + chat & booking", h3:"Pay after approval (escrow), dispute support", h4:"Photo reviews — no marketing fluff",
+        tab_client:"Customer", tab_pro:"Pro", legend:"Customer: request → offers → chat → booking • Pro: profile + portfolio → verification → jobs • Gigs: lawn, cleaning, help",
+        benefits_t:"How WorkHub helps", benefits_c_t:"For customers", benefits_p_t:"For companies & pros",
+        b_c1:"Save 60–80% time — no cold calling", b_c2:"Real ETA & price ranges", b_c3:"Escrow + dispute support", b_c4:"Photo reviews — a true picture of quality",
+        b_p1:"Lower ad spend — leads come to you", b_p2:"Matching by location, category and reputation", b_p3:"Fast payouts (escrow), calendar & invoices", b_p4:"Portfolio, reviews & ranking build trust",
+        b_p5:"Side gigs: mowing, yard cleaning, house help",
+        find_t:"Find a pro", f_cat:"Category", f_city:"City", f_radius:"Radius (km)", f_rate:"Min. rating", f_btn:"Search", f_gig:"Only gigs",
+        inv_t:"For investors", inv_note:"This is a DEMO / prototype. Pricing and parameters are indicative. Features are evolving.", inv_dl:"Download pitch PDF", inv_cta:"Contact founder",
+        video_t:"Video & presentations", faq_t:"FAQ", fq1_q:"Do I pay upfront?", fq1_a:"No. Escrow deposit is a hold; payout after approval.", fq2_q:"What about fake reviews?", fq2_a:"Reviews are tied to completed jobs and may include photos. Abuse reports are moderated.",
+        c_cat:"Categories", back:"Back", next:"Next", send:"Send",
+        c_items:["Plumber","Electrician","Assembly & repairs","Appliances","Lawn mowing","Yard cleaning","House help","Other / Custom job"],
+        c_det:"Request details", c_sel:"Selected category", c_desc:"Task / issue description", c_ph:"Photos", c_add:"+ Add photos", c_budget:"Budget (PLN)", c_addr:"Address (city/street)",
+        c_type_t:"Job type", c_type_one:"One-off", c_type_rec:"Recurring",
+        c_off:"Offers", choose:"Choose", eta:"ETA", rating:"Rating",
+        c_track:"Tracking", c_status:["Sent","Accepted","On the way","Done"], c_thanks:"Thanks! Request received.", c_ok:"Job accepted ✅", c_talk:"We can discuss details or book a time.",
+        discuss:"Discuss details", book:"Book a time", sched:"Pick a time", confirm:"Confirm", done:"Booking saved 🎉", donep:"Confirmation sent to your email.", new:"New request",
+        me:"Does 6pm today work?", ok:"Yes, please book in the app.",
+        // Pro
+        p_intro:"Pro onboarding — step by step",
+        p_prof:"Profile & skills", p_name:"Full name", p_cat:"Categories", p_tags:"Tags/Skills", p_exp:"Years of experience", p_desc:"Profile description (links, certificates)", p_lang:"Languages", p_vat:"VAT payer", p_nip:"NIP (optional)",
+        p_port:"Portfolio (up to 6 photos)", p_addph:"+ Add photos", p_gig:"I accept one‑off gigs",
+        p_area:"Operating area", p_city:"City", p_radius:"Radius (km)",
+        p_price:"Pricing", p_hour:"Hourly rate (PLN/h)", p_fixed:"Fixed prices (item → price)", p_examples:"e.g. Faucet install 150 zł; Lawn 90 zł/h",
+        p_avail:"Availability & payouts", p_days:"Working days", p_pay:"Payout account (IBAN)", p_terms:"I accept the Terms & Privacy Policy", p_submit:"Submit profile",
+        p_done:"Profile submitted for review", p_donep:"We will enable your jobs soon."
+    }
+  };
+  let lang='ru';
+  try{const preferred=localStorage.getItem('amiscat-gravity-lang');if(['ru','en','pl'].includes(preferred))lang=preferred;}catch{}
+  const requestedLanguage=new URLSearchParams(location.search).get('lang');
+  if (Object.hasOwn(installmentCopy,requestedLanguage)) lang=requestedLanguage;
+  function applyI18n(){
+    updateCurrencyControl();
+    const pilot=installmentCopy[lang];
+    document.getElementById('aud-installments').textContent=pilot.title;
+    for (const [id,value] of [['pilot-title',pilot.title],['pilot-intro',pilot.intro],['pilot-start',pilot.demo],['pilot-notice',pilot.notice]]) {
+      document.getElementById(id).textContent=value;
+    }
+    document.getElementById('pilot-terms').innerHTML=pilot.sections.map(([title,detail])=>'<li><h3>'+title+'</h3><p>'+detail+'</p></li>').join('');
+
+    document.documentElement.lang=lang;
+    const supportLabel=document.getElementById('workhub-support-label');
+    supportLabel.textContent={ru:'Поддержать автора',en:'Support the author',pl:'Wesprzyj autora'}[lang];
+    supportLabel.parentElement.href='../support/?lang='+lang;
+    if(window.top!==window){supportLabel.parentElement.target='_blank';supportLabel.parentElement.rel='noopener';}
+    try{localStorage.setItem('amiscat-gravity-lang',lang);}catch{}
+    const links={ru:['Главная','Книги','Музыка'],en:['Home','Books','Music'],pl:['Start','Książki','Muzyka']}[lang];
+    document.querySelectorAll('[data-site-link]').forEach((link,i)=>link.textContent=links[i]);
+    document.querySelectorAll('.lang [data-lang]').forEach(button=>button.classList.toggle('active',button.dataset.lang===lang));
+    updateRoamLabel();
+    updateThemeLabels();
+    sealClose.setAttribute('aria-label',chatCopy[lang][1]);
+    historyButton.textContent=historyCopy[lang][0];
+    refreshInbox();
+    extraTab.textContent=extraDemos[lang][0][0];
+    extraTab.classList.toggle('active',role==='extra');
+    extraTab.setAttribute('aria-pressed',String(role==='extra'));
+    catSwitch.setAttribute('aria-label',({ru:'Кот переключает роль в WorkHub',pl:'Kot zmienia rolę w WorkHub',en:'Cat switches the WorkHub demo role'})[lang]);
+    const d={...t[lang],...copy[lang],...narrative[lang],...audiences[lang],...examples[lang],liveBody:({ru:'Создай заявку в роли клиента, затем переключись на мастера или открой фирму и магазин во вкладке «Ещё». Их предложения появятся у клиента по номеру этой заявки. Подработки связаны с подходящими бытовыми задачами. История, статусы и предложения сохраняются в этом браузере.',pl:'Utwórz zgłoszenie jako klient, a potem przełącz się na fachowca lub otwórz firmę i sklep w zakładce „Więcej”. Oferty wrócą do klienta pod numerem zgłoszenia. Prace dorywcze łączą się z odpowiednimi zadaniami domowymi. Historia, statusy i oferty zapisują się w tej przeglądarce.',en:'Create a customer request, then switch to Pro or open the company and retailer under More. Their offers return to the customer under the same request ID. Side jobs connect to suitable household tasks. History, statuses and offers are saved in this browser.'})[lang],gigDemo:extraDemos[lang][4][0],firmDemo:extraDemos[lang][4][1],storeDemo:extraDemos[lang][4][2],proLaunch:walkthrough[lang][0]};
+    tabs.forEach((tab,i)=>{tab.textContent=i?d.tab_pro:d.tab_client;tab.setAttribute('aria-pressed',String((i===1)===(role==='pro')));});
+    document.querySelectorAll('[data-i18n]').forEach(el=>{ const k=el.getAttribute('data-i18n'); if(d[k]) el.innerHTML=demoPriceRangeMarkup(d[k]); });
+    if(role==='extra')renderExtra(extraRoute,extraStage);
+    else renderPhone(d);
+    if(!chatPanel.hidden)renderSharedChat();
+  }
+  // language buttons
+  const langBox = document.createElement('div');
+  langBox.className='lang';
+  langBox.innerHTML = `<button data-lang="pl">PL</button><button data-lang="ru" class="active">RU</button><button data-lang="en">EN</button>`;
+  document.querySelector('.right').prepend(langBox);
+  langBox.querySelectorAll('button').forEach(b=> b.addEventListener('click',()=>{
+    langBox.querySelectorAll('button').forEach(x=>x.classList.remove('active')); b.classList.add('active'); lang=b.dataset.lang; applyI18n();
+    const url=new URL(location.href);
+    url.searchParams.set('lang',lang);
+    history.replaceState(history.state,'',url);
+  }));
+
+  // Phone flows
+  const screen=document.getElementById('screen');
+  const sealDialog=document.getElementById('seal-dialog');
+  const sealClose=sealDialog.querySelector('.seal-close');
+  document.querySelector('.cat-signature').addEventListener('click',()=>sealDialog.showModal());
+  let role='client';
+  const tabs = document.querySelectorAll('[data-role-tab]');
+  const terminal=document.getElementById('demo');
+  const catSwitch=document.getElementById('cat-switch');
+
+  const currencyControl=document.createElement('label');
+  currencyControl.className='workhub-currency';
+  currencyControl.innerHTML='<span></span><select><option value="PLN">PLN</option><option value="USD">USD</option></select><small></small>';
+  terminal.before(currencyControl);
+  const currencySelect=currencyControl.querySelector('select');
+
+  function updateCurrencyControl(){
+    currencyControl.querySelector('span').textContent={pl:'Waluta demo',ru:'Валюта демо',en:'Demo currency'}[lang];
+    currencyControl.querySelector('small').textContent=demoCurrency==='USD'?
+      {pl:'Kurs przykładowy: 1 USD = 4 PLN',ru:'Курс демо: 1 USD = 4 PLN',en:'Demo rate: 1 USD = 4 PLN'}[lang]:'';
+    currencySelect.value=demoCurrency;
+  }
+
+  function convertBudget(value,from,to){
+    if(from===to||!/^\d+(?:[.,]\d+)?(?:\s*[–-]\s*\d+(?:[.,]\d+)?)?$/.test(value))return value;
+    return value.replace(/\d+(?:[.,]\d+)?/g,n=>String(Number((Number(n.replace(',','.'))/from*to).toFixed(2))));
+  }
+
+  currencySelect.addEventListener('change',()=>{
+    const previous=demoRates[demoCurrency];
+    demoCurrency=currencySelect.value;
+    const next=demoRates[demoCurrency];
+    try{localStorage.setItem('workhub-currency',demoCurrency);}catch{}
+    updateCurrencyControl();
+    document.querySelectorAll('[data-demo-pln]').forEach(el=>{
+      el.textContent=demoPrice(Number(el.dataset.demoPln),lang);
+    });
+    document.querySelectorAll('[data-currency-unit]').forEach(el=>el.textContent=demoCurrency);
+    screen.querySelectorAll('[data-currency-input],#c_budget,#p_hour').forEach(el=>{
+      if(el instanceof HTMLInputElement)el.value=convertBudget(el.value,previous,next);
+      else el.textContent=convertBudget(el.textContent.trim(),previous,next);
+    });
+  });
+
+
+  const progressLabel=document.getElementById('progress-label');
+  const progressFill=document.getElementById('progress-fill');
+  document.getElementById('pro-launch').addEventListener('click',()=>tabs[1].click());
+  document.querySelector('.hero-actions .launch').addEventListener('click',()=>tabs[0].click());
+  function updateProgress(view){
+    const step=Number(view[1]);
+    const labels=walkthrough[lang];
+    const label=labels[(view[0]==='p' ? 7 : 1)+step];
+    progressLabel.textContent=labels[1]+' '+step+' / 6 · '+label;
+    progressFill.style.width=(step/6*100)+'%';
+  }
+  tabs[0].textContent = t[lang].tab_client; tabs[1].textContent = t[lang].tab_pro;
+  const pawRipple=terminal.querySelector('.paw-ripple');
+  const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
+  let catMotion=null;
+  let extraRoute='',extraStage=1;
+  const extraTab=document.getElementById('extra-tab');
+  const extraIds=['gig','firms','stores'];
+  const storageKey='workhub-demo-requests-v1';
+  const historyButton=document.getElementById('history-open');
+  const themeSelect=document.getElementById('phone-theme');
+  function restoreTheme(){
+    try{const theme=localStorage.getItem('workhub-phone-theme');return ['dark','amiscat'].includes(theme)?theme:'light';}
+    catch{return 'light';}
+  }
+  themeSelect.value=restoreTheme();
+  terminal.dataset.theme=themeSelect.value;
+  themeSelect.addEventListener('change',()=>{
+    terminal.dataset.theme=themeSelect.value;
+    try{localStorage.setItem('workhub-phone-theme',themeSelect.value);}catch{}
+  });
+  function updateThemeLabels(){
+    const labels=visitCopy[lang];
+    document.getElementById('theme-label').textContent=labels[0];
+    themeSelect.options[0].textContent=labels[1];
+    themeSelect.options[1].textContent=labels[2];
+  }
+  function loadRequests(){
+    try{
+      const payload=JSON.parse(localStorage.getItem(storageKey)||'{}');
+      return {
+        records:Array.isArray(payload.records)?payload.records.filter(item=>item&&typeof item.id==='string'&&Number.isInteger(item.category)&&item.category>=0&&item.category<8):[],
+        activeId:typeof payload.activeId==='string'?payload.activeId:null,
+        inbox:Array.isArray(payload.inbox)?payload.inbox.filter(item=>item&&typeof item.requestId==='string'&&typeof item.recipient==='string'&&Number.isInteger(item.label)):[]
+      };
+    }catch{
+      return {records:[],activeId:null,inbox:[]};
+    }
+  }
+  const saved=loadRequests();
+  const requests=saved.records;
+  const inbox=saved.inbox;
+  let activeRequest=requests.find(request=>request.id===saved.activeId)??null;
+  let clientScreen=requests.length?'history':'c1';
+  let clientDraft=makeDraft(activeRequest);
+  let storageFailed=false;
+
+  function makeDraft(request){
+    return request?{
+      category:request.category,description:request.description,address:request.address,budget:request.budget,type:request.type,photos:[...request.photos]
+    }:{category:0,description:'',address:'',budget:'',type:'one',photos:[]};
+  }
+  function saveRequests(){
+    try{
+      localStorage.setItem(storageKey,JSON.stringify({records:requests,activeId:activeRequest?.id??null,inbox}));
+      storageFailed=false;
+      return true;
+    }catch{
+      storageFailed=true;
+      return false;
+    }
+  }
+  const inboxButton=document.getElementById('inbox-open');
+  const inboxPanel=document.getElementById('inbox-panel');
+  const inboxCount=document.getElementById('inbox-count');
+  const inboxItems=document.getElementById('inbox-items');
+  const inboxClose=document.getElementById('inbox-close');
+  function inboxRole(){
+    return role==='pro'?'pro':role==='extra'&&extraRoute==='firms'?'firm':'client';
+  }
+  function notify(recipient,label,details={}){
+    inbox.push({requestId:activeRequest.id,recipient,label,...details,read:false});
+  }
+  function notifyVisit(label,booking,previousSlot=''){
+    const details={name:booking.name,slot:booking.slot,previousSlot};
+    notify('client',label,details);
+    if(['pro','firm'].includes(booking.kind))notify(booking.kind,label,details);
+  }
+  function refreshInbox(){
+    const labels=inboxCopy[lang], recipient=inboxRole();
+    const entries=inbox.filter(item=>item.recipient===recipient);
+    const unread=entries.filter(item=>!item.read).length;
+    const roleLabel=labels[{client:4,pro:5,firm:6}[recipient]];
+    inboxCount.hidden=unread===0;
+    inboxCount.textContent=unread>99?'99+':String(unread);
+    inboxButton.setAttribute('aria-label',labels[0]+' · '+roleLabel+' · '+labels[17]+': '+unread);
+    if(inboxPanel.hidden)return;
+    document.getElementById('inbox-title').textContent=labels[0]+' · '+roleLabel;
+    inboxClose.textContent=labels[1];
+    const unreadButton=unread?'<button class="btn tiny ghost" type="button" data-inbox-read>'+labels[2]+'</button>':'';
+    inboxItems.innerHTML=unreadButton+(entries.length?'<div class="list">'+entries.slice().reverse().map(item=>{
+      const job=requests.find(request=>request.id===item.requestId);
+      const pieces=[safeText(item.requestId),job?t[lang].c_items[job.category]:'',item.name?safeText(item.name):'',item.amount?demoPriceMarkup(item.amount):'',item.slot?safeText(item.slot):''].filter(Boolean);
+      return '<button class="item extra-pick inbox-item" type="button" data-inbox-index="'+inbox.indexOf(item)+'" aria-label="'+labels[18]+' '+safeText(item.requestId).replaceAll('"','&quot;')+'"><strong>'+(!item.read?'<i aria-hidden="true"></i>':'')+(item.label===20?chatCopy[lang][9]:item.label===21?chatPhotoCopy[lang][8]:labels[item.label])+'</strong><span>'+pieces.join(' · ')+'</span>'+(item.previousSlot?'<span>'+labels[19]+': '+safeText(item.previousSlot)+'</span>':'')+'</button>';
+    }).join('')+'</div>':'<p class="muted">'+labels[3]+'</p>');
+  }
+  function closeInbox(restoreFocus=false){
+    inboxPanel.hidden=true;
+    screen.inert=false;
+    inboxButton.setAttribute('aria-expanded','false');
+    if(restoreFocus)inboxButton.focus();
+  }
+  inboxButton.addEventListener('click',()=>{
+    closeSharedChat();
+    if(!inboxPanel.hidden){closeInbox();return;}
+    inboxPanel.hidden=false;
+    screen.inert=true;
+    inboxButton.setAttribute('aria-expanded','true');
+    refreshInbox();
+    inboxPanel.scrollTop=0;
+    inboxClose.focus();
+  });
+  inboxClose.addEventListener('click',()=>closeInbox(true));
+  inboxPanel.addEventListener('keydown',event=>{if(event.key==='Escape')closeInbox(true);});
+  inboxItems.addEventListener('click',event=>{
+    if(event.target.closest('[data-inbox-read]')){
+      inbox.forEach(item=>{if(item.recipient===inboxRole())item.read=true;});
+      saveRequests();
+      refreshInbox();
+      inboxClose.focus();
+      return;
+    }
+    const button=event.target.closest('[data-inbox-index]');
+    if(!button)return;
+    const item=inbox[Number(button.dataset.inboxIndex)];
+    const request=requests.find(record=>record.id===item?.requestId);
+    if(!request)return;
+    item.read=true;
+    activeRequest=request;
+    clientDraft=makeDraft(request);
+    clientScreen='c3';
+    saveRequests();
+    closeInbox(true);
+    if(item.recipient==='firm')openExtra('firms');
+    else selectRole(item.recipient==='pro'?1:0);
+    if(item.label===20||item.label===21)openSharedChat();
+  });
+  const chatPanel=document.getElementById('shared-chat');
+  const chatClose=document.getElementById('shared-chat-close');
+  const chatForm=document.getElementById('shared-chat-form');
+  const chatInput=document.getElementById('chat-message');
+  const transcript=document.getElementById('chat-transcript');
+  const chatFile=document.getElementById('chat-file');
+  const chatAttach=document.getElementById('chat-attach');
+  const chatPhotoDraft=document.getElementById('chat-photo-draft');
+  const chatPhotoPreview=document.getElementById('chat-photo-preview');
+  const chatPhotoRemove=document.getElementById('chat-photo-remove');
+  const chatPhotoStatus=document.getElementById('chat-photo-status');
+  const chatSend=document.getElementById('chat-send');
+  let chatTrigger=null;
+  let chatPhoto='';
+  let preparingPhoto=false;
+  let photoRevision=0;
+  let photoStatusIndex=null;
+  function updateChatComposer(){
+    const labels=chatPhotoCopy[lang];
+    chatAttach.textContent=labels[0];
+    chatPhotoRemove.textContent=labels[1];
+    chatPhotoPreview.alt=labels[2];
+    chatPhotoDraft.hidden=!chatPhoto;
+    if(chatPhoto)chatPhotoPreview.src=chatPhoto;
+    else chatPhotoPreview.removeAttribute('src');
+    chatPhotoStatus.textContent=photoStatusIndex===null?'':labels[photoStatusIndex];
+    chatSend.disabled=preparingPhoto||(!chatPhoto&&!chatInput.value.trim());
+  }
+  function clearChatPhoto(){
+    photoRevision++;
+    chatPhoto='';
+    chatFile.value='';
+    preparingPhoto=false;
+    photoStatusIndex=null;
+    updateChatComposer();
+  }
+  chatAttach.addEventListener('click',()=>chatFile.click());
+  chatPhotoRemove.addEventListener('click',()=>{clearChatPhoto();chatAttach.focus();});
+  chatInput.addEventListener('input',updateChatComposer);
+  chatFile.addEventListener('change',async ()=>{
+    const file=chatFile.files[0];
+    if(!file)return;
+    const revision=++photoRevision;
+    preparingPhoto=true;
+    photoStatusIndex=5;
+    updateChatComposer();
+    try{
+      const data=await photoThumbnail(file);
+      if(revision!==photoRevision)return;
+      if(!/^data:image\/jpeg;base64,[a-z0-9+/=]+$/i.test(data))throw new Error('Invalid image');
+      chatPhoto=data;
+      photoStatusIndex=null;
+    }catch{
+      if(revision===photoRevision)photoStatusIndex=6;
+    }finally{
+      if(revision===photoRevision){
+        preparingPhoto=false;
+        chatFile.value='';
+        updateChatComposer();
+      }
+    }
+  });
+  function chatActor(){
+    if(role==='client'||role==='pro')return role;
+    if(role==='extra'&&extraRoute==='firms')return 'firm';
+    return null;
+  }
+  function selectedChat(){
+    const participant=activeRequest?.selected??activeRequest?.booked;
+    const author=chatActor();
+    if(!participant||!['pro','firm'].includes(participant.kind)||!author)return null;
+    if(author!=='client'&&author!==participant.kind)return null;
+    return {participant,author,key:JSON.stringify([participant.kind,participant.name])};
+  }
+  function sharedChatButton(){
+    return selectedChat()?'<button type="button" class="btn tiny ghost chat-entry" data-shared-chat>'+chatCopy[lang][0]+'</button>':'';
+  }
+  function renderSharedChat(){
+    const context=selectedChat();
+    if(!context){closeSharedChat();return;}
+    const labels=chatCopy[lang];
+    const thread=activeRequest.chats?.[context.key]??[];
+    document.getElementById('shared-chat-title').textContent=labels[0];
+    document.getElementById('chat-peer').textContent=activeRequest.id+' · '+context.participant.name;
+    document.getElementById('chat-message-label').textContent=labels[2];
+    chatSend.textContent=labels[3];
+    updateChatComposer();
+    chatClose.textContent=labels[1];
+    const formatter=new Intl.DateTimeFormat(lang,{hour:'2-digit',minute:'2-digit',day:'numeric',month:'short'});
+    transcript.replaceChildren();
+    if(!thread.length){
+      const empty=document.createElement('p');
+      empty.className='muted small';
+      empty.textContent=labels[4];
+      transcript.append(empty);
+    }
+    for(const entry of thread){
+      const bubble=document.createElement('div');
+      bubble.className='message-bubble'+(entry.from===context.author?' mine':'');
+      const caption=document.createElement('strong');
+      caption.textContent=labels[{client:6,pro:7,firm:8}[entry.from]]+' · '+formatter.format(new Date(entry.at));
+      bubble.append(caption);
+      if(entry.body){
+        const body=document.createElement('p');
+        body.textContent=entry.body;
+        bubble.append(body);
+      }
+      if(typeof entry.photo==='string'&&/^data:image\/jpeg;base64,[a-z0-9+/=]+$/i.test(entry.photo)){
+        const labels=chatPhotoCopy[lang];
+        const attachment=document.createElement('button');
+        attachment.type='button';
+        attachment.className='chat-attachment';
+        attachment.setAttribute('aria-label',labels[3]);
+        attachment.setAttribute('aria-expanded','false');
+        const image=new Image();
+        image.alt=labels[2];
+        image.src=entry.photo;
+        attachment.append(image);
+        attachment.addEventListener('click',()=>{
+          const expanded=attachment.classList.toggle('is-expanded');
+          bubble.classList.toggle('has-expanded-photo',expanded);
+          attachment.setAttribute('aria-expanded',String(expanded));
+          attachment.setAttribute('aria-label',labels[expanded?4:3]);
+        });
+        bubble.append(attachment);
+      }
+      transcript.append(bubble);
+    }
+    transcript.scrollTop=transcript.scrollHeight;
+  }
+  function openSharedChat(trigger){
+    if(!selectedChat())return;
+    closeInbox();
+    chatTrigger=trigger??inboxButton;
+    chatPanel.hidden=false;
+    screen.inert=true;
+    chatForm.reset();
+    clearChatPhoto();
+    renderSharedChat();
+    chatInput.focus();
+  }
+  function closeSharedChat(restoreFocus=false){
+    if(chatPanel.hidden)return;
+    chatPanel.hidden=true;
+    clearChatPhoto();
+    screen.inert=!inboxPanel.hidden;
+    if(restoreFocus)chatTrigger?.focus();
+    chatTrigger=null;
+  }
+  chatClose.addEventListener('click',()=>closeSharedChat(true));
+  chatPanel.addEventListener('keydown',event=>{if(event.key==='Escape')closeSharedChat(true);});
+  screen.addEventListener('click',event=>{
+    const trigger=event.target.closest('[data-shared-chat]');
+    if(trigger)openSharedChat(trigger);
+  });
+  chatForm.addEventListener('submit',event=>{
+    event.preventDefault();
+    const context=selectedChat();
+    const body=chatInput.value.trim();
+    if(!context||preparingPhoto||(!body&&!chatPhoto))return;
+    activeRequest.chats??={};
+    const thread=activeRequest.chats[context.key]??=[];
+    thread.push({from:context.author,body,photo:chatPhoto,at:Date.now()});
+    const recipient=context.author==='client'?context.participant.kind:'client';
+    notify(recipient,chatPhoto?21:20,{name:context.author==='client'?'':context.participant.name});
+    if(!saveRequests()){
+      thread.pop();
+      inbox.pop();
+      photoStatusIndex=7;
+      updateChatComposer();
+      return;
+    }
+    chatForm.reset();
+    clearChatPhoto();
+    renderSharedChat();
+    chatInput.focus();
+  });
+  function offerCount(request){
+    return [request.pro,request.firm,request.gig,request.products].filter(Boolean).length;
+  }
+  function statusLabel(request){
+    if(request.booked?.state==='cancelled')return visitCopy[lang][6];
+    if(request.booked?.state==='rescheduled')return visitCopy[lang][5];
+    if(request.booked)return historyCopy[lang][5];
+    if(request.selected)return visitCopy[lang][3];
+    return historyCopy[lang][offerCount(request)?4:3];
+  }
+  function startNew(){
+    clientScreen='c1';
+    clientDraft=makeDraft();
+    activeRequest=null;
+    saveRequests();
+    selectRole(0);
+  }
+  function renderHistory(){
+    const labels=historyCopy[lang];
+    progressLabel.textContent=labels[0];
+    progressFill.style.width='0';
+    screen.scrollTop=0;
+    screen.innerHTML='<h4>'+labels[0]+'</h4><p class="muted small">'+labels[storageFailed?9:8]+'</p><button type="button" class="btn tiny primary" data-new-request>'+labels[1]+'</button>'+
+      (requests.length?'<div class="list">'+requests.slice().reverse().map(request=>
+        '<button type="button" class="item extra-pick history-item" data-request-id="'+safeText(request.id).replaceAll('"','&quot;')+'">'+
+        '<strong>'+safeText(request.id)+' · '+t[lang].c_items[request.category]+'</strong>'+
+        '<span class="history-status">'+statusLabel(request)+'</span>'+
+        '<span>'+safeText(request.description||t[lang].c_items[request.category])+'</span>'+
+        '<span>'+labels[6]+': '+offerCount(request)+(request.booked?' · '+safeText(request.booked.slot):'')+'</span></button>').join('')+'</div>':'<p>'+labels[2]+'</p>');
+  }
+  historyButton.addEventListener('click',()=>{clientScreen='history';selectRole(0);});
+  screen.addEventListener('click',event=>{
+    if(event.target.closest('[data-new-request]')){startNew();return;}
+    const item=event.target.closest('[data-request-id]');
+    if(!item)return;
+    const request=requests.find(record=>record.id===item.dataset.requestId);
+    if(!request)return;
+    activeRequest=request;
+    clientDraft=makeDraft(request);
+    clientScreen='c3';
+    saveRequests();
+    selectRole(0);
+  });
+  async function photoThumbnail(file){
+    const bitmap=await createImageBitmap(file);
+    try{
+      const scale=Math.min(1,600/Math.max(bitmap.width,bitmap.height));
+      const canvas=document.createElement('canvas');
+      canvas.width=Math.max(1,Math.round(bitmap.width*scale));
+      canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+      canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);
+      return canvas.toDataURL('image/jpeg',.68);
+    }finally{
+      bitmap.close();
+    }
+  }
+  const getPrices=()=>categoryPrices[activeRequest?.category??0];
+  const getProductNames=()=>categoryProducts[lang][activeRequest?.category??0];
+  function safeText(value){
+    const span=document.createElement('span');
+    span.textContent=value;
+    return span.innerHTML;
+  }
+  function providerVisit(kind){
+    if(!activeRequest)return '';
+    const labels=visitCopy[lang];
+    const booking=activeRequest.booked;
+    const selected=booking??activeRequest.selected;
+    if(!selected)return '<p class="appointment provider-visit">'+labels[12]+'</p>';
+    const same=selected.kind?selected.kind===kind:selected.name===activeRequest[kind]?.name;
+    if(!same)return '<p class="appointment provider-visit">'+labels[4]+'</p>';
+    return '<p class="appointment provider-visit">'+statusLabel(activeRequest)+(booking?' · '+safeText(booking.slot):'')+'</p>';
+  }
+  function requestCard(){
+    if(!activeRequest)return '';
+    const request=activeRequest;
+    return '<div class="card linked-request"><strong>'+linkedCopy[lang][1]+' '+request.id+'</strong><p>'+t[lang].c_items[request.category]+'</p><p>'+safeText(request.description)+'</p><small>'+safeText(request.address)+' · '+demoPriceRangeMarkup(safeText(request.budget)+' zł')+'</small><div class="thumbs">'+request.photos.filter(url=>/^data:image\/jpeg;base64,[a-z0-9+/=]+$/i.test(url)).map(url=>'<img alt="'+linkedCopy[lang][13]+'" src="'+url+'">').join('')+'</div></div>';
+  }
+  function returnLink(){
+    return '<button class="btn tiny ghost" type="button" data-return-client>'+linkedCopy[lang][9]+'</button>';
+  }
+  screen.addEventListener('click',event=>{
+    if(event.target.closest('[data-return-client]'))selectRole(0);
+  });
+  const pageCat=document.getElementById('page-cat');
+  const roamControl=document.getElementById('roam-control');
+  let roaming=!reduceMotion.matches;
+  let roamingMotion=null;
+  let roamingTimer=null;
+  let roamAt=null;
+  function updateRoamLabel(){
+    roamControl.textContent=linkedCopy[lang][roaming?12:11];
+    roamControl.setAttribute('aria-pressed',String(roaming));
+  }
+  function roamFrame(point){return 'translate('+point.x+'px,'+point.y+'px)';}
+  function stopRoam(){
+    clearTimeout(roamingTimer);
+    roamingTimer=null;
+    if(roamingMotion){
+      const bounds=pageCat.getBoundingClientRect();
+      roamAt={x:bounds.left,y:bounds.top};
+      pageCat.style.transform=roamFrame(roamAt);
+      roamingMotion.cancel();
+      roamingMotion=null;
+    }
+    pageCat.classList.remove('is-moving');
+  }
+  function walkToNextPoint(){
+    if(!pageCat.classList.contains('is-visible'))return;
+    const maxX=Math.max(16,innerWidth-pageCat.offsetWidth-16);
+    const maxY=Math.max(82,innerHeight-pageCat.offsetHeight-14);
+    const top=Math.max(82,maxY-Math.min(260,innerHeight*.38));
+    const between=(min,max)=>min+Math.random()*(max-min);
+    if(!roamAt)roamAt={x:between(16,maxX),y:maxY};
+    const origin={x:Math.min(maxX,Math.max(16,roamAt.x)),y:Math.min(maxY,Math.max(top,roamAt.y))};
+    const point={x:between(16,maxX),y:between(top,maxY)};
+    if(Math.abs(point.x-origin.x)<Math.min(90,maxX*.28))point.x=origin.x<maxX/2?maxX:16;
+    pageCat.dataset.direction=point.x<origin.x?'left':'right';
+    const bend={x:(origin.x+point.x)/2,y:Math.min(maxY,Math.max(top,(origin.y+point.y)/2+between(-26,26)))};
+    const duration=Math.max(800,Math.hypot(point.x-origin.x,point.y-origin.y)/between(.12,.22));
+    pageCat.classList.add('is-moving');
+    const leg=pageCat.animate([origin,bend,point].map(item=>({transform:roamFrame(item)})),{duration,easing:'linear',fill:'forwards'});
+    roamingMotion=leg;
+    leg.finished.then(()=>{
+      if(roamingMotion!==leg)return;
+      roamAt=point;
+      pageCat.style.transform=roamFrame(point);
+      leg.cancel();
+      roamingMotion=null;
+      pageCat.classList.remove('is-moving');
+      roamingTimer=setTimeout(()=>{
+        roamingTimer=null;
+        walkToNextPoint();
+      },between(260,1650));
+    }).catch(error=>{if(error.name!=='AbortError')throw error;});
+  }
+  function updateRoam(){
+    const beyondHero=terminal.getBoundingClientRect().bottom<innerHeight*.47;
+    const visible=roaming&&beyondHero&&!document.hidden;
+    pageCat.classList.toggle('is-visible',visible);
+    if(!visible){stopRoam();return;}
+    if(!roamingMotion&&roamingTimer===null)walkToNextPoint();
+  }
+  roamControl.addEventListener('click',()=>{roaming=!roaming;updateRoamLabel();updateRoam();});
+  reduceMotion.addEventListener('change',event=>{
+    if(event.matches){roaming=false;updateRoamLabel();updateRoam();}
+  });
+  document.addEventListener('visibilitychange',updateRoam);
+  addEventListener('scroll',updateRoam,{passive:true});
+  addEventListener('resize',()=>{stopRoam();updateRoam();});
+  let selectedProducts=[true,true,false];
+  let quotePrice=520,crewIndex=0;
+  let demoResult='';
+  let demoResultAmount=0;
+
+  function openExtra(route='',stage=1){
+    closeSharedChat();
+    closeInbox();
+    catMotion?.cancel();
+    role='extra';
+    terminal.dataset.role=role;
+    selectedProducts=activeRequest?.products?.selected.slice()??[true,true,false];
+    renderExtra(route,stage);
+  }
+
+  extraTab.addEventListener('click',()=>openExtra());
+  document.querySelectorAll('[data-demo-route]').forEach(link=>{
+    link.addEventListener('click',()=>openExtra(link.dataset.demoRoute));
+  });
+
+  function renderExtra(route,stage){
+    const [common,gig,firm,store]=extraDemos[lang];
+    extraRoute=route;
+    extraStage=stage;
+    if(!chatPanel.hidden)renderSharedChat();
+    refreshInbox();
+    extraTab.textContent=common[0];
+    extraTab.classList.toggle('active',role==='extra');
+    extraTab.setAttribute('aria-pressed',String(role==='extra'));
+    if(role!=='extra')return;
+    tabs.forEach(tab=>{tab.classList.remove('active');tab.setAttribute('aria-pressed','false');});
+    progressLabel.textContent=route?common[2]+' '+stage+' / 3':common[1];
+    progressFill.style.width=(route?stage/3*100:0)+'%';
+    screen.scrollTop=0;
+    const groups=[gig,firm,store];
+    const section=groups[extraIds.indexOf(route)];
+    const notice='<p class="muted small">'+common[5]+'</p>';
+    const connected=activeRequest&&(route!=='gig'||[2,4,5,6].includes(activeRequest.category));
+    const details=connected?requestCard()+(route==='firms'?providerVisit('firm')+sharedChatButton():''):'';
+    const sample=connected?'':'<p class="muted small">'+linkedCopy[lang][10]+'</p>';
+    const action=(title,code,primary=false)=>'<button type="button" class="btn tiny '+(primary?'primary':'ghost')+'" data-extra="'+code+'">'+title+'</button>';
+    const bottom=(next,code)=>'<div class="bottom row between">'+action(common[3],'back')+(next?action(next,code,true):'')+'</div>';
+    if(!section){
+      screen.innerHTML='<h4>'+common[1]+'</h4>'+requestCard()+notice+'<div class="list">'+groups.map((item,i)=>'<button type="button" class="item extra-pick" data-extra="'+extraIds[i]+'"><strong>'+item[0]+'</strong><span>'+item[1]+'</span></button>').join('')+'</div>';
+      return;
+    }
+    if(stage===1){
+      screen.innerHTML='<h4>'+section[0]+'</h4>'+details+sample+(connected?'':'<div class="card"><strong>'+section[2]+'</strong><p>'+section[3]+'</p>'+(route==='stores'?'':'<p>'+section[4]+'</p>')+(route==='gig'?'<strong class="price">'+demoPriceMarkup(160)+' · 2 h</strong>':'')+'</div>')+notice+bottom(section[route==='stores'?4:5],'next');
+      return;
+    }
+    if(stage===3){
+      const title=section[route==='gig'?9:route==='firms'?12:10];
+      screen.innerHTML='<h4>'+title+'</h4>'+details+'<p class="appointment">'+safeText(demoResult)+' '+demoPriceMarkup(demoResultAmount)+'</p>'+(connected?returnLink():'')+notice+'<div class="bottom">'+action(common[4],'menu',true)+'</div>';
+      return;
+    }
+    const formFields=route==='gig'?
+      '<label>'+gig[7]+'<textarea id="gig-message" class="input input-area" maxlength="400" required></textarea></label>':
+      route==='firms'?
+      '<label>'+firm[7].replace('zł','')+'<span data-currency-unit>'+demoCurrency+'</span><input id="firm-price" class="input" type="number" min="1" max="50000" step="0.01" data-currency-input value="'+demoAmount(quotePrice)+'" required></label><label>'+firm[8]+'<select id="firm-crew" class="input"><option value="0">'+firm[9]+'</option><option value="1">'+firm[10]+'</option></select></label>':
+      getProductNames().map((label,i)=>'<label class="product"><input type="checkbox" name="product" value="'+i+'" '+(selectedProducts[i]?'checked':'')+'><span>'+label+'</span><strong>'+demoPriceMarkup(getPrices()[i])+'</strong></label>').join('')+'<p class="price" id="store-total" role="status"></p>';
+    const submit=section[route==='gig'?8:route==='firms'?11:9];
+    screen.innerHTML='<h4>'+section[route==='stores'?4:6]+'</h4>'+details+'<form id="extra-form" class="form extra-form">'+formFields+notice+'<div class="bottom row between">'+action(common[3],'back')+'<button class="btn tiny primary" type="submit">'+submit+'</button></div></form>';
+    if(route==='firms')document.getElementById('firm-crew').value=String(crewIndex);
+    if(route==='stores')updateStoreTotal();
+  }
+
+  function updateStoreTotal(){
+    selectedProducts=Array.from(screen.querySelectorAll('[name=product]'),input=>input.checked);
+    const total=getPrices().reduce((sum,price,i)=>sum+(selectedProducts[i]?price:0),0);
+    document.getElementById('store-total').innerHTML=extraDemos[lang][3][8]+': '+demoPriceMarkup(total);
+    screen.querySelector('#extra-form button[type=submit]').disabled=total===0;
+    return total;
+  }
+
+  screen.addEventListener('change',event=>{
+    if(role==='extra'&&extraRoute==='stores'&&event.target.name==='product')updateStoreTotal();
+  });
+  screen.addEventListener('click',event=>{
+    const action=event.target.closest('[data-extra]')?.dataset.extra;
+    if(role!=='extra'||!action)return;
+    if(extraIds.includes(action))renderExtra(action,1);
+    else if(action==='next')renderExtra(extraRoute,2);
+    else if(action==='back'&&extraStage>1)renderExtra(extraRoute,1);
+    else renderExtra('',1);
+  });
+  screen.addEventListener('submit',event=>{
+    if(role!=='extra'||event.target.id!=='extra-form')return;
+    event.preventDefault();
+    const [common,gig,firm,store]=extraDemos[lang];
+    if(extraRoute==='gig'){
+      const input=document.getElementById('gig-message');
+      if(!input.value.trim()){input.focus();return;}
+      demoResult=(activeRequest&&[2,4,5,6].includes(activeRequest.category)?activeRequest.id:gig[2])+' ·';
+      demoResultAmount=160;
+      if(activeRequest&&[2,4,5,6].includes(activeRequest.category)){activeRequest.gig=input.value.trim();notify('client',11);saveRequests();}
+    }else if(extraRoute==='firms'){
+      quotePrice=Number(document.getElementById('firm-price').value)/demoRates[demoCurrency];
+      crewIndex=Number(document.getElementById('firm-crew').value);
+      demoResult=(activeRequest?.id??firm[2])+' · '+firm[9+crewIndex]+' ·';
+      demoResultAmount=quotePrice;
+      if(activeRequest){activeRequest.firm={name:firm[9+crewIndex],price:quotePrice};notify('client',9,{name:activeRequest.firm.name,amount:quotePrice});saveRequests();}
+    }else{
+      const total=updateStoreTotal();
+      if(!total)return;
+      demoResult=store[8]+':';
+      demoResultAmount=total;
+      if(activeRequest){
+        if (activeRequest.products?.total!==total || !selectedProducts.every((selected,index)=>selected===activeRequest.products?.selected[index])) {
+          delete activeRequest.installmentStage;
+        }
+        activeRequest.products={selected:[...selectedProducts],total};notify('client',10,{amount:total});saveRequests();}
+    }
+    renderExtra(extraRoute,3);
+  });
+
+  function selectRole(index){
+    closeSharedChat();
+    closeInbox();
+    tabs.forEach((tab,i)=>tab.classList.toggle('active',i===index));
+    role=index===1?'pro':'client';
+    terminal.dataset.role=role;
+    applyI18n();
+  }
+
+  document.getElementById('pilot-start').addEventListener('click',()=>{
+    let example=requests.find(request=>request.installmentExample===true);
+    if(!example){
+      const number=requests.reduce((max,item)=>Math.max(max,Number(item.id.split('-')[1])||0),0)+1;
+      example={id:'WH-'+String(number).padStart(3,'0'),category:0,description:installmentCopy[lang].sample,
+        type:'one',photos:[],address:'Kraków',budget:'220',installmentExample:true,
+        products:{selected:[true,true,true],total:220}};
+      requests.push(example);
+    }
+    activeRequest=example;
+    clientDraft=makeDraft(example);
+    clientScreen='c3';
+    saveRequests();
+    selectRole(0);
+    terminal.scrollIntoView({block:'start'});
+    screen.querySelector('.installment-card button')?.focus();
+  });
+
+  tabs.forEach((tab,i)=>tab.addEventListener('click',()=>{
+    catMotion?.cancel();
+    selectRole(i);
+  }));
+
+  async function walkAndTap(index){
+    if(catMotion)return;
+    if(reduceMotion.matches){
+      selectRole(index);
+      return;
+    }
+    const catBox=catSwitch.getBoundingClientRect();
+    const tabBox=tabs[index].getBoundingClientRect();
+    const panelBox=terminal.getBoundingClientRect();
+    const hitX=tabBox.left+tabBox.width/2;
+    const hitY=tabBox.top+tabBox.height/2;
+    const reachX=hitX-(catBox.left+catBox.width*.93);
+    const reachY=hitY-(catBox.top+catBox.height*.93);
+    const approachX=reachX-Math.min(84,catBox.width*.35);
+    const approachY=reachY-24;
+    const pose=(x,y)=>'translate('+x+'px,'+y+'px)';
+    catSwitch.classList.add('is-traveling');
+    catSwitch.setAttribute('aria-busy','true');
+    try{
+      catMotion=catSwitch.animate([
+        {transform:pose(0,0)},
+        {transform:pose(approachX*.5,approachY*.45-8)},
+        {transform:pose(approachX,approachY)}
+      ],{duration:760,easing:'linear',fill:'forwards'});
+      await catMotion.finished;
+      catSwitch.classList.remove('is-traveling');
+      catSwitch.classList.add('is-reaching');
+      const walk=catMotion;
+      catMotion=catSwitch.animate([
+        {transform:pose(approachX,approachY)},
+        {transform:pose(reachX,reachY)}
+      ],{duration:285,easing:'ease-in',fill:'forwards'});
+      walk.cancel();
+      await catMotion.finished;
+      selectRole(index);
+      terminal.classList.remove('intro-pending');
+      pawRipple.style.left=(hitX-panelBox.left)+'px';
+      pawRipple.style.top=(hitY-panelBox.top)+'px';
+      pawRipple.animate([{opacity:1,transform:'translate(-50%,-50%) scale(.3)'},{opacity:0,transform:'translate(-50%,-50%) scale(2.5)'}],{duration:450});
+      const touch=catMotion;
+      catSwitch.classList.remove('is-reaching');
+      catSwitch.classList.add('is-traveling','is-returning');
+      catMotion=catSwitch.animate([
+        {transform:pose(reachX,reachY),offset:0},
+        {transform:pose(reachX,reachY),offset:.14},
+        {transform:pose(0,0),offset:1}
+      ],{duration:660,easing:'ease-out',fill:'forwards'});
+      touch.cancel();
+      await catMotion.finished;
+    }catch(error){
+      if(error.name!=='AbortError')throw error;
+    }finally{
+      catMotion?.cancel();
+      catMotion=null;
+      catSwitch.classList.remove('is-traveling','is-returning','is-reaching');
+      catSwitch.removeAttribute('aria-busy');
+    }
+  }
+
+  catSwitch.addEventListener('click',()=>walkAndTap(role==='client'?1:0));
+  const phone=terminal.querySelector('.phone');
+  let introPending=!reduceMotion.matches;
+  let introObserver;
+  function cancelIntro(){
+    if(!introPending)return;
+    introPending=false;
+    introObserver?.disconnect();
+    catMotion?.cancel();
+    terminal.classList.remove('intro-pending');
+  }
+  for(const control of [terminal,document.querySelector('.hero-actions .launch'),document.getElementById('pro-launch')]){
+    control.addEventListener('focusin',cancelIntro);
+    control.addEventListener('click',cancelIntro,{capture:true});
+  }
+  if(introPending){
+    introObserver=new IntersectionObserver(entries=>{
+      if(!introPending||!entries.some(entry=>entry.isIntersecting))return;
+      introObserver.disconnect();
+      terminal.classList.add('intro-pending');
+      walkAndTap(0).finally(()=>{
+        introPending=false;
+        terminal.classList.remove('intro-pending');
+      });
+    },{threshold:.35});
+    introObserver.observe(phone);
+  }
+
+  function renderPhone(d){
+    if(role!=='client')renderPro(d);
+    else if(clientScreen==='history')renderHistory();
+    else renderClient(d);
+  }
+
+  let clientViewController;
+  function clientViewSignal(){
+    clientViewController?.abort();
+    clientViewController=new AbortController();
+    return clientViewController.signal;
+  }
+  function renderClient(d){
+    screen.innerHTML = `
+      <div class="view" data-view="c1">
+        <h4>${d.c_cat}</h4>
+        <div class="list">${d.c_items.map(c=>`<button class="row between item cat"><span>${c}</span><span>→</span></button>`).join('')}</div>
+        <div class="bottom row between"><button class="btn tiny ghost" disabled>${d.back}</button><button class="btn tiny" id="c_next1" disabled>${d.next}</button></div>
+      </div>
+      <div class="view hidden" data-view="c2">
+        <h4>${d.c_det}</h4>
+        <div class="form">
+          <label>${d.c_sel}</label><div class="input" id="c_sel">—</div>
+          <label>${d.c_type_t}</label>
+          <select class="input" id="c_type"><option value="one">${d.c_type_one}</option><option value="rec">${d.c_type_rec}</option></select>
+          <label>${d.c_desc}</label><textarea class="input input-area" id="c_desc" placeholder="${d.c_desc}"></textarea>
+          <label>${d.c_ph} (0/3)</label><div class="thumbs" id="c_thumbs"></div>
+          <input id="c_file" type="file" accept="image/*" multiple hidden/>
+          <button class="btn tiny ghost" id="c_add">${d.c_add}</button>
+          <label>${d.c_budget.replace('PLN','')}<span data-currency-unit>${demoCurrency}</span></label><div class="input" contenteditable="true" id="c_budget"></div>
+          <label>${d.c_addr}</label><div class="input" contenteditable="true" id="c_addr">${lang==='pl'?'Kraków, ul. Przykładowa 1': lang==='ru'?'Краков, ул. Примерная 1':'Kraków, Example St 1'}</div>
+        </div>
+        <div class="bottom row between"><button class="btn tiny ghost" id="c_back2">${d.back}</button><button class="btn tiny" id="c_next2">${d.send}</button></div>
+      </div>
+      <div class="view hidden" data-view="c3">
+        <h4>${d.c_off}</h4><div id="linked-offers"></div>
+        ${[
+          [0,'HydroFix',35,'150–190 zł','4.88'], [0,'DripFix',45,'170–220 zł','4.80'],
+          [1,'WattPro',30,'140–190 zł','4.74'], [1,'VoltMax',55,'160–230 zł','4.82'],
+          [2,'MontujTo',30,'120–220 zł','4.66'], [2,'FixPoint',50,'140–240 zł','4.76'],
+          [3,'AGD Serwis',35,'130–190 zł','4.81'], [3,'Technik Domowy',50,'150–220 zł','4.73'],
+          [4,'GardenGo',30,'70–100 zł/h','4.78'], [4,'GreenHands',55,'75–105 zł/h','4.70'],
+          [5,'CleanYard',50,'60–90 zł/h','4.72'], [5,'Porządek',40,'65–95 zł/h','4.78'],
+          [6,'HomeHelp',30,'50–80 zł/h','4.76'], [6,'Dom Assist',45,'60–85 zł/h','4.80'],
+          [7,'FixPoint',40,'120–220 zł','4.76'], [7,'Dom Assist',50,'140–250 zł','4.80']
+        ].map(([category,n,eta,p,r])=>`
+        <div class="card hidden" data-offer-category="${category}">
+          <div class="row between center"><strong>${n} • Kraków</strong><span>${d.eta} ${eta} min</span></div>
+          <div class="muted">${d.rating} ${r}</div>
+          <div class="row between center"><span class="price">${demoPriceRangeMarkup(p)}</span><button class="btn tiny choose" data-pro="${n}" data-labor="${p}">${d.choose}</button></div>
+        </div>`).join('')}
+        <button type="button" class="btn tiny ghost" id="c_new_order">${d.new}</button><div class="bottom row between"><button class="btn tiny ghost" id="c_back3">${d.back}</button><button class="btn tiny" id="c_next3">${d.next}</button></div>
+      </div>
+      <div class="view hidden" data-view="c4">
+        <div class="partner-catalog" id="partner-catalog"></div>
+        <h4>${d.c_track}</h4>
+        <div class="timeline"><div class="dot done"></div><span>${d.c_status[0]}</span><div class="dot active"></div><span>${d.c_status[1]}</span><div class="dot"></div><span>${d.c_status[2]}</span><div class="dot"></div><span>${d.c_status[3]}</span></div>
+        <div id="c_chat_status"></div>
+        <div class="bottom col"><button class="btn tiny" type="button" data-shared-chat id="c_discuss">${chatCopy[lang][0]}</button><button class="btn tiny primary" id="c_book">${d.book}</button><button class="btn tiny ghost" id="c_back4">${d.back}</button></div>
+      </div>
+      <div class="view hidden" data-view="c5">
+        <h4>${d.sched}</h4><p id="c_current_slot" class="muted small"></p>
+        <div class="slots" id="c_slots"></div>
+        <div class="bottom row between"><button class="btn tiny ghost" id="c_back5">${d.back}</button><button class="btn tiny" id="c_confirm" disabled>${d.confirm}</button></div>
+      </div>
+      <div class="view hidden" data-view="c6">
+        <h4 id="c_visit_title">${d.done}</h4><p class="muted small">${d.donep}</p><div id="c_visit_actions"></div><div id="c_visit_chat"></div>
+        <div class="bottom"><button class="btn tiny" id="c_restart">${d.new}</button></div>
+      </div>`;
+
+    let categoryIndex=clientDraft.category, sel=activeRequest?t[lang].c_items[categoryIndex]:null;
+    let photos=clientDraft.photos, pro=activeRequest?.selected?.name??activeRequest?.booked?.name??null;
+    let providerKind=activeRequest?.selected?.kind??activeRequest?.booked?.kind??'sample';
+    let slot=null, returnView='c4', rescheduling=false;
+    const visitLabels=visitCopy[lang];
+    function visitActions(summaryId=''){
+      const booking=activeRequest?.booked;
+      if(!booking)return '';
+      let markup='<p '+summaryId+' class="appointment">'+statusLabel(activeRequest)+' · '+safeText(booking.name)+' · '+safeText(booking.slot)+'</p>';
+      if(booking.state!=='cancelled'){
+        markup+='<div class="visit-buttons"><button type="button" class="btn tiny" data-visit="reschedule">'+visitLabels[7]+'</button><button type="button" class="btn tiny ghost" data-visit="cancel">'+visitLabels[8]+'</button></div><div class="visit-confirm hidden"><p>'+visitLabels[8]+'?</p><button type="button" class="btn tiny danger" data-visit="confirm">'+visitLabels[9]+'</button> <button type="button" class="btn tiny ghost" data-visit="keep">'+visitLabels[10]+'</button></div>';
+      }
+      return markup;
+    }
+    function showVisit(){
+      screen.querySelector('#c_visit_title').textContent=statusLabel(activeRequest);
+      screen.querySelector('#c_visit_actions').innerHTML=visitActions('id="c_selected_slot"');
+      screen.querySelector('#c_visit_chat').innerHTML=sharedChatButton();
+      clientScreen='c6';
+      show('c6');
+    }
+    function openSchedule(origin,isReschedule=false){
+      returnView=origin;
+      rescheduling=isReschedule;
+      slot=null;
+      const current=isReschedule?activeRequest.booked.slot:null;
+      screen.querySelector('#c_current_slot').textContent=current?visitLabels[11]+': '+current:'';
+      screen.querySelectorAll('#c_slots button').forEach(button=>{
+        button.classList.remove('primary');
+        button.disabled=button.textContent===current;
+      });
+      screen.querySelector('#c_confirm').disabled=true;
+      show('c5');
+    }
+    screen.addEventListener('click',function onVisit(event){
+      const button=event.target.closest('[data-visit]');
+      if(!button||!activeRequest?.booked)return;
+      const action=button.dataset.visit;
+      if(action==='reschedule'){
+        const booking=activeRequest.booked;
+        pro=booking.name;
+        providerKind=booking.kind??'sample';
+        openSchedule(button.closest('[data-view]').dataset.view,true);
+      }else if(action==='cancel'||action==='keep'){
+        const panel=button.closest('[data-view]').querySelector('.visit-confirm');
+        panel.classList.toggle('hidden',action==='keep');
+        if(action==='cancel')panel.querySelector('[data-visit=confirm]').focus();
+      }else if(action==='confirm'){
+        activeRequest.booked.state='cancelled';
+        notifyVisit(16,activeRequest.booked);
+        saveRequests();
+        refreshInbox();
+        populateOffers();
+        showVisit();
+      }
+    },{signal:clientViewSignal()});
+    if(activeRequest){
+      screen.querySelector('#c_sel').textContent=sel;
+      screen.querySelectorAll('.cat')[categoryIndex].setAttribute('aria-pressed','true');
+      screen.querySelector('#c_next1').disabled=false;
+    }
+    screen.querySelector('#c_desc').value=clientDraft.description;
+    screen.querySelector('#c_type').value=clientDraft.type;
+    if(clientDraft.address)screen.querySelector('#c_addr').textContent=clientDraft.address;
+    screen.querySelector('#c_budget').textContent=convertBudget(clientDraft.budget||'150–220',1,demoRates[demoCurrency]);
+    function show(k){document.querySelectorAll('.view').forEach(v=>v.classList.add('hidden'));document.querySelector(`.view[data-view="${k}"]`).classList.remove('hidden'); screen.scrollTop=0;updateProgress(k);}
+    document.querySelectorAll('.cat').forEach((b,index)=> b.addEventListener('click',()=>{ categoryIndex=index; pro=null; slot=null; document.getElementById('c_confirm').disabled=true; document.querySelectorAll('#c_slots .primary').forEach(item=>item.classList.remove('primary')); document.querySelectorAll('.cat').forEach(item=>item.setAttribute('aria-pressed',String(item===b))); sel=b.querySelector('span').textContent; document.getElementById('c_sel').textContent=sel; document.getElementById('c_next1').disabled=false; }));
+    document.getElementById('c_next1').onclick=()=>{ if(!sel){alert(d.c_cat);return;} show('c2'); };
+    document.getElementById('c_back2').onclick=()=> show('c1');
+    const f=document.getElementById('c_file'), th=document.getElementById('c_thumbs');
+    document.getElementById('c_add').onclick=()=> f.click();
+    function renderPhotos(){
+      th.replaceChildren(...photos.map(src=>{const image=new Image();image.src=src;image.alt=linkedCopy[lang][13];return image;}));
+    }
+    renderPhotos();
+    f.addEventListener('change',async ()=>{
+      const next=screen.querySelector('#c_next2');
+      next.disabled=true;
+      try{
+        const results=await Promise.allSettled(Array.from(f.files||[]).slice(0,3-photos.length).map(photoThumbnail));
+        photos.push(...results.filter(result=>result.status==='fulfilled').map(result=>result.value));
+        renderPhotos();
+        if(results.some(result=>result.status==='rejected'))alert(historyCopy[lang][10]);
+      }finally{
+        next.disabled=false;
+      }
+    });
+    function populateOffers(){
+      const linked=screen.querySelector('#linked-offers');
+      const labels=linkedCopy[lang];
+      linked.innerHTML=requestCard();
+      if(activeRequest?.booked)linked.insertAdjacentHTML('beforeend',visitActions());
+      else if(activeRequest?.selected){
+        linked.insertAdjacentHTML('beforeend','<p class="appointment">'+visitLabels[13]+' · '+safeText(activeRequest.selected.name)+'</p>');
+      }
+      const quote=(entry,label,kind)=>entry?'<div class="card linked-quote"><strong>'+label+'</strong><p>'+safeText(entry.name)+' · '+demoPriceMarkup(entry.price)+'</p><button class="btn tiny choose" type="button" data-kind="'+kind+'">'+d.choose+'</button></div>':'';
+      linked.insertAdjacentHTML('beforeend',quote(activeRequest?.pro,labels[5],'pro')+quote(activeRequest?.firm,labels[6],'firm'));
+      linked.insertAdjacentHTML('beforeend',sharedChatButton());
+      if(activeRequest?.products){
+        const kit=activeRequest.products;
+        linked.insertAdjacentHTML('beforeend','<div class="card linked-quote"><strong>'+labels[7]+'</strong><p>'+getProductNames().filter((_,i)=>kit.selected[i]).join(' · ')+'</p><strong class="price">'+demoPriceMarkup(kit.total)+'</strong></div>');
+        if (Number.isFinite(kit.total) && kit.total>0) {
+          linked.insertAdjacentHTML('beforeend',installmentCard(installmentCopy[lang],kit.total,activeRequest.installmentStage));
+        }
+      }
+      if(activeRequest?.gig)linked.insertAdjacentHTML('beforeend','<div class="card linked-quote"><strong>'+labels[8]+'</strong><p>'+safeText(activeRequest.gig)+'</p></div>');
+      if(activeRequest&&!activeRequest.pro&&!activeRequest.firm&&!activeRequest.products&&!activeRequest.gig){
+        linked.insertAdjacentHTML('beforeend','<p class="muted">'+labels[15]+'</p>');
+      }
+      screen.querySelectorAll('[data-offer-category]').forEach(card=>card.classList.toggle('hidden',Number(card.dataset.offerCategory)!==categoryIndex));
+    }
+    document.getElementById('c_next2').onclick=()=>{
+      clientDraft={category:categoryIndex,description:screen.querySelector('#c_desc').value.trim(),address:screen.querySelector('#c_addr').textContent.trim(),budget:convertBudget(screen.querySelector('#c_budget').textContent.trim(),demoRates[demoCurrency],1),type:screen.querySelector('#c_type').value,photos};
+      const changed=!activeRequest||['category','description','address','budget','type'].some(key=>clientDraft[key]!==activeRequest[key])||photos.some((photo,index)=>photo!==activeRequest.photos[index])||photos.length!==activeRequest.photos.length;
+      if(changed){
+        const number=requests.reduce((max,item)=>Math.max(max,Number(item.id.split('-')[1])||0),0)+1;
+        activeRequest={...clientDraft,photos:[...photos],id:'WH-'+String(number).padStart(3,'0')};
+        requests.push(activeRequest);
+        notify('pro',7);
+        notify('firm',7);
+        saveRequests();
+      }
+      clientScreen='c3';
+      populateOffers();
+      show('c3');
+    };
+    document.getElementById('c_back3').onclick=()=> show('c2');
+    screen.querySelector('[data-view=c3]').addEventListener('click',event=>{
+      const installment=event.target.closest('[data-installment]');
+      if(installment && activeRequest?.products){
+        const stage=activeRequest.installmentStage ?? 0;
+        activeRequest.installmentStage=nextInstallmentStage(stage,installment.dataset.installment);
+        saveRequests();
+        populateOffers();
+        screen.querySelector('.installment-card button')?.focus();
+        return;
+      }
+      const choice=event.target.closest('.choose');
+      if(!choice)return;
+      providerKind=choice.dataset.kind??'sample';
+      pro=providerKind==='sample'?choice.dataset.pro:activeRequest?.[providerKind]?.name;
+      if(!pro)return;
+      if(activeRequest){
+        const previous=activeRequest.booked;
+        if(!previous||previous.state==='cancelled'){
+          const priorSelection=activeRequest.selected;
+          activeRequest.selected={kind:providerKind,name:pro};
+          if(!priorSelection||priorSelection.kind!==providerKind||priorSelection.name!==pro||previous?.state==='cancelled'){
+            delete activeRequest.catalogConfirmation;
+            notify('client',12,{name:pro});
+            for(const candidate of ['pro','firm']){
+              if(activeRequest[candidate])notify(candidate,candidate===providerKind?12:13,{name:pro});
+            }
+          }
+          if(previous?.state==='cancelled')activeRequest.booked=null;
+          saveRequests();
+          refreshInbox();
+        }else{
+          showVisit();
+          return;
+        }
+      }
+      showClientChatStep();
+    });
+    function showClientChatStep(){
+      if(activeRequest){
+        const sample=[...screen.querySelectorAll('[data-labor]')].find(button=>button.dataset.pro===pro&&Number(button.closest('[data-offer-category]').dataset.offerCategory)===categoryIndex);
+        const sampleRate=sample?.dataset.labor??'';
+        const laborPrices=providerKind==='sample'
+          ? (sampleRate.match(/\d+/g)??[]).map(Number)
+          : [activeRequest[providerKind]?.price].filter(Number.isFinite);
+        clientScreen='c4';
+        mountPartnerCatalog(screen.querySelector('#partner-catalog'),activeRequest,lang,d.c_items,{
+          laborPrices,hourly:sampleRate.endsWith('/h'),save:saveRequests,openContractor:()=>{
+            selectRole(1);
+            screen.querySelector('#pro-repair-kit h4')?.focus();
+          }
+        });
+      }
+      const canChat=Boolean(selectedChat());
+      screen.querySelector('#c_discuss').hidden=!canChat;
+      screen.querySelector('#c_chat_status').textContent=canChat?pro:chatCopy[lang][5];
+      show('c4');
+    }
+    document.getElementById('c_next3').onclick=()=>{if(!pro){alert(d.c_off);return;}showClientChatStep();};
+    document.getElementById('c_book').onclick=()=> openSchedule('c4');
+    document.getElementById('c_back4').onclick=()=>{clientScreen='c3';show('c3');};
+    const slots=document.getElementById('c_slots'); const now=new Date();
+    for(let d0=0; d0<3; d0++){ const day=new Date(now.getFullYear(),now.getMonth(),now.getDate()+d0); ['12:00','14:30','18:00'].forEach(h=>{
+      const b=document.createElement('button'); b.className='btn tiny ghost'; b.textContent = `${day.toLocaleDateString(lang==='ru'?'ru-RU':lang==='en'?'en-GB':'pl-PL')} • ${h}`;
+      b.onclick=()=>{ Array.from(slots.querySelectorAll('.btn')).forEach(x=>x.classList.remove('primary')); b.classList.add('primary'); slot=b.textContent; document.getElementById('c_confirm').disabled=false; }; slots.appendChild(b);
+    }); }
+    document.getElementById('c_back5').onclick=()=> show(returnView);
+    document.getElementById('c_confirm').onclick=()=>{
+      if(!slot){ slots.querySelector('button').focus(); return; }
+      if(!activeRequest||!pro)return;
+      const previousSlot=rescheduling?activeRequest.booked.slot:'';
+      activeRequest.booked={kind:providerKind,name:pro,slot,state:rescheduling?'rescheduled':'confirmed'};
+      notifyVisit(rescheduling?15:14,activeRequest.booked,previousSlot);
+      saveRequests();
+      refreshInbox();
+      populateOffers();
+      showVisit();
+    };
+    document.getElementById('c_restart').onclick=startNew;
+    document.getElementById('c_new_order').onclick=startNew;
+    if(activeRequest){
+      populateOffers();
+      if(clientScreen==='c4'&&activeRequest.selected){
+        showClientChatStep();
+        return;
+      }
+      if(clientScreen==='c6'&&activeRequest.booked){
+        showVisit();
+        return;
+      }
+    }
+    show(activeRequest?clientScreen:'c1');
+  }
+
+  function renderPro(d){
+    screen.innerHTML = `
+      <div class="view" data-view="p1">
+        <h4>${d.p_intro}</h4>${activeRequest?requestCard()+'<section class="card" id="pro-repair-kit" hidden></section>'+providerVisit('pro')+sharedChatButton()+`<form id="pro-offer" class="form"><label>${linkedCopy[lang][4]} (<span data-currency-unit>${demoCurrency}</span>)<input class="input" type="number" min="1" max="50000" step="0.01" data-currency-input required value="${demoAmount(activeRequest.pro?.price??180)}"></label><button class="btn tiny primary" type="submit">${linkedCopy[lang][3]}</button></form><p id="pro-offer-result" role="status"></p>`+returnLink():''}
+        <div class="bottom"><button class="btn tiny primary" id="p_start">${d.tab_pro||'Start'}</button></div>
+      </div>
+      <div class="view hidden" data-view="p2">
+        <h4>${d.p_prof}</h4>
+        <div class="form">
+          <label>${d.p_name}</label><div class="input" id="p_name" contenteditable="true">${lang==='ru'?'Иван Иванов':(lang==='en'?'John Smith':'Jan Kowalski')}</div>
+          <label>${d.p_cat}</label><div class="input" id="p_cat" contenteditable="true">${lang==='ru'?'Плитка, Косение травы':(lang==='en'?'Tiling, Lawn mowing':'Glazurnik, Koszenie trawy')}</div>
+          <label>${d.p_tags}</label><div class="input" id="p_tags" contenteditable="true">${lang==='ru'?'Плитка, затирка, бензокосилка':(lang==='en'?'Tiles, grout, petrol mower':'Płytki, fugowanie, kosiarka spalinowa')}</div>
+          <label>${d.p_exp}</label><div class="input" id="p_exp" contenteditable="true">3</div>
+          <label>${d.p_desc}</label><textarea class="input input-area" id="p_desc" placeholder="${d.p_desc}"></textarea>
+          <label>${d.p_lang}</label><div class="input" id="p_lang" contenteditable="true">${lang==='ru'?'RU, PL':(lang==='en'?'EN, PL':'PL, RU')}</div>
+          <label>${d.p_vat}</label><div class="input" id="p_vat" contenteditable="true">${lang==='ru'?'Да':(lang==='en'?'Yes':'Tak')}</div>
+          <label>${d.p_nip}</label><div class="input" id="p_nip" contenteditable="true"></div>
+          <label>${d.p_port} (0/6)</label><div class="thumbs" id="p_thumbs"></div>
+          <input id="p_file" type="file" accept="image/*" multiple hidden/>
+          <button class="btn tiny ghost" id="p_add">${d.p_addph}</button>
+          <label><input type="checkbox" id="p_gig"/> ${d.p_gig}</label>
+        </div>
+        <div class="bottom row between"><button class="btn tiny ghost" id="p_back2">${d.back}</button><button class="btn tiny" id="p_next2">${d.next}</button></div>
+      </div>
+      <div class="view hidden" data-view="p3">
+        <h4>${d.p_area}</h4>
+        <div class="form"><label>${d.p_city}</label><div class="input" id="p_city" contenteditable="true">${lang==='ru'?'Краков':(lang==='en'?'Krakow':'Kraków')}</div><label>${d.p_radius}</label><div class="input" id="p_radius" contenteditable="true">25</div></div>
+        <div class="bottom row between"><button class="btn tiny ghost" id="p_back3">${d.back}</button><button class="btn tiny" id="p_next3">${d.next}</button></div>
+      </div>
+      <div class="view hidden" data-view="p4">
+        <h4>${d.p_price}</h4>
+        <div class="form"><label>${d.p_hour.replace('PLN','')} <span data-currency-unit>${demoCurrency}</span></label><div class="input" id="p_hour" contenteditable="true">${demoAmount(60)}</div><label>${d.p_fixed}</label><div class="input" id="p_fixed" contenteditable="true">${demoPriceRangeMarkup(d.p_examples)}</div></div>
+        <div class="bottom row between"><button class="btn tiny ghost" id="p_back4">${d.back}</button><button class="btn tiny" id="p_next4">${d.next}</button></div>
+      </div>
+      <div class="view hidden" data-view="p5">
+        <h4>${d.p_avail}</h4>
+        <div class="form"><label>${d.p_days}</label><div class="input" id="p_days" contenteditable="true">${lang==='ru'?'Пн–Пт':(lang==='en'?'Mon–Fri':'Pn–Pt')}</div><label>${d.p_pay}</label><div class="input" id="p_iban" contenteditable="true">PL00 0000 0000 0000</div><label>${d.p_terms}</label><div><input type="checkbox" id="p_terms"/></div></div>
+        <div class="bottom row between"><button class="btn tiny ghost" id="p_back5">${d.back}</button><button class="btn tiny" id="p_submit">${d.p_submit}</button></div>
+      </div>
+      <div class="view hidden" data-view="p6">
+        <h4>${d.p_done}</h4><p class="muted small">${d.p_donep}</p>
+        <div class="bottom"><button class="btn tiny" id="p_new">${d.tab_pro||'Start'}</button></div>
+      </div>`;
+
+    function show(k){document.querySelectorAll('.view').forEach(v=>v.classList.add('hidden'));document.querySelector(`.view[data-view="${k}"]`).classList.remove('hidden'); screen.scrollTop=0;updateProgress(k);}
+    show('p1');
+    if(activeRequest?.selected&&clientScreen==='c4'){
+      const panel=screen.querySelector('#pro-repair-kit');
+      panel.hidden=false;
+      mountContractorRepairKit(panel,activeRequest,lang,saveRequests,()=>{
+        selectRole(0);
+        screen.querySelector('#partner-catalog h4')?.focus();
+      });
+    }
+    const proOffer=screen.querySelector('#pro-offer');
+    proOffer?.addEventListener('submit',event=>{
+      event.preventDefault();
+      const name=screen.querySelector('#p_name').textContent.trim();
+      const price=Number(proOffer.querySelector('input').value)/demoRates[demoCurrency];
+      activeRequest.pro={name,price};
+      notify('client',8,{name,amount:price});
+      saveRequests();
+      screen.querySelector('#pro-offer-result').innerHTML=linkedCopy[lang][5]+' · '+demoPriceMarkup(price);
+    });
+    document.getElementById('p_start').onclick=()=> show('p2');
+    document.getElementById('p_back2').onclick=()=> show('p1');
+    let p_photos=[]; const pf=document.getElementById('p_file'), th=document.getElementById('p_thumbs');
+    document.getElementById('p_add').onclick=()=> pf.click();
+    pf.addEventListener('change',()=>{ Array.from(pf.files||[]).slice(0,6-p_photos.length).forEach(fi=> p_photos.push(URL.createObjectURL(fi))); th.innerHTML=''; p_photos.forEach(src=>{const im=new Image(); im.src=src; th.appendChild(im);}); });
+    document.getElementById('p_next2').onclick=()=> show('p3');
+    document.getElementById('p_back3').onclick=()=> show('p2');
+    document.getElementById('p_next3').onclick=()=> show('p4');
+    document.getElementById('p_back4').onclick=()=> show('p3');
+    document.getElementById('p_next4').onclick=()=> show('p5');
+    document.getElementById('p_back5').onclick=()=> show('p4');
+    document.getElementById('p_submit').onclick=()=>{
+      if(!document.getElementById('p_terms').checked){ alert(lang==='ru'?'Примите правила':(lang==='en'?'Accept the terms':'Zaakceptuj regulamin.')); return; }
+      show('p6');
+    };
+    document.getElementById('p_new').onclick=()=> show('p2');
+  }
+
+
+applyI18n();
+updateRoam();</script><script defer src="../cigar-effects.js"></script></body></html>

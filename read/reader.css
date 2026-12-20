@@ -1,0 +1,43 @@
+:root {
+  color-scheme: light;
+  background: #e8e4dc;
+  color: #24232b;
+  font: 112.5%/1.65 Georgia, serif;
+}
+* { box-sizing: border-box }
+body { margin: 0 }
+header { position: sticky; top: 0; z-index: 1; background: #101a31; color: #f5f4ed }
+header nav, footer, .chapter-nav { display: flex; flex-wrap: wrap; gap: .5rem 1.2rem }
+header nav { max-width: 46rem; margin: auto; padding: .65rem 1rem; font: 600 .85rem/1.4 system-ui, sans-serif }
+header a { color: inherit; padding-block: .2rem }
+a { color: #203d8a; text-underline-offset: .2em }
+main { max-width: 46rem; margin: auto; padding: clamp(1.1rem, 5vw, 3rem); background: #fbf8f0 }
+.book-intro { display: flex; flex-wrap: wrap; align-items: center; gap: 1.4rem; margin-bottom: 2rem }
+.book-intro img { width: 7rem; height: auto; box-shadow: .2rem .4rem .8rem #15142236 }
+.book-intro div { flex: 1 1 13rem }
+.book-intro p { margin: 0; font: 600 .8rem system-ui, sans-serif; letter-spacing: .14em }
+h1, h2, h3 { line-height: 1.15; overflow-wrap: anywhere }
+.book-intro h1 { margin: .4rem 0 1rem; font-size: clamp(1.8rem, 6vw, 3.2rem); font-weight: normal }
+#contents { padding: .7rem 0 1rem; border-block: 1px solid #bab2a4 }
+#contents ol { padding-left: 1.5rem }
+#contents li { padding-block: .2rem }
+article { padding-top: 1rem; overflow-wrap: anywhere }
+article h1, article h2 { font-size: clamp(1.35rem, 4vw, 1.85rem); margin-block: 1.6em .7em }
+article h3 { font-size: 1.18rem }
+[id] { scroll-margin-top: 5rem }
+footer, .chapter-nav { padding-block: .8rem; border-top: 1px solid #bab2a4; font: .85rem system-ui, sans-serif }
+@media (max-width: 370px) { [id] { scroll-margin-top: 7rem } }
+
+.reader-support {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  width: fit-content;
+  margin-top: .75rem;
+  color: #263d75;
+  text-decoration: none;
+  font: .85rem/1.35 system-ui, sans-serif;
+}
+.reader-support img { width: 38px; height: 38px; box-shadow: none }
+.reader-support span { display: grid }
+.reader-support:hover strong { text-decoration: underline }

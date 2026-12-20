@@ -1,0 +1,141 @@
+{
+  "owner": false,
+  "works": [
+    {
+      "id": "6c3ef871-7f2b-4ff9-87a7-10fbb247a8d0",
+      "title": "Collapse (English Radio Edit)",
+      "kind": "track",
+      "state": "published",
+      "url": "tracks/6c3ef871-7f2b-4ff9-87a7-10fbb247a8d0.mp3",
+      "created": "2026-12-20T10:14:12.410Z",
+      "original": "audio/6c3ef871-7f2b-4ff9-87a7-10fbb247a8d0.wav",
+      "duration": "3:21"
+    },
+    {
+      "id": "c1989434-4e06-4634-8376-5d86d3c6c4b3",
+      "title": "July 16th",
+      "kind": "track",
+      "state": "published",
+      "url": "tracks/c1989434-4e06-4634-8376-5d86d3c6c4b3.mp3",
+      "created": "2026-12-08T20:43:16.461Z",
+      "original": "audio/c1989434-4e06-4634-8376-5d86d3c6c4b3.wav",
+      "duration": "2:33"
+    },
+    {
+      "id": "e0aa7b2f-51cd-45bb-ad77-2cb038a91e81",
+      "title": "Мне мало",
+      "kind": "track",
+      "state": "published",
+      "url": "tracks/e0aa7b2f-51cd-45bb-ad77-2cb038a91e81.mp3",
+      "created": "2026-12-08T20:36:51.602Z",
+      "original": "audio/e0aa7b2f-51cd-45bb-ad77-2cb038a91e81.wav",
+      "duration": "3:05"
+    },
+    {
+      "id": "9afd9bd3-b801-486d-9f97-529933628e8c",
+      "title": "Завтра буду хорошим",
+      "kind": "track",
+      "state": "published",
+      "url": "tracks/9afd9bd3-b801-486d-9f97-529933628e8c.mp3",
+      "created": "2026-12-08T20:33:49.618Z",
+      "original": "audio/9afd9bd3-b801-486d-9f97-529933628e8c.wav",
+      "duration": "3:31"
+    },
+    {
+      "id": "6c5eb140-2e25-46be-aa31-d660821fb3ee",
+      "title": "Не удаляй меня сразу",
+      "kind": "track",
+      "state": "published",
+      "url": "tracks/6c5eb140-2e25-46be-aa31-d660821fb3ee.mp3",
+      "created": "2026-12-08T20:31:24.252Z",
+      "original": "audio/6c5eb140-2e25-46be-aa31-d660821fb3ee.wav",
+      "duration": "4:33"
+    },
+    {
+      "id": "7db63e6e-052a-4048-a48d-44affc6b0c1d",
+      "title": "Плохой пример",
+      "kind": "track",
+      "state": "published",
+      "url": "tracks/7db63e6e-052a-4048-a48d-44affc6b0c1d.mp3",
+      "created": "2026-12-08T20:25:24.875Z",
+      "original": "audio/7db63e6e-052a-4048-a48d-44affc6b0c1d.wav",
+      "duration": "4:04"
+    },
+    {
+      "id": "6319f3bc-5cb6-4289-ac83-7f5b031d481f",
+      "title": "Stay a Little Longer",
+      "kind": "track",
+      "state": "published",
+      "url": "tracks/6319f3bc-5cb6-4289-ac83-7f5b031d481f.mp3",
+      "created": "2026-12-08T20:19:47.079Z",
+      "original": "audio/6319f3bc-5cb6-4289-ac83-7f5b031d481f.wav",
+      "duration": "3:27"
+    },
+    {
+      "id": "5b44c5bf-62e1-4951-bf85-cfd69b5ea12f",
+      "title": "Все продаются",
+      "kind": "track",
+      "state": "published",
+      "url": "tracks/5b44c5bf-62e1-4951-bf85-cfd69b5ea12f.mp3",
+      "created": "2026-12-08T20:15:41.414Z",
+      "original": "audio/5b44c5bf-62e1-4951-bf85-cfd69b5ea12f.wav",
+      "duration": "4:32"
+    },
+    {
+      "id": "53793ef0-2bf3-48b3-8a80-4de2c5da6e99",
+      "title": "Ускорение",
+      "kind": "track",
+      "state": "published",
+      "url": "tracks/53793ef0-2bf3-48b3-8a80-4de2c5da6e99.mp3",
+      "created": "2026-12-08T20:10:33.301Z",
+      "original": "audio/53793ef0-2bf3-48b3-8a80-4de2c5da6e99.wav",
+      "duration": "4:07"
+    },
+    {
+      "id": "f4df0a40-db31-42b5-8c93-6bbe05e89ae8",
+      "title": "Кома",
+      "kind": "track",
+      "state": "published",
+      "url": "tracks/f4df0a40-db31-42b5-8c93-6bbe05e89ae8.mp3",
+      "created": "2026-12-08T20:05:53.474Z",
+      "original": "audio/f4df0a40-db31-42b5-8c93-6bbe05e89ae8.wav",
+      "duration": "4:30"
+    },
+    {
+      "id": "982a2ff9-d70a-471d-88af-b5dc1dc80836",
+      "title": "Фантом",
+      "kind": "track",
+      "state": "published",
+      "url": "tracks/982a2ff9-d70a-471d-88af-b5dc1dc80836.mp3",
+      "created": "2026-12-08T19:59:47.132Z",
+      "original": "audio/982a2ff9-d70a-471d-88af-b5dc1dc80836.wav",
+      "duration": "4:16"
+    },
+    {
+      "id": "c0a4fa3d-f0fc-4b9f-9785-a006a22d62aa",
+      "title": "КоЛЛапс",
+      "kind": "track",
+      "state": "published",
+      "url": "tracks/c0a4fa3d-f0fc-4b9f-9785-a006a22d62aa.mp3",
+      "created": "2026-12-08T19:54:59.357Z",
+      "original": "audio/c0a4fa3d-f0fc-4b9f-9785-a006a22d62aa.wav",
+      "duration": "4:28"
+    },
+    {
+      "id": "silence",
+      "kind": "track",
+      "state": "published",
+      "title": "Тишина",
+      "url": "media/silence.mp3",
+      "duration": "1:37"
+    },
+    {
+      "id": "wind",
+      "kind": "track",
+      "state": "published",
+      "title": "Ветер",
+      "url": "media/wind.mp3",
+      "duration": "2:20"
+    }
+  ]
+}
