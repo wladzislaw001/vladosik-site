@@ -493,6 +493,9 @@ body.gravity #books .book-support-link:hover { background: #1934659c }
 .gravity-music .record-queue ol { max-height: clamp(2.4rem,8vw,5.1rem); margin-bottom: .3rem; pointer-events: auto }
 .gravity-music .record-queue li button { background: #0e16287d; border-bottom-color: #e8c99e40 }
 .gravity-music .record-queue li button[aria-current] { border-left-color: #ffba68; background: #2b211bdc }
+.gravity-music .record-queue ol { scrollbar-color: #deb47c #142039; scrollbar-width: thin }
+.gravity-music .record-queue li button[data-time] { display: flex; align-items: center; justify-content: space-between; gap: .7rem }
+.gravity-music .record-queue li button[data-time]::after { content: attr(data-time); font-size: .8rem; font-variant-numeric: tabular-nums; color: #eed7ba }
 .gravity-music .record-queue #record-local-hint { color: #fff1e0 }
 .gravity-music .record-deck .gravity-player-links {
   position: absolute;
@@ -521,6 +524,8 @@ body.gravity #books .book-support-link:hover { background: #1934659c }
   .gravity-music .gravity-copy { top: 8px }
   .gravity-music .gravity-copy h1 { font-size: clamp(1.7rem,8vw,3rem) }
   .gravity-music .gravity-copy p { display: none }
+  .gravity-music .record-queue ol { max-height: 205px }
+  .gravity-music .record-queue li button { min-height: 44px; font-size: .91rem; padding: 8px 10px }
   .gravity-music .record-console {
     position: relative;
     padding: calc(var(--music-art-height) + 10px) 16px 18px;

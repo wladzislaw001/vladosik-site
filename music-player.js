@@ -236,6 +236,7 @@
     const button = document.createElement('button');
     button.type = 'button';
     button.textContent = track.title || 'S‑94';
+    if (track.duration) button.dataset.time = track.duration;
     button.addEventListener('click', () => {
       if (current === index) {
         if (audio.paused) start(); else audio.pause();
@@ -258,7 +259,7 @@
     consoleElement.querySelector('.record-queue').hidden = !track;
     play.disabled = dockPlay.disabled = !track;
     paintWave(false);
-    get('record-queue-title').textContent = text.queue;
+    get('record-queue-title').textContent = text.queue + (track ? ' · ' + (current+1) + ' / ' + tracks.length : '');
     seek.setAttribute('aria-label', text.seek);
     const effects = controlWords[document.documentElement.lang] ?? controlWords.ru;
     document.querySelectorAll('[data-record-word]').forEach((item) => {
@@ -269,7 +270,16 @@
       if (index === current) row.firstElementChild.setAttribute('aria-current','true');
       else row.firstElementChild.removeAttribute('aria-current');
     });
+    if (track) revealSelectedTrack();
     syncControls();
+  }
+
+  function revealSelectedTrack() {
+    const selected = list.children[current];
+    if (!selected || !list.clientHeight) return;
+    const outer = list.getBoundingClientRect(), inner = selected.getBoundingClientRect();
+    if (inner.top < outer.top) list.scrollTop += inner.top-outer.top;
+    else if (inner.bottom > outer.bottom) list.scrollTop += inner.bottom-outer.bottom;
   }
 
   function toggle() {
@@ -337,6 +347,7 @@
     // app.js manages #listen= and the iframe. Keep the top-level audio node alive.
     const index = galleryIndex();
     if (index >= 0 && index !== current) select(index, !audio.paused);
+    revealSelectedTrack();
     syncControls();
   }
 
@@ -361,7 +372,7 @@
       const url = recordingURL(work.url);
       if (!url) continue;
       const title = work.position ? String(work.position).padStart(2,'0')+' · '+work.title : work.title;
-      const track = {url,title,id:String(work.id ?? '')};
+      const track = {url,title,id:String(work.id ?? ''),duration:work.duration};
       tracks.push(track);
       appendTrack(track,tracks.length-1);
     }
