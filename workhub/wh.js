@@ -117,7 +117,7 @@ let topic=0, versions=[],page='compare',demo=true;
 const data=()=>cases[topic],current=()=>versions.at(-1), first=()=>current().a, last=()=>current().b;
 const full=x=>x.amount==null||x.payer==='unknown'||(x.payer==='client'&&x.extra==null)?null:Math.round(100*(x.amount+(x.payer==='client'?x.extra:0)))/100;
 function start(i,a,b,sample){
- topic=i;demo=sample;page='compare';versions=[{a,b,ok:[false,false]}];render()
+ if(!steps.includes(page))stack=['home','jobs'];talk=[];reply='';topic=i;demo=sample;page='compare';versions=[{a,b,ok:[false,false]}];render()
 }
 function preset(i){let x=cases[i];start(i,read(x[3],i),{...read(x[4],i),extra:x[5]},true)}
 function changed(a,b){
@@ -144,7 +144,7 @@ function result(){
  let a=first(),b=last(),m=full(a),n=full(b),d=m!=null&&n!=null?Math.round((n-m)*100)/100:null;
  const flip=a.payer!==b.payer, title=d==null?'needs':!d?'same':flip&&a.amount===b.amount?'warn':'changed';
  const caption=flip&&a.payer==='pro'&&b.payer==='client'?data()[2]:flip&&a.payer==='client'&&b.payer==='pro'?'rev':'owner';
- return `<section class="summary paper"><div class="blue"><div class="mat"></div><div class="line"><strong>${ic('spark')} Amis AI</strong><span>${t('label')}</span></div><img class="cat" alt="" src="amis.webp">
+ return `<section class="summary paper"><div class="blue"><div class="orbit"></div><div class="line"><strong>${ic('spark')} Amis AI</strong><span>${t('label')}</span></div><img class="cat" alt="" src="amis-wave.webp">
  <span class="priceL">${t('price')}</span>
  <div class="price ${n===null?'small':''}">${cash(n)} ${d!==null&&d!==0?`<b class="${d<0?'minus':''}">${d>0?'+':''}${cash(d)}</b>`:''}</div>
  <span class="last">${t('before')} · ${cash(m)}</span></div>
@@ -163,26 +163,232 @@ function approvals(){return `<section class="paper left"><div class="line"><h2>$
 function history(){return `<section class="paper left"><h2>${t('history')}</h2><p>${t('data')}</p>${versions.slice().reverse().map((v,i)=>`<details ${i?'':'open'}><summary>${t('v')} ${versions.length-i+1} · ${cash(full(v.b))} · ${v.ok.filter(Boolean).length}/2</summary>${[v.a,v.b].map((x,j)=>`<p><strong>${t(j?'now':'was')} · ${cash(full(x))}</strong><br>${esc(x.raw)}<br>${t(tag(x))}${x.manual?' · '+t('exception'):''}</p>`).join('')}<small>${t('role')} · ${t(v.ok[0]?'accepted':'progress')} &nbsp; / &nbsp; ${t('pro')} · ${t(v.ok[1]?'accepted':'progress')}</small></details>`).join('')}${btn('export','export','save','link')} </section>`}
 
 
+
+Object.assign(texts,{
+ home:'Start|Главная|Головна|Home',jobs:'Zlecenia|Заявки|Заявки|Jobs',assist:'Amis AI|Амис AI|Аміс AI|Amis AI',inbox:'Czat|Чаты|Чати|Chats',profile:'Profil|Профиль|Профіль|Profile',
+ services:'Usługi|Услуги|Послуги|Services',all:'Wszystkie|Все|Усі|View all',useDraft:'Przejdź do ofert|Перейти к предложениям|До пропозицій|Explore offers',
+ boardNote:'Po wysłaniu w trybie demo treść i miniatura zdjęcia zostaną zapisane w tej przeglądarce. Nie wpisuj danych osobowych.|При отправке в деморежиме текст и миниатюра фото сохранятся в этом браузере. Не вводи личные данные.|Після надсилання у деморежимі текст і мініатюра фото збережуться у браузері. Не вказуй особисті дані.|Submitting the demo stores the text and thumbnail in this browser. Leave out personal details.',
+ boardSend:'Pokaż oferty demo|Показать демоотклики|Показати демовідгуки|See demo offers',
+ when:'Kiedy?|Когда удобно?|Коли зручно?|When?',
+ today:'Dzisiaj|Сегодня|Сьогодні|Today', tomorrow:'Jutro|Завтра|Завтра|Tomorrow',weekend:'W weekend|На выходных|На вихідних|This weekend',
+ mine:'Moje zlecenia|Мои заявки|Мої заявки|My jobs',
+ hello:'Cześć, tu Amis!|Привет, я Амис!|Привіт, я Аміс!|Hi, I’m Amis!',
+ help:'W czym Ci<br>pomóc?|Чем тебе<br>помочь?|Чим тобі<br>допомогти?|How can<br>I help?',
+ write:'Opisz, co trzeba zrobić…|Опиши задачу…|Опиши завдання…|What do you need?',
+ photo:'Dodaj zdjęcie|Добавить фото|Додати фото|Attach a photo',removePhoto:'Usuń zdjęcie|Убрать фото|Прибрати фото|Remove photo',
+ notify:'Powiadomienia|Уведомления|Сповіщення|Notifications',back:'Wstecz|Назад|Назад|Back',
+ newJob:'Nowe zlecenie|Новая заявка|Нова заявка|New job',
+ proPanel:'Strefa fachowca|Кабинет мастера|Кабінет майстра|Pro workspace',
+ customerPanel:'Zamów usługę|Заказать услугу|Замовити послугу|Book a service',
+ next:'Dalej|Далее|Далі|Continue',tip:'Opiszę zlecenie i pomogę sprawdzić koszt.|Помогу составить заявку и проверить цену.|Допоможу скласти заявку та перевірити ціну.|I can draft a request and check the quote.',
+ issue:'Cieknie kran w łazience|Течёт кран в ванной|Тече кран у ванній|The bathroom tap leaks',
+ intro:'Co się stało? Napisz kilka słów lub wybierz usługę.|Что случилось? Напиши пару слов или выбери услугу.|Що сталося? Напиши кілька слів або обери послугу.|What happened? Type a few words or choose a service.',
+ other:'Zmień usługę|Сменить услугу|Змінити послугу|Change service',
+ aDetail:'Dodaj szczegóły…|Добавь подробности…|Додай подробиці…|Add details…',
+ noImageAI:'Zdjęcie dodane do zlecenia. Opisz problem słowami.|Фото прикреплено к заявке. Опиши проблему словами.|Фото додано до заявки. Опиши проблему словами.|Photo attached. Describe the issue in words.',
+ badFile:'Wybierz zdjęcie do 12 MB.|Выбери фото до 12 МБ.|Вибери фото до 12 МБ.|Choose a photo up to 12 MB.',
+ photosafe:'Zdjęcie zostaje na urządzeniu.|Фото останется на устройстве.|Фото залишиться на пристрої.|Your photo stays on this device.',
+ review:'Sprawdź zlecenie|Проверить заявку|Перевірити заявку|Review job',
+ saveJob:'Zapisz w zleceniach|Сохранить в заявках|Зберегти в заявках|Save to jobs',
+ saved:'Zapisano w tej karcie|Сохранено в этой вкладке|Збережено в цій вкладці|Saved in this tab',
+ savedJob:'Szkic|Черновик|Чернетка|Draft',
+ text:'Opis zlecenia|Описание заявки|Опис заявки|Job details',empty:'Dodaj opis zlecenia.|Добавь описание заявки.|Додай опис заявки.|Add a job description.',
+ fromAmis:'Amis proponuje|Амис предлагает|Аміс пропонує|Amis suggests',
+ reqline:'Proszę podać łączny koszt z dojazdem i materiałami oraz termin.|Уточните, пожалуйста, полную цену с выездом и материалами, а также дату работ.|Уточніть, будь ласка, повну ціну з виїздом і матеріалами та дату робіт.|Please confirm the date and total including travel and materials.',
+ copyJob:'Kopiuj opis|Скопировать заявку|Скопіювати заявку|Copy job description',
+ msg:'Wiadomości|Сообщения|Повідомлення|Messages',send:'Wyślij|Отправить|Надіслати|Send',
+ diff:'Zmiana w wycenie|Изменение в смете|Зміна в кошторисі|Quote changed',
+ check:'Sprawdź wycenę|Проверить смету|Перевірити кошторис|Check quote',take:'Zobacz szczegóły|Подробнее|Детальніше|See details',
+ papers:'Ustalenia|Условия|Умови|Terms',
+ say:'Wpisz wiadomość…|Сообщение…|Повідомлення…|Message…',askCost:'Ile zapłacę łącznie?|Сколько я заплачу всего?|Скільки я заплачу загалом?|How much will I pay in total?',
+ qdemo:'Czat demonstracyjny|Демочат|Демочат|Demo chat',
+ local:'Demo · bez wysyłania|Демо · без отправки|Демо · без надсилання|Demo · no messages sent',
+ del:'Usuń szkic|Удалить черновик|Видалити чернетку|Delete draft',
+ startOver:'Zacznij od nowa|Начать заново|Розпочати спочатку|Start again',
+ marketHint:'Profile, oferty i rezerwacje w wersji demo.|Профили, предложения и запись в деморежиме.|Профілі, пропозиції та запис у деморежимі.|Demo profiles, offers and appointments.',
+ prevJob:'Wycena w toku|Текущая смета|Поточний кошторис|Current quote',
+ personal:'Mój profil|Мой профиль|Мій профіль|My profile',
+ example:'Przykład|Пример|Приклад|Example',storage:'Szkice są dostępne do odświeżenia strony.|Черновики доступны до перезагрузки страницы.|Чернетки доступні до перезавантаження сторінки.|Drafts stay here until you reload.',
+ inboxTip:'Pomogę opisać zlecenie|Помогу составить заявку|Допоможу скласти заявку|Let’s draft a request',
+ selectQ:'Co chcesz zlecić?|Какая нужна услуга?|Яка потрібна послуга?|What do you need?',
+ editJob:'Edytuj szkic|Изменить черновик|Змінити чернетку|Edit draft',
+ svc0:'Hydraulik|Сантехник|Сантехнік|Plumber',svc1:'Meble|Мебель|Меблі|Furniture',svc2:'Ogród|Сад|Сад|Garden',svc3:'Elektryk|Электрик|Електрик|Electrician',
+ svc4:'Sprzątanie|Уборка|Прибирання|Cleaning',svc5:'AGD|Техника|Техніка|Appliances',svc6:'Malowanie|Покраска|Фарбування|Painting',svc7:'Inne|Другое|Інше|Other'
+});
+Object.assign(icons,{
+ home:'M3 10.5 12 3l9 7.5v9a1.5 1.5 0 0 1-1.5 1.5h-4.8v-6a2.7 2.7 0 0 0-5.4 0v6H4.5A1.5 1.5 0 0 1 3 19.5Z',
+ jobs:'M8 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M8 3h8v4H8zM8 12h8M8 16h5',
+ inbox:'M21.5 11.7a9.45 9.45 0 0 1-13.6 8.5l-5.2 1.2 1.2-5.1A9.48 9.48 0 1 1 21.5 11.7ZM8 10h8m-8 4h5',
+ profile:'M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21v-1q0-5 8-5t8 5v1Z',
+ camera:'M3.5 7H7l2-3h6l2 3h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9q0-2 1.5-2ZM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0Z',
+ bell:'M18.5 9a6.5 6.5 0 1 0-13 0c0 6-2.2 5.4-2.2 7.8 0 .9 1 1.2 2 1.2h13.4c1 0 2-.3 2-1.2 0-2.4-2.2-1.8-2.2-7.8ZM10 21q2 2 4 0',
+ go:'M4 12h16m-7-7 7 7-7 7',right:'m9 6 6 6-6 6',back:'m15 5-7 7 7 7',send:'M12 20V4m-7 7 7-7 7 7',
+ pro:'M3 9q0-2 2-2h14q2 0 2 2v10q0 2-2 2H5q-2 0-2-2ZM8 7V5q0-2 2-2h4q2 0 2 2v2M3 12q9 4 18 0m-9 1v3',
+ svc0:'M4 3h9M8.5 3v5M2 8h12a7 7 0 0 1 7 7v.5h-6V15q0-2-2-2H2ZM2 6v9m16 3q-3 3 0 4 3-1 0-4Z',
+ svc1:'M5 11V7q0-3 3-3h8q3 0 3 3v4M7 15v-2a2.5 2.5 0 0 0-5 0v4q0 2 2 2h16q2 0 2-2v-4a2.5 2.5 0 0 0-5 0v2ZM5 19v2m14-2v2',
+ svc2:'M20 3C17 6 6 2 4 12c-1 8 9 10 14 4 3-4 3-9 2-13ZM3 21l11-11',
+ svc3:'M14 2 4 14h7l-1 8 10-12h-7z',
+ svc4:'M5 7h10m-9 0-2 14h12L14 7m-6 0V4l5-1v4m4-1 3-1m-3 5 3 1M8 15h4',
+ svc5:'M5 2h14v20H5zM5 7h14M8 4.5h1M16 14a4 4 0 1 1-8 0 4 4 0 0 1 8 0',
+ svc6:'M3 3h15v6H3ZM18 6h3v7h-9v3m-1 0h2v6h-2Z',
+ svc7:icons.grid
+});
+const avatar='<img class="face" src="amis-wave.webp" alt="">';
+const star='<svg class="stars" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 2Q11.6 11 20 12Q11.6 13 10 22Q8.5 13 0 12Q8.5 11 10 2ZM19 0Q19.8 4.6 24 5Q19.8 5.4 19 10Q18.2 5.4 14 5Q18.2 4.6 19 0Z"/></svg>';
+const lab=(a,k,i,c='round')=>`<button data-a="${a}" aria-label="${t(k)}" class="${c}">${ic(i)}</button>`;
+const jump=(a,k,i,tail='',sub='')=>`<button data-a="${a}" class="jump"><span class="sq">${ic(i)}</span><span class="grow">${t(k)}${sub?`<small>${sub}</small>`:''}</span>${tail}${ic('right')}</button>`;
+const city=()=>`<span class="city">${ic('pin')}${t('place')}</span>`;
+const tabkeys=['home','jobs','assist','inbox','profile'],steps=['compare','confirm','log'];
+const fresh=()=>({id:0,kind:null,body:'',details:'',photo:'',note:''});
+let task=fresh(),list=[],cursor=null,reply='',talk=[],seen=false,stack=[],marketRole='client',returnTo=null,bridge=null;
+const shortTitle=()=>topic===0?['Wymiana baterii','Замена смесителя','Заміна змішувача','Replace a tap'][lang]:t(data()[0]);
+const delta=()=>[first(),last()].some(x=>full(x)===null)?null:Math.round((full(last())-full(first()))*100)/100;
+function diff(){let d=delta();return d===null?t('needs'):d===0?t('same'):(d>0?'+':'')+cash(d)}
+const whatsNew=()=>state()==='both'?t('both'):delta()===null?t('needs'):delta()?t('diff'):t('same');
+function caption(){
+ let a=first(),b=last();
+ return t(a.payer==='pro'&&b.payer==='client'?data()[2]:a.payer==='client'&&b.payer==='pro'?'rev':a.payer==='unknown'||b.payer==='unknown'?'need':'steady')
+}
+const brief=i=>Guide.brief(i,lang);
+const iconTile=i=>`<span class="tile s${i}">${ic('svc'+i)}</span>`;
+const sub=(k,act)=>`<div class="sub line"><h2>${t(k)}</h2>${act?`<button data-a="${act}" class="link">${t('all')}${ic('right')}</button>`:''}</div>`;
+const services=all=>`<div class="tiles">${(all?[0,3,1,4,2,5,6,7]:[0,3,1,4]).map(i=>`<button data-a="svc${i}">${iconTile(i)}${t('svc'+i)}</button>`).join('')}</div>`;
+function card(){
+ let d=delta();
+ return `<section class="paper work"><button class="job" data-a="thread">
+ <span class="thumb">${topic===0?'<img src="bateria.jpg" alt="">':iconTile(topic)}</span><span class="grow"><strong>${shortTitle()}</strong><small><i class="dot ${state()}"></i>${t(state())}<span class='cityTail'> · ${t('place')}</span></small></span>${ic('right')}</button>
+ <button data-a="compare" class="risk">${star}<span>${whatsNew()}</span>${d&&state()!=='both'?`<b class="${d<0?'green':''}">${diff()}</b>`:''}${ic('right')}</button></section>`
+}
+const draftTile=x=>`<button class="job paper item" data-a="draft${x.id}"><span class="thumb">${x.photo?`<img src="${x.photo}" alt="">`:iconTile(x.kind)}</span><span class="grow"><strong>${brief(x.kind)}</strong><small>${t('savedJob')} · ${esc(x.body||x.details)}</small></span>${ic('right')}</button>`;
+function home(){
+ return `<section class="hero">
+ <div class="orbit"></div><span class="dust"></span>
+ <button class="heroMe" data-a="assist"><span class="hey">${star} ${t('hello')}</span><h1>${t('help')}</h1>
+ <img class="wave" src="amis-wave.webp" alt="Amis"></button>
+ <div class="chatTap">${lab('photo','photo','camera','camera')}<button class="placeholder" data-a="write">${t('write')}</button>${lab('assist','assist','go','go')}</div></section>
+ ${sub('services','services')}${services(false)}
+ ${sub('mine','jobs')}${list.length?draftTile(list[0]):''}${card()}
+ <div class="group more">${jump('boardPro','proPanel','pro')}</div>`
+}
+function jobs(){return `${btn('create','newJob','plus','primary wide')}${list.map(draftTile).join('')}${sub('prevJob')}${card()}<div class="group">${jump('new','new','two')}${jump('log','history','history')}${jump('boardClient','market','grid')}</div><p class="fine">${t('storage')}</p>`}
+
+
+const bubble=(text,me=false)=>`<div class="bubble ${me?'mine':''}">${me?'':avatar}<div>${text}</div></div>`;
+const preview=(x,remove=false)=>x.photo?`<div class="preview"><img src="${x.photo}" alt="">${remove?lab('removePhoto','removePhoto','close'):''}</div>`:'';
+const chip=(key,title)=>`<button class="chip" data-a="${key}">${t(title||key)}</button>`;
+function assist(){
+ const known=task.kind!=null;
+ return `<div class="conversation">
+ ${!known?`<div class="intro">${avatar}<h2>${t('hello')}</h2><p>${t('tip')}</p></div>`:''}
+ ${!known?bubble(t('intro')):task.body?bubble(esc(task.body),true):''}
+ ${preview(task,true)}${task.photo?`<div class="fine">${t(task.body||task.details?'photosafe':'noImageAI')}</div>`:''}
+ ${known?`<button class="kind paper" data-a="services">${iconTile(task.kind)}<span class="grow"><small>${t('other')}</small>${brief(task.kind)}</span>${ic('down')}</button>
+ ${bubble(Guide.prompt(task.kind,lang))}
+ ${task.details?bubble(esc(task.details),true):''}
+ ${!task.when?`<div class="suggestions quickDate">${['today','tomorrow','weekend'].map(k=>chip(k)).join('')}</div>`:bubble(t(task.when),true)}
+ ${task.body||task.details?btn('review','review','jobs','primary wide'):''}`:`<div class="suggestions">${chip('leak','issue')}${chip('services')}${chip('new','check')}</div>`}
+ </div>`
+}
+function composer(){
+ const inChat=page==='thread';
+ return `<form id="compose">
+ <div class="compose">${inChat?lab('ask','ask','spark','camera'):lab('photo','photo','camera','camera')}
+ <textarea id="chatfield" rows="1" maxlength="650" enterkeyhint="send" aria-label="${t(inChat?'say':'write')}" placeholder="${t(inChat?'say':task.kind!==null?'aDetail':'write')}">${esc(inChat?reply:task.note)}</textarea>
+ <button type="submit" class="go" aria-label="${t('send')}">${ic('send')}</button></div>
+ <small>${t(inChat?'local':'photosafe')}</small></form>`
+}
+function send(){
+ if(page==='thread'){
+   if(!reply.trim())return $('chatfield').focus();
+   talk.push(reply.trim());reply='';render();bottom();return
+ }
+ const text=task.note.trim();delete task.text;if(!text){notice(t('empty'));return $('chatfield').focus()}
+ if(task.kind===null){task.kind=Guide.detect(text);task.body=text}
+ else {task.details=[task.details,text].filter(Boolean).join('\n')}
+ task.note='';render();bottom()
+}
+function compile(){return [task.body,task.details,task.note,task.when?t(task.when):'',t('reqline')].map(x=>x.trim()).filter(Boolean).join('\n')}
+function review(){
+ const x=page==='details'?cursor:task;
+ return `<div class="paper content"><span class="line by">${star} ${t('fromAmis')}</span><h2>${brief(x.kind)}</h2>${city()}${preview(x)}
+ ${page==='details'?`<p class="lines">${esc(x.text)}</p>`:`<label>${t('text')}<textarea rows="6" id="description" maxlength="2400">${esc(x.text??compile())}</textarea></label>`}
+ <p class="fine">${t('local')} · ${t('storage')}</p>
+ ${page==='details'?btn('bridge','useDraft','go','primary wide')+btn('copyJob','copyJob','copy','outline wide')+btn('editJob','editJob','edit','outline wide'):btn('saveJob','saveJob','check','primary wide')}</div>
+ ${page==='details'?btn('deleteJob','del','','link wide'):btn('other','other','grid','link wide')}`
+}
+const proName=()=>['Marek K.','Adam W.','Piotr S.'][topic];
+const proface=()=>`<span class="face initials">${proName()[0]}${proName().at(-2)}</span>`;
+function inbox(){
+ return `<div class="group plain">
+ <button class="job" data-a="assist">${avatar}<span class="grow"><strong>${t('assist')}</strong><small>${t('inboxTip')}</small></span>${ic('right')}</button>
+ <button class="job" data-a="thread">${proface()}<span class="grow"><strong>${proName()}</strong><small>${shortTitle()}</small></span>${!seen?'<i class="count">1</i>':ic('right')}</button></div><p class="fine">${t('sim')}</p>`
+}
+function thread(){
+ return `<div class="conversation">
+ <button data-a="compare" class="job paper compact"><span class="thumb">${topic===0?'<img src="bateria.jpg" alt="">':iconTile(topic)}</span><span class="grow"><strong>${shortTitle()}</strong><small>${t('example')} · ${t('place')}</small></span>${ic('right')}</button>
+ <div class="their">${esc(first().raw)}</div>
+ <div class="mine their">${t('askCost')}</div>
+ <div class="their">${esc(last().raw)}</div>
+ <button class="advice" data-a="compare"><span class="line by">${star} ${t('assist')} ${delta()?`<b>${diff()}</b>`:''}</span>${caption()}<strong>${t('check')} ${ic('right')}</strong></button>
+ ${talk.map(s=>`<div class="mine their">${esc(s)}</div>`).join('')}
+ ${talk.length?'':`<div class="suggestions">${chip('ask')}${chip('confirm','papers')}</div>`}</div>`
+}
+const language=()=>`<label class="locale">${ic('globe')} ${t('lang')}${select('lang',titles,lang,t('lang'))}</label>`;
+function profile(){
+ return `<section class="intro">${avatar}<h2>WorkHub</h2>${city()} · ${t('demo')}</section>
+ <div class="group">${language()}${jump('boardPro','proPanel','pro')}${jump('boardClient','market','grid')}</div>
+ <div class="group">${jump('new','new','two')}${jump('info','info','help')}</div><p class="fine">${t('marketHint')} ${t('storage')}</p>`
+}
+function quote(){
+ return `<div class="switch">${steps.map(k=>`<button data-a="${k}" aria-pressed="${page===k}">${t(k==='confirm'?'papers':k)}${k==='confirm'?' '+current().ok.filter(Boolean).length+'/2':''}</button>`).join('')}</div>
+ ${page==='log'?history():page==='confirm'?approvals():`${result()}<div class="group">${jump('ask','askH','chat')}${jump('thread','qdemo','inbox')}</div><section class="paper left"> <h2>${t('pairs')}</h2>${message(first(),0)}${message(last(),1)}</section>${btn('new','new','plus','outline wide')}`}
+ <p class="fine">${t('sim')} ${t('net')}</p>`
+}
+const topRight=()=>`<label class="short">${select('lang',['PL','RU','UA','EN'],lang,t('lang'))}</label>${lab('notify','notify','bell',seen?'round':'round unread')}`;
+function head(){
+ if(page==='home')return `<header><div class="brand"><img src="workhub-192.png" alt="">Work<span>Hub</span></div>${topRight()}</header>`;
+ const key=steps.includes(page)?shortTitle():({details:t('savedJob'),jobs:t('mine'),board:t('market'),thread:proName(),inbox:t('msg')})[page]||t(page);
+ const extra=page==='board'?`<button class="round special" data-a="new" aria-label="${t('check')}">${avatar}</button>`:page==='assist'?lab('resetTask','startOver','plus'):steps.includes(page)?lab('info','info','help'):page==='jobs'?lab('new','add','two'):page==='thread'?lab('compare','check','jobs'):'<span class="round"></span>';
+ return `<header class="bar">${lab('back','back','back')}<span class="label">${page==='thread'?proface():page==='assist'?avatar:''}<span>${key}${page==='thread'?`<small>${t('qdemo')}</small>`:''}</span></span>${extra}</header>`
+}
+function tabs(){
+ const active=steps.includes(page)||page==='details'?'jobs':page==='thread'?'inbox':['review','services'].includes(page)?'assist':page;
+ return `<nav>${tabkeys.map(k=>`<button data-a="${k}" aria-pressed="${active===k}"><span class="navIcon ${k==='inbox'&&!seen?'unread':''}">${k==='assist'?avatar:ic(k)}</span>${t(k)}</button>`).join('')}</nav>`
+}
 function render(){
- document.documentElement.lang=codes[lang];document.title='WorkHub · '+t(data()[0])+' · Amis AI';
- $('app').innerHTML=`<header><div class="wrap line"><a href="${window.standalone?'#demo':'../#home'}" class="brand"><svg width="37" height="37" viewBox="0 0 40 40"><rect width="40" height="40" rx="12" fill="#254bde"/><path d="M8 13l6 15 6-14 6 14 6-15" fill="none" stroke="white" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="13" r="3" fill="#abf9ca"/></svg>Work<span>Hub</span></a><span class="pill">${t('demo')}</span><nav>${window.standalone?'':`<a href="classic.html?lang=${lang===2?'pl':codes[lang]}#demo">${ic('grid')}${t('market')}</a>`}<button data-a="info" aria-label="${t('info')}">${ic('help')}<span>${t('info')}</span></button><label class="locale">${ic('globe')}${select('lang',['PL','RU','UA','EN'],lang,t('lang'))}</label></nav></div></header>
- <main class="wrap"><div class="line head"><div class="thumb">${topic===0?'<img src="bateria.jpg" alt="">':ic('tool')}</div><div class="heading"><div class="line location">${ic('pin')}${t('place')}<i></i>${ver()}<i></i><span class="${state()}">${t(state())}</span></div><h1>${t(data()[0])}</h1></div>${btn('new','add','plus','outline newCase')}</div>
- <div class="tabrow">${['compare','confirm','log'].map((k,i)=>`<button data-a="${k}" aria-pressed="${page===k}">${ic(['two','people','history'][i])}${t(k)}${i===1?`<span>${current().ok.filter(Boolean).length}/2</span>`:''}</button>`).join('')}</div>
- <div class="grid ${page}">${page==='confirm'?approvals():page==='log'?history():`<section class="left paper"><div class="line"><h2>${t('title')}</h2>${ic('chat')}</div>${message(first(),0)}${message(last(),1)}<div class="line base">${btn('ask','ask','chat','link')}<small>${t('net')}</small></div></section>`}
- ${result()}</div>
- <div class="foot"><span>${ic('shield')}${t('privacy')}</span><span>${demo?t('sim'):t('simulation')}</span></div>
- <div class="line quick">${t('presets')}${cases.map((x,i)=>`<button data-a="sample${i}" class="${topic===i?'on':''}">${t(x[0])}</button>`).join('')}</div>
- </main>`
+ document.documentElement.lang=codes[lang];document.title='WorkHub · '+t('assist')+' · '+t('place');
+ const body={home,jobs,assist,inbox,profile,details:review,review,thread,services:()=>`<h2>${t('selectQ')}</h2>${services(true)}<div class="group">${jump('boardClient','market','grid')}${jump('boardPro','proPanel','pro')}</div>`,board:()=>`<iframe id="board" title="${t('market')}"></iframe>`};
+ const chat=page==='thread'||page==='assist';
+ $('app').innerHTML=`${head()}<main class="${page}">${(body[page]||quote)()}</main>${chat?composer():page==='board'?'':tabs()}`;
+ if(page==='board'){window.openBoard($('board'),lang,marketRole,bridge,t('boardSend'));bridge=null}
+}
+const bottom=()=>{const main=document.querySelector('main');main.scrollTop=main.scrollHeight};
+function go(p){$('toast').hidden=true;
+ if(!$('veil').hidden)closePanel();
+ if(p==='thread'||steps.includes(p))seen=true;
+ if(p==='home')stack=[];
+ else if(p!==page){
+   if(tabkeys.includes(p)&&!['assist'].includes(p))stack=['home'];
+   else if(stack.at(-1)===p)stack.pop();
+   else if(!steps.includes(p)||!steps.includes(page))stack.push(page)
+ }
+ page=p;render();
+ if(p==='thread'&&talk.length)bottom()
+}
+function back(){$('toast').hidden=true;
+ if(!$('veil').hidden)return closePanel();
+ page=stack.pop()||'home';render()
 }
 let timer;
-function notice(s){
- let layer=$('panel').open?$('panel'):document.body, toast=$('toast');
- if(!toast){toast=document.createElement('div');toast.id='toast';toast.setAttribute('role','status')}
- layer.append(toast);$('toast').hidden=false;$('toast').textContent=s;clearTimeout(timer);timer=setTimeout(()=>toast.hidden=true,3600)}
-function dialog(title,body){if($('toast')){$('toast').hidden=true;document.body.append($('toast'))}
- $('panel').innerHTML=`<div class="line dlghead"><h2 id="question">${t(title)}</h2><button data-a="close" aria-label="${t('close')}">${ic('close')}</button></div>${body}`;
- $('panel').setAttribute('aria-labelledby','question');if(!$('panel').open)$('panel').showModal();$('panel').scrollTop=0
+function notice(s){const z=$('toast');z.textContent=s;z.hidden=false;clearTimeout(timer);timer=setTimeout(()=>z.hidden=true,3000)}
+function closePanel(){$('veil').hidden=true;$('app').inert=false;$('panel').innerHTML='';returnTo?.focus?.({preventScroll:true})}
+function dialog(title,body){$('toast').hidden=true;
+ if($('veil').hidden)returnTo=document.activeElement;
+ $('panel').innerHTML=`<div class="line dlghead"><h2 id="question">${t(title)}</h2>${lab('close','close','close')}</div>${body}`;
+ $('app').inert=true;$('veil').hidden=false;$('panel').scrollTop=0;$('panel').querySelector('button').focus({preventScroll:true})
 }
+function top(){document.querySelector('main').scrollTop=0}
+
 function ask(){
  dialog('ask',`<div class="line">${t('langQ')}${switchLang('askLang',0)}</div><textarea id="suggest" rows="4" aria-label="${t('askH')}">${t(data()[2]==='why'?'ask1':'ask'+(topic+1),0)}</textarea>${btn('copy','copy','copy','primary wide')}`)
 }
@@ -215,7 +421,7 @@ function save(){
  const amount=number('amount'),payer=['unknown','pro','client'][+$('paid').value],extra=payer==='client'?number('extra'):null;
  if(Number.isNaN(amount)||Number.isNaN(extra))return;
  const initial=read(draft.raw);let x={...draft,amount,payer,extra,manual:amount!==initial.amount||payer!==initial.payer};
- $('panel').close();changed(index?first():x,index?x:last())
+ closePanel();changed(index?first():x,index?x:last())
 }
 function download(){
  const dataText=['WorkHub  /  '+t(data()[0]),t('simulation'),t('net'),''];
@@ -224,20 +430,86 @@ function download(){
  });
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+dataText.join('\r\n')],{type:'text/plain;charset=utf-8'}));a.download='WorkHub-'+(versions.length+1)+'.txt';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
 }
-function top(){window.scrollTo(0,0)}
+
+document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='compose')send()});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){if(!$('veil').hidden||page!=='home')back();return}
+ if(e.key==='Enter'&&e.target.id==='chatfield'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send()}
+});
+document.addEventListener('input',e=>{
+ const el=e.target;
+ if(el.id==='chatfield'){if(page==='thread')reply=el.value;else task.note=el.value;el.style.height='auto';el.style.height=Math.min(100,el.scrollHeight)+'px'}
+ if(el.id==='description')task.text=el.value
+});
+$('photo').addEventListener('change',e=>{
+ const f=e.target.files[0];e.target.value='';if(!f)return;
+ if(f.size>12*1024*1024||!f.type.startsWith('image/'))return notice(t('badFile'));
+ const url=URL.createObjectURL(f),im=new Image();
+ im.onload=()=>{discard();task.file=f;task.photo=url;go('assist');bottom()};
+ im.onerror=()=>{URL.revokeObjectURL(url);notice(t('badFile'))};im.src=url;
+});
+function discard(){if(task.photo&&!list.some(x=>x.photo===task.photo))URL.revokeObjectURL(task.photo)}
+function reset(){discard();task=fresh();stack=['home'];page='assist';render()}
+function alertView(){seen=true;render();dialog('notify',`<div class="group">${jump('compare',delta()===null?'needs':delta()?'diff':'same','spark','',shortTitle()+' · '+diff())}${jump('thread','inbox','inbox','',proName())}</div>`)}
 document.addEventListener('click',async e=>{
+ if(e.target===$('veil'))return closePanel();
  const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const key=b.dataset.a;
- if(key==='close')$('panel').close();
+ if(key==='back')return back();
+ if(b.closest('nav')||['home','inbox','profile','services','jobs','thread','assist'].includes(key)||steps.includes(key))return go(key);
+ if(key==='write'){go('assist');$('chatfield').focus();return}
+ if(key==='photo')return $('photo').click();
+ if(key==='removePhoto'){discard();task.photo='';delete task.file;return render()}
+ if(['today','tomorrow','weekend'].includes(key)){task.when=key;delete task.text;render();return bottom()}
+ if(key==='bridge')return dialog('useDraft',`<p>${t('boardNote')}</p>${btn('transfer','next','go','primary wide')}`);
+ if(key==='transfer'){marketRole='client';bridge=cursor;return go('board')}
+ if(key==='leak'){task.note=t('issue');return send()}
+ if(key==='notify')return alertView();
+ if(key==='boardClient'||key==='boardPro'){
+    marketRole=key==='boardPro'?'pro':'client';return go('board')
+ }
+ if(key==='resetTask'||key==='create'){
+   if(task.body||task.photo||task.details||task.note)dialog('startOver',`<p>${['Bieżący opis i zdjęcie zostaną zastąpione.','Текущее описание и фото будут сброшены.','Поточний опис і фото буде скинуто.','This will clear the current description and photo.'][lang]}</p>${btn('clear','startOver','plus','primary wide')}`);
+   else reset();return
+ }
+ if(key==='clear'){closePanel();return reset()}
+ if(key==='other')return go('services');
+ if(/^svc\d$/.test(key)){
+   task.kind=+key.slice(-1);if(page==='services')page=stack.pop()||'home';
+   if(page==='review')return render();return go('assist')
+ }
+ if(key==='review'){
+    if(task.note.trim()){task.details=[task.details,task.note].filter(Boolean).join('\n');task.note='';delete task.text}
+    return go('review')
+ }
+ if(key==='saveJob'){
+   const text=$('description').value.trim();if(!text){notice(t('empty'));return $('description').focus()}
+   const old=list.find(x=>x.id===task.id);
+   if(old&&old.photo!==task.photo&&old.photo)URL.revokeObjectURL(old.photo);
+   list=[{...task,text,id:task.id||Date.now()},...list.filter(x=>x.id!==task.id)];
+   task=fresh();go('jobs');return notice(t('saved'))
+ }
+ if(/^draft\d+$/.test(key)){cursor=list.find(x=>x.id===+key.slice(5));return go('details')}
+ if(key==='editJob'){task={...cursor};stack=['home','jobs'];page='review';return render()}
+ if(key==='deleteJob')return dialog('del',`<p>${brief(cursor.kind)}</p>${btn('remove','del','','primary wide')}`);
+ if(key==='remove'){
+   closePanel();list=list.filter(x=>x!==cursor);if(cursor.photo)URL.revokeObjectURL(cursor.photo);if(task.id===cursor.id)task=fresh();cursor=null;return go('jobs')
+ }
+ if(key==='copyJob'){
+   try{await navigator.clipboard.writeText(brief(cursor.kind)+' · '+t('place')+'\n'+cursor.text);notice(t('copied'))}
+   catch{dialog('copyJob',`<textarea id="cp" rows="6">${esc(cursor.text)}</textarea>${t('manually')}`);$('cp').select()}return
+ }
+
+ if(key==='close')closePanel();
  else if(key==='info')dialog('info',`<p>${t('how')}</p><h3>Amis AI</h3><p>${t('method')}</p><h3>${t('privacy')}</h3><p>${t('data')}</p><p class="smalltxt">${t('simulation')}</p>`);
  else if(key==='new')newCase();
  else if(key==='enter'){
  const a=$('top').value.trim(),z=$('second').value.trim();if(!a||!z){notice(t('needtext'));$(a?'second':'top').focus();return}
- $('panel').close();start(+$('job').value,read(a,+$('job').value),read(z,+$('job').value),false);top()
+ const kind=+$('job').value;closePanel();start(kind,read(a,kind),read(z,kind),false);top()
  }
  else if(key.startsWith('sample')){
  const i=+key.slice(-1);dialog('swap',`<p>${t('reset')}</p>${btn('do'+i,cases[i][0],'','primary wide')}`)}
- else if(/^do\d$/.test(key)){$('panel').close();preset(+key.slice(-1));top()}
- else if(['compare','log','confirm'].includes(key)){page=key;render();top()}
+ else if(/^do\d$/.test(key)){closePanel();preset(+key.slice(-1));top()}
+
  else if(key.startsWith('edit'))edit(+key.slice(-1));
  else if(key==='read')analyse();
  else if(key==='save')save();
@@ -249,13 +521,19 @@ document.addEventListener('click',async e=>{
 });
 document.addEventListener('change',e=>{
  const k=e.target.id,i=Number(e.target.value);
- if(k==='lang'){lang=i;render();try{const u=new URL(location.href);u.searchParams.set('lang',codes[lang]);historyApi.replaceState(null,'',u)}catch{}}
+ if(k==='lang'){lang=i;render();try{const u=new URL(location.href);u.searchParams.set('lang',codes[lang]);historyApi.replaceState(null,'',u);localStorage.setItem('whLocale',codes[lang])}catch{}}
  if(k==='askLang')$('suggest').value=t('ask'+(topic+1),i);
  if(k==='paid')$('extraBox').hidden=i!==2
 });
 document.addEventListener('input',e=>{if(e.target.id==='quote')$('fields').hidden=e.target.value.trim()!==draft.raw});
 const historyApi=window.history;
+try{if(!q.has('lang')&&codes.includes(localStorage.getItem('whLocale')))lang=codes.indexOf(localStorage.getItem('whLocale'))}catch{}
+function clock(){let d=new Date();$('time').textContent=d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')}
+clock();setInterval(clock,15000);
 preset(['1','2'].includes(q.get('job'))?+q.get('job'):0);
-if(location.hash==='#how')document.querySelector('[data-a="info"]').click();
+stack=[];page='home';render();
+const requested=q.get('screen');
+if([...tabkeys,...steps,'services','thread'].includes(requested))go(requested);
+else if(q.has('job'))go('compare');
+if(location.hash==='#how')dialog('info','<p>'+t('tip')+'</p><p>'+t('how')+'</p><p>'+t('data')+'</p>');
 })();
-
