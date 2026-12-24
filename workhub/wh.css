@@ -1317,3 +1317,85 @@ main.bankChat{display:flex;flex-direction:column;padding-block:0 23px;gap:9px}
 .arTotal strong{color:var(--blue)}
 .roofPilot .arOption .wide{font-size:14px}
 #arResult .axTip img{max-width:50px;height:auto}
+
+.lead .success,.matches .appointment h2,.timeslot .postTop strong,.matches .quoteNote,.reviewList h3,.leads .leadItem .grow,.firms .leadItem .grow{min-width:0;overflow-wrap:anywhere}
+.timeslot .postTop,.matches .postTop{flex-wrap:wrap}
+#pvForm :is(input,select):invalid{border-color:#df8557}
+#pvForm .pvRow input[type=number]{appearance:textfield}
+#pvForm .pvRow input::-webkit-inner-spin-button{appearance:none}
+
+.roofPilot .arModes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch;gap:7px}
+.roofPilot .arModes button,.deliveryPick button{line-height:1.25;font-size:13px;min-height:50px;padding:7px}
+.arGround{padding:9px 11px;background:var(--raised);border-radius:13px;color:var(--ink)}
+.arOption .postTop strong{overflow-wrap:normal}
+.arDetail{line-height:1.4}
+.arCalendar .axPair b{white-space:normal}
+
+.axTrail,.axPair,.gwSummary,.hpBody,.axSteps{overflow-wrap:anywhere}
+.axTrail .axPair b,.gwSummary .billRow strong{white-space:normal;min-width:0}
+.axImages .axPhoto img{width:100%;object-fit:contain}
+
+
+
+/* WorkHub AI introduction */
+.aiTag{display:inline-grid;place-items:center;min-width:25px;padding:4px;margin-left:6px;border-radius:7px;background:var(--pale);color:var(--blue);font-size:12px;line-height:1.1;letter-spacing:0;font-weight:760}
+.storyBrand .mark{white-space:nowrap}
+.whHow{color:var(--blue);display:flex;align-items:center;font-size:14px;line-height:1.35;font-weight:610;gap:7px;padding:0}
+.whHow .stars{width:17px;height:17px;flex:none}
+.whHow svg:last-child{width:15px;height:15px}
+.whHow:hover{text-decoration:underline;text-underline-offset:4px}
+.whPhone{width:100%;margin-top:7px;padding:7px 3px;min-height:38px}
+.whPhone svg:last-child{margin-left:auto}
+.whPhone+.axLaunch{margin-top:3px}
+.whStory{margin:8px 0 2px;min-height:28px}
+.whAbout .axTip{margin:4px 0 12px}
+.whAbout .axLabel small{font-size:14px;line-height:1.4;margin-top:5px}
+.whAbout .axLabel b{font-size:15px}
+.whAbout .axLabel{align-items:flex-start}
+.whAbout .axLabel>svg:last-child{align-self:center}
+.whAbout .fine{font-size:13px;line-height:1.45;margin-top:13px}
+.whAbout .primary{margin:0}
+@media(min-width:895px) and (min-height:520px){
+ .whPhone{display:none}
+ .whPhone+.axLaunch{margin-top:10px}
+ .headline p{max-width:57%;font-size:clamp(15px,1.18vw,18px);margin-top:14px;line-height:1.38}
+ .headline h1{font-size:min(5.65vw,8.8dvh,88px)}
+ .headline{padding-top:12px;padding-bottom:0}
+ .photosSide{margin-top:clamp(6px,1.3dvh,15px)}
+ .architect{width:min(47%,38dvh,346px)}
+}
+@media(min-width:895px) and (max-height:730px){
+ .headline{padding:8px 0 0;min-height:auto}
+ .headline h1{font-size:min(5.35vw,8.4dvh)}
+ .headline p{font-size:clamp(14px,1.12vw,16px);margin-top:8px;line-height:1.27;max-width:60%}
+ .whStory{font-size:14px;margin-top:3px;min-height:24px}
+ .architect{width:min(45%,34dvh)}
+}
+@media(min-width:895px) and (max-height:600px){
+ .headline h1{font-size:min(4.6vw,7.6dvh)}
+ .headline p{font-size:14px;line-height:1.25}
+ .whStory{min-height:22px;margin-bottom:0}
+}
+@container (max-width:380px){
+ #app header:has(.mobileInfo){gap:4px}
+ .brand{font-size:20px}
+ .brand img{width:29px;height:29px;margin-right:6px}
+ .aiTag{min-width:21px;margin-left:4px;font-size:11px}
+}
+@container(max-width:340px){
+ #app header:has(.mobileInfo){gap:2px} header .mobileInfo{min-width:24px}
+ header .brand{font-size:19px}
+ .whPhone{min-height:33px}
+}
+
+.arQuick div{display:flex;flex-direction:column}
+.arQuick small:first-child{flex:1}
+.arQuick b{display:block;margin:4px 0}
+.arQuick .arParts{font-size:12px;line-height:1.35}
+#app header .short{flex:0 0 45px}
+#app header .short select#lang{padding:10px 15px 10px 2px;min-width:45px}
+@container(min-width:381px) and (max-width:409px){
+ #app header:has(.mobileInfo){gap:5px;padding-inline:4cqw}
+ header .brand{font-size:21px}
+ header .brand img{width:31px;height:31px;margin-right:6px}
+}
