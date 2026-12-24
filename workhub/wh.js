@@ -383,7 +383,7 @@ function lookMenu(){
 Object.assign(texts,{
  whAI:'AI|ИИ|ШІ|AI',
  whHow:'Jak pomaga Amis?|Как помогает Амис?|Як допомагає Аміс?|How does Amis help?',
- whLine:'Opisz usterkę własnymi słowami. Amis przygotuje zlecenie, porówna oferty i wskaże możliwe dopłaty.|Опиши поломку своими словами. Амис составит заявку, сравнит сметы и подскажет, за что придётся доплатить.|Опиши несправність своїми словами. Аміс складе заявку, порівняє кошториси й підкаже, за що доведеться доплатити.|Describe the problem in your own words. Amis will draft the job, compare quotes and flag extra costs.',
+ whLine:'Opisz problem. Amis znajdzie fachowców w okolicy i porówna koszt pracy, materiałów i dostawy.|Опиши задачу. Амис найдёт мастеров рядом и сравнит стоимость работ, материалов и доставки.|Опиши завдання. Аміс знайде майстрів поруч і порівняє вартість робіт, матеріалів та доставки.|Describe the job. Amis finds local pros and compares labour, materials and delivery costs.',
  whIntro:'Napisz „kapie pod zlewem”. Amis dopyta o szczegóły i przygotuje opis dla fachowca. Możesz go poprawić przed wysłaniem.|Напиши «капает под раковиной». Амис уточнит детали и составит заявку для мастера. Перед отправкой её можно исправить.|Напиши «капає під раковиною». Аміс уточнить деталі та підготує заявку для майстра. Перед надсиланням її можна виправити.|Type “there’s a leak under my sink”. Amis asks for details and drafts a job description. You can edit it before sending.',
  whCost:'Za co zapłacę?|За что я плачу?|За що я плачу?|What am I paying for?',
  whPrice:'Porównaj koszt pracy, materiałów i dostawy. Jeśli czegoś brakuje w ofercie, Amis przygotuje pytanie do fachowca.|Сравни стоимость работы, материалов и доставки. Если в смете чего-то нет, Амис подготовит вопрос мастеру.|Порівняй вартість роботи, матеріалів і доставки. Якщо в кошторисі чогось бракує, Аміс підготує запитання майстру.|Compare labour, materials and delivery. When a quote leaves something out, Amis drafts a question for the pro.',
@@ -426,14 +426,16 @@ function paintStory(){
  </div>
  <div class="headline"><div class="architect"><img src="amis-studio.webp" alt="Amis" fetchpriority="high"></div>
  <h1>${t('titleA')}<br><em>${t('titleB')}</em><i aria-hidden="true">/</i></h1>
- <p>${t('whLine')}</p>${whInfoLink(true)}</div>
+ <p>${t('whLine')}</p><div class="whPlus">${whInfoLink(true)}
+<button data-a="loanExample">${ic('bankIcon')}${local('Raty|Рассрочка|Розстрочка|Financing')}</button>
+<button data-a="warranties">${ic('shield')}${local('Gwarancja|Гарантия|Гарантія|Warranty')}</button></div></div>
  <section class="photosSide">
  <div class="storyLine"><h2>${t('pick')}</h2><button data-a="album" class="allLink">${t('every')} (12) ${ic('right')}</button></div>
  <div id="strip" aria-live="polite"></div>
  <div class="carouselBar">${launch("firms")}${lab('prevGroup','previous','back','nudge')}${[0,1,2].map(i=>`<button aria-label="${t('album')} · ${i*4+1}–${i*4+4}" data-a="page${i}" class="dotPage"></button>`).join('')}${lab('nextGroup','nextPic','right','nudge')}${launch('gigs')}</div>
  </section>
  <section class="peopleSide">
- <div class="storyLine"><h2>${t('benefits')}</h2><button class="allLink" data-a="benefits">${t('viewRoles')} ${ic('right')}</button></div>
+ <div class="storyLine"><h2>${local('Korzyści dla partnerów|Плюсы для партнёров|Переваги для партнерів|Benefits for partners')}</h2><button class="allLink" data-a="benefits">${t('viewRoles')} ${ic('right')}</button></div>
  ${partnerKeys()}${proofStrip()}</section>`;
  strip()
 }
@@ -1114,10 +1116,14 @@ const reviewLink=(o,i,j)=>{
 };
 function showReviews(i,roof){
  const j=roof?null:findRecord(),o=roof?roofOffer(i):matchSet(j)[i],info=rated(o,j);
+ const cards=info.comments.map(x=>{
+  const name=x.name||local('Twoja opinia|Твой отзыв|Твій відгук|Your review');
+  return `<article><strong><i aria-hidden="true">${esc(name[0])}</i>${esc(name)}</strong><span class="amber" role="img" aria-label="${x.stars} / 5">${'★'.repeat(x.stars)}${'☆'.repeat(5-x.stars)}</span><p>${esc(x.text)}</p></article>`
+ });
  dialog('ratings',`<section class="reviewList"><h3>${esc(o.name)}</h3>
- ${info.count?`<div class="scoreBox"><b>★ ${info.mean}</b><span>${local('Oceny|Оценок|Оцінок|Ratings')} · ${info.count}</span></div>
- <small>${local('Najnowsze opinie · demo|Последние отзывы · демо|Останні відгуки · демо|Recent reviews · demo')}</small>
- ${info.comments.map(x=>`<article><strong>${esc(x.name||local('Twoja opinia|Твой отзыв|Твій відгук|Your review'))}</strong><span class="amber">${'★'.repeat(x.stars)}${'☆'.repeat(5-x.stars)}</span><p>${esc(x.text)}</p></article>`).join('')}`:`<p>${t('noRatings')}</p>`}
+ ${info.count?`<div class="scoreBox"><b>★ ${info.mean}</b><span>${local('Opinie|Отзывы|Відгуки|Reviews')} (${info.count}) · ${t('example')}</span></div>
+ ${cards.slice(0,2).join('')}
+ ${cards.length>2?`<details><summary><span>${local('Pokaż więcej|Показать ещё|Показати ще|Show more')} (${cards.length-2})</span><span>${local('Zwiń|Свернуть|Згорнути|Show less')}</span></summary>${cards.slice(2).join('')}</details>`:''}`:`<p>${t('noRatings')}</p>`}
  ${btn(roof?'roofer-'+i:'choosePro-'+i,roof?'chooseVisit':'pickTime','','primary wide')}
  ${demoOnly()}</section>`)
 }
@@ -2196,7 +2202,50 @@ const roleMap={
  amis:['assist','spark','assist','assist','album','album']
 };
 let selectedSide='';
-const partnerKeys=(all=false)=>`<div class="partnerKeys">${Object.entries(roleMap).slice(0,all?8:4).map(([id,[k,ico]])=>`<button data-a="benefit-${id}" aria-pressed="${selectedSide===id}"><i>${ic(ico)}</i><span>${t(k)}</span></button>`).join('')}</div>`;
+// Small illustrated signs for the four roles, using the existing Amis artwork.
+const partnerCopy={
+ bank:'Wnioski z wyceną|Заявки со сметой|Заявки з кошторисом|Costed loan requests',
+ shop:'Klienci od fachowców|Клиенты от мастеров|Клієнти від майстрів|Pro referrals',
+ firm:'Zlecenia dla ekip|Заказы для бригад|Замовлення для бригад|Jobs for crews',
+ driver:'Ładunki na trasie|Грузы по пути|Вантажі за маршрутом|Loads on your route'
+};
+let artNo=0;
+function roleArt(id){
+ const palette=({pro:'bank',gig:'shop',client:'firm',amis:'driver'})[id]||id;
+ const tag='art'+(++artNo),u='url(#'+tag,base=u+'b)',rim=u+'r)',coin=u+'g)';
+ const colors={bank:['#bfe9ff','#3a92fd','#184181'],shop:['#a5ffdf','#15c5af','#006761'],firm:['#f5daff','#a880ff','#54299b'],driver:['#ffdc8a','#ff8227','#ad4114']}[palette];
+ const cat=(x,y,w,flip=false)=>`<image x="${x}" y="${y}" width="${w}" height="${w}" href="amis-wave.webp" ${flip?'transform="translate('+(2*x+w)+' 0) scale(-1 1)"':''}/>`;
+ const box=(x,y,w,h,r,f)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}"/>`;
+ const path=(d,f)=>`<path d="${d}" fill="${f}"/>`;
+ const dot=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
+ const metal=(x,y)=>dot(x,y+1,12,'#aa5c0b')+dot(x,y,12,coin)+dot(x,y,9,'#da7d07')+dot(x,y,7.7,coin)+path('M'+x+' '+(y-6)+'l4 6 -4 6 -4 -6z','#b86b0d');
+ const wheel=x=>dot(x,66,10,'#091731')+dot(x,66,6.4,rim)+dot(x,66,3.6,'#36425c');
+ const [a,b,c]=colors;
+ let body='';
+ if(id==='bank')body=cat(27,1,61)+
+   path('M4 37 33 20 62 37V43H4Z',base)+path('M3 36 33 18 64 36 62 39 33 23 5 39Z',rim)+dot(33,32,4,coin)+
+   box(9,42,48,25,0,c)+[10,23,36,49].map(x=>box(x,43,7,23,1,rim)+box(x-1,42,9,4,1,'#c4e4ff')).join('')+
+   box(5,64,56,5,2,rim)+box(2,69,62,5,2,base)+metal(67,60)+metal(81,65);
+ if(id==='shop')body=box(10,20,69,53,5,base)+box(15,29,59,39,3,c)+box(19,35,19,33,2,rim)+box(21,37,15,24,1,'#276384')+dot(32,52,1.6,'white')+
+   cat(31,19,49)+box(38,58,40,6,2,rim)+box(38,63,40,9,1,base)+
+   [0,1,2,3,4,5,6].map(i=>path('M'+(13+i*9)+' 8h9l'+(i-2)+' 16q0 12 -10 7q-2 -2 -2 -7Z',i%2?rim:base)).join('')+
+   box(12,6,65,5,2,'#bbfff0')+box(67,53,22,21,2,coin)+path('M72 55q1 -19 12 -6l1 6h-3q-2 -12 -7 -3v3Z','#ffdfa6');
+ if(id==='firm')body=box(4,22,30,47,2,base)+box(7,18,24,4,1,rim)+
+  [31,43,55].map(y=>[8,20].map(x=>box(x,y,8,7,1,y===43&&x===8?coin:c)).join('')).join('')+
+  cat(14,7,63,true)+path('M29 22Q30 4 51 4Q71 5 73 24Z',coin)+box(47,1,8,18,3,coin)+box(26,19,51,6,3,coin)+
+  path('M48 50 68 36 88 50V72H48Z',base)+path('M43 49 68 31 94 49 90 55 68 39 46 55Z',rim)+box(64,54,10,18,1,c)+box(52,53,8,8,1,coin)+box(77,53,7,8,1,coin)+box(3,70,88,4,2,c);
+ if(id==='driver')body=box(3,19,47,39,5,base)+box(7,23,39,31,3,'#fff0c4')+box(21,23,11,15,1,'#faaf43')+box(11,46,13,4,2,'#d18029')+
+   box(49,28,37,33,6,c)+cat(37,4,52,true)+path('M46 46H83L93 53V65H45Z',base)+box(3,56,49,9,2,base)+box(51,49,10,3,1,'#8d3618')+box(84,55,8,5,2,'#fffbb9')+box(1,62,94,5,2,rim)+wheel(21)+wheel(72);
+ if(id==='pro')body=cat(8,5,64)+path('M21 23Q22 4 43 4T65 24Z',coin)+box(40,1,8,17,3,coin)+box(18,20,51,6,3,coin)+
+  path('M50 68 76 42Q74 24 90 27L82 35 88 40 96 34Q97 51 82 50L58 75Q49 77 50 68Z',rim)+dot(56,70,2,'#222');
+ if(id==='gig')body=cat(4,2,65)+box(44,36,31,22,7,rim)+box(48,40,23,12,2,c)+box(28,46,61,29,5,base)+box(28,46,61,15,5,a)+box(54,55,9,10,2,coin)+metal(22,63);
+ if(id==='client')body=cat(34,3,62,true)+path('M8 42 34 17 59 41V72H8Z',base)+path('M2 41 34 10 66 41 61 48 34 23 7 48Z',rim)+box(25,47,16,25,1,c)+box(12,46,9,12,1,coin)+dot(37,59,1.6,'white')+box(4,70,59,5,2,rim);
+ if(id==='amis')body=cat(10,1,76)+path('M79 35Q79 50 95 51Q80 52 79 68Q78 52 63 51Q78 50 79 35M12 7Q12 16 21 17Q13 17 12 27Q11 17 2 17Q12 16 12 7',coin);
+
+ return `<svg aria-hidden="true" class="roleArt" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 80" fill="none" stroke="none"><defs>${[['b',a,b,c],['r','#fff','#def2ff','#7296ca'],['g','#fff5a4','#ffbf30','#ef780c']].map(([key,x,y,z])=>`<linearGradient id="${tag+key}" x2="30%" y2="100%"><stop stop-color="${x}"/><stop offset=".58" stop-color="${y}"/><stop offset="1" stop-color="${z}"/></linearGradient>`).join('')}</defs><ellipse fill="#031126" opacity=".3" cx="48" cy="72" rx="41" ry="5"/>${body}</svg>`
+}
+const partnerKeys=(all=false)=>`<div class="partnerKeys${all?' compactRoles':' illustratedRoles'}">${Object.entries(roleMap).slice(0,all?8:4).map(([id,[k,ico]])=>`<button data-a="benefit-${id}" aria-pressed="${selectedSide===id}"><i>${roleArt(id)}</i><span>${t(k)}</span>${all?'':`<small>${local(partnerCopy[id])}</small>`}</button>`).join('')}</div>`;
+
 const proofStrip=()=>`<button class="proofStrip" data-a="warranties">${ic('shield')}<span>${t('gwTeaser')}</span>${ic('right')}</button>`;
 function partnerBenefit(id){
  selectedSide=id;
@@ -3652,7 +3701,7 @@ function home(){
  <button class="heroMe" data-a="assist"><span class="hey">${star} ${t('hello')}</span><h1>${t('help')}</h1>
  <img class="wave" src="amis-wave.webp" alt="Amis"></button>
  <div class="chatTap">${lab('photo','photo','camera','camera')}<button class="placeholder" data-a="write">${t('write')}</button>${lab('assist','assist','go','go')}</div></section>
- ${whInfoLink()}${axLaunch()}${axTools()}${portals()}<div class="quickPartners">${partnerKeys()}${proofStrip()}</div>${sub('services','services')}${services(false)}
+ <p class="whPitch">${t('whLine')}</p>${whInfoLink()}${axLaunch()}${axTools()}${portals()}<div class="quickPartners"><button class="roleOpen" data-a="benefits">${local('Korzyści dla partnerów|Плюсы для партнёров|Переваги для партнерів|Benefits for partners')}${ic('right')}</button>${partnerKeys()}${proofStrip()}</div>${sub('services','services')}${services(false)}
  ${sub('mine','jobs')}${plans().length?projectLink(plans()[0]):''}${related().length?clientRow(related()[0]):list.length?draftTile(list[0]):''}${card()}
  <div class="group more">${jump('axPilot','roofPilot','freight')}${jump('loanExample','sampleLoan','bankIcon')}${jump('leads','leads','loupe')}${jump('boardPro','proPanel','pro')}${jump('album','album','album')}${jump('benefits','benefits','people')}</div>`
 }
@@ -3989,13 +4038,20 @@ else if(jumpTo==='shop'){
 else if(['cargo','warranties','bankChat'].includes(jumpTo))go(jumpTo);
 else if(Object.hasOwn(roleMap,jumpTo)&&jumpTo!=='pro')partnerBenefit(jumpTo);
 else if(jumpTo==='finance')bankExample();
+else if(jumpTo==='roofReviews'){
+ go('roof');
+ if(readRoof()){
+  go('bidsRoof');
+  showReviews(q.get('crew')==='1'?1:0,true)
+ }
+}
 else if(jumpTo==='roof')go('roof');
 else if(['gigs','firms','leads'].includes(jumpTo))openPortal(jumpTo);
 else if([...tabkeys,...steps,'services','thread'].includes(requested))go(requested);
 else if(q.has('job'))go('compare');
 if(location.hash==='#how')whHow();
 if(requested==='how')whHow();
-if(requested==='benefits')partnerBenefit('client');
+if(requested==='benefits')partnerBenefit(Object.hasOwn(roleMap,q.get('role'))?q.get('role'):'client');
 if(requested==='gallery')allPhotos();
 if(requested==='themes')lookMenu();
 if(q.has('photo')&&/^(?:[0-9]|1[01])$/.test(q.get('photo')))detail(+q.get('photo'));
