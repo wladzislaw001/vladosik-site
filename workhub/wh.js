@@ -314,22 +314,22 @@ const audiences=[
 
 const examples=[
  [0,'Cieknący kran|Течёт кран|Тече кран|Dripping tap','Po zakręceniu kranu w kuchni nadal kapie woda.|Из крана на кухне капает вода, даже когда он закрыт.|З крана на кухні крапає вода, навіть коли його закрито.|My kitchen tap keeps dripping even when turned off.','Czy woda kapie z wylewki, czy spod uchwytu? Kiedy możesz przyjąć hydraulika?|Капает из носика или из-под ручки? Когда удобно принять сантехника?|Крапає з виливу чи з-під ручки? Коли зручно прийняти сантехніка?|Is the water coming from the spout or the handle? When can a plumber visit?'],
- [6,'Łuszcząca się farba|Слезает краска|Лущиться фарба|Peeling paint','Na ścianie łuszczy się farba. Trzeba przygotować podłoże i pomalować ścianę.|На стене отходит краска. Нужно подготовить поверхность и перекрасить стену.|На стіні лущиться фарба. Треба підготувати поверхню й перефарбувати стіну.|Paint is peeling off the wall. The surface needs preparation and repainting.'],
+ [6,'Łuszcząca się farba|Облезла краска|Лущиться фарба|Peeling paint','Na ścianie łuszczy się farba. Trzeba przygotować podłoże i pomalować ścianę.|На стене отходит краска. Нужно подготовить поверхность и перекрасить стену.|На стіні лущиться фарба. Треба підготувати поверхню й перефарбувати стіну.|Paint is peeling off the wall. The surface needs preparation and repainting.'],
  [7,'Zepsuta klamka|Сломана ручка|Зламана ручка|Broken handle','Klamka w drzwiach jest luźna i opada. Potrzebuję naprawy lub wymiany.|Дверная ручка разболталась и провисает. Нужен ремонт или замена.|Дверна ручка розхиталася й провисає. Потрібен ремонт або заміна.|My door handle is loose and sagging. It needs repair or replacement.','Czy to drzwi wejściowe, czy wewnętrzne? Czy da się je otworzyć?|Дверь входная или межкомнатная? Её можно открыть?|Двері вхідні чи міжкімнатні? Їх можна відчинити?|Is this an interior or exterior door? Can it still be opened?'],
- [0,'Wyciek pod zlewem|Течёт сифон|Тече сифон|Leaking pipe','Pod zlewem kapie woda z syfonu. Proszę sprawdzić połączenia i usunąć wyciek.|Под раковиной капает вода из сифона. Нужно проверить соединения и устранить течь.|Під раковиною крапає вода із сифона. Треба перевірити з’єднання й усунути витік.|Water drips from the trap under the sink. Please check the joints and fix the leak.','Czy cieknie cały czas, czy tylko podczas korzystania ze zlewu?|Течёт постоянно или только когда пользуешься раковиной?|Тече постійно чи тільки коли користуєшся раковиною?|Does it drip constantly or only when you use the sink?'],
+ [0,'Wyciek pod zlewem|Течь под мойкой|Теча під мийкою|Leaking drain','Woda kapie ze złącza rury odpływowej pod zlewem. Proszę usunąć wyciek.|Под мойкой капает вода на стыке сливной трубы. Нужно устранить течь.|Під мийкою капає вода на стику зливної труби. Треба усунути протікання.|Water drips from the drain pipe joint under my sink. I need the leak fixed.','Czy cieknie cały czas, czy tylko podczas korzystania ze zlewu?|Течёт постоянно или только когда пользуешься раковиной?|Тече постійно чи тільки коли користуєшся раковиною?|Does it drip constantly or only when you use the sink?'],
  [1,'Montaż regału|Сборка стеллажа|Складання стелажа|Shelf assembly','Potrzebuję pomocy przy złożeniu regału i zamocowaniu go do ściany.|Нужно собрать стеллаж и закрепить его на стене.|Потрібно зібрати стелаж і закріпити його на стіні.|I need a shelving unit assembled and secured to the wall.'],
  [7,'Podniesione panele|Вздулся пол|Здулося покриття|Buckled floor','Panele podłogowe podniosły się na łączeniu. Potrzebna jest ocena i naprawa.|На стыке поднялся ламинат. Нужно выяснить причину и отремонтировать пол.|На стику піднявся ламінат. Треба з’ясувати причину й відремонтувати підлогу.|Floorboards have lifted at a joint. I need an assessment and repair.','Jak duży jest uszkodzony fragment? Czy masz zapasowe panele?|Какой участок повреждён? Есть ли запасные панели?|Яка ділянка пошкоджена? Чи є запасні панелі?|How large is the damaged area? Do you have spare boards?'],
  [7,'Pęknięta płytka|Треснула плитка|Тріснула плитка|Cracked tile','W łazience pękła płytka podłogowa. Potrzebuję wymiany.|В ванной треснула напольная плитка. Нужно её заменить.|У ванній тріснула плитка на підлозі. Потрібна заміна.|A floor tile in my bathroom has cracked and needs replacing.','Ile płytek trzeba wymienić? Masz takie same na zapas?|Сколько плиток надо заменить? Есть такие же в запасе?|Скільки плиток треба замінити? Є такі самі в запасі?|How many tiles need replacing? Do you have matching spares?'],
  [0,'Zatkany odpływ|Засор в сливе|Забитий злив|Blocked drain','Woda w umywalce spływa bardzo powoli. Potrzebuję udrożnienia odpływu.|Вода в раковине уходит очень медленно. Нужно прочистить слив.|Вода в раковині стікає дуже повільно. Треба прочистити злив.|My sink drains very slowly. I need the drain cleared.','Czy problem dotyczy tylko tej umywalki? Od kiedy?|Проблема только в этой раковине? Давно началась?|Проблема лише в цій раковині? Коли почалася?|Does this affect just one sink? When did it start?'],
- [7,'Montaż uchwytu|Установка поручня|Монтаж поручня|Grab rail','Potrzebuję stabilnego uchwytu przy wannie, żeby łatwiej było z niej korzystać.|Нужен надёжный поручень у ванны, чтобы было легче вставать.|Потрібен надійний поручень біля ванни, щоб легше було вставати.|I need a securely fitted grab rail beside the bath.','Czy masz już uchwyt? Z jakiego materiału jest ściana?|Поручень уже куплен? Из чего сделана стена?|Поручень уже куплено? З чого зроблена стіна?|Have you bought the rail? What is the wall made of?'],
- [7,'Wąskie drzwi|Узкий проём|Вузькі двері|Narrow doorway','Wózek nie mieści się w drzwiach. Potrzebuję pomiaru i wyceny dostosowania przejścia.|Коляска не проходит в дверь. Нужно измерить проём и оценить стоимость его расширения.|Крісло колісне не проходить у двері. Потрібен замір і оцінка вартості розширення отвору.|A wheelchair will not fit through the door. I need measurements and a quote for adapting the opening.','Jak szerokie są drzwi i wózek? Czy w przejściu jest próg?|Какая ширина двери и коляски? Есть ли порог?|Яка ширина дверей і крісла? Чи є поріг?|How wide are the doorway and the wheelchair? Is there a threshold?'],
- [4,'Sprzątanie|Уборка|Прибирання|Cleaning','Po drobnym remoncie potrzebuję sprzątania mieszkania.|Нужно убрать квартиру после небольшого ремонта.|Потрібно прибрати квартиру після невеликого ремонту.|I need the flat cleaned after minor renovations.'],
- [3,'Oświetlenie|Освещение|Освітлення|Lighting','Chcę wymienić oświetlenie sufitowe w przedpokoju.|Хочу заменить потолочные светильники в прихожей.|Хочу замінити стельові світильники в передпокої.|I need the ceiling lights in my hallway replaced.','Ile punktów świetlnych ma wymienić elektryk? Masz już nowe oprawy?|Сколько светильников нужно заменить? Новые уже куплены?|Скільки світильників треба замінити? Нові вже придбані?|How many lights need replacing? Have you bought the new fittings?']
+ [7,'Poręcz przy wannie|Поручень у ванны|Поручень біля ванни|Bath grab rail','Uchwyt przy wannie się rusza. Proszę sprawdzić mocowania i bezpiecznie go zamocować.|Поручень у ванны шатается. Нужно проверить крепления и надёжно закрепить его.|Поручень біля ванни хитається. Треба перевірити кріплення й надійно закріпити його.|The grab rail by the bath is loose. Please check the fixings and secure it.','Która strona się rusza? Czy wokół mocowania są pęknięcia?|С какой стороны шатается поручень? Видны ли трещины у крепления?|З якого боку хитається поручень? Чи є тріщини біля кріплення?|Which end is loose? Do you see any cracks near the mounting plate?'],
+ [7,'Wąskie drzwi|Узкий проём|Вузькі двері|Narrow doorway','Wózek nie mieści się w drzwiach. Potrzebuję pomiaru i wyceny dostosowania przejścia.|Инвалидная коляска не проходит в дверь. Нужно измерить проём и оценить стоимость его расширения.|Крісло колісне не проходить у двері. Потрібен замір і оцінка вартості розширення отвору.|A wheelchair will not fit through the door. I need measurements and a quote for adapting the opening.','Jak szerokie są drzwi i wózek? Czy w przejściu jest próg?|Какая ширина двери и коляски? Есть ли порог?|Яка ширина дверей і крісла? Чи є поріг?|How wide are the doorway and the wheelchair? Is there a threshold?'],
+ [4,'Po remoncie|После ремонта|Після ремонту|After renovation','Po drobnym remoncie potrzebuję sprzątania mieszkania.|Нужно убрать квартиру после небольшого ремонта.|Потрібно прибрати квартиру після невеликого ремонту.|I need the flat cleaned after minor renovations.'],
+ [3,'Lampa nie świeci|Не горит светильник|Не горить світильник|Light not working','Jedna z trzech lamp w przedpokoju nie świeci. Potrzebuję elektryka do sprawdzenia i naprawy.|В прихожей не горит один из трёх потолочных светильников. Нужен электрик для проверки и ремонта.|У передпокої не горить один із трьох стельових світильників. Потрібен електрик для перевірки та ремонту.|One of the three downlights in my hallway is out. I need an electrician to check and fix it.','Kiedy lampa przestała świecić? Czy wcześniej migała?|Когда погас светильник? До этого он мигал?|Коли згас світильник? Чи блимав він раніше?|When did the light go out? Did it flicker before that?'],
 ];
 
 
 let groupStart=0,viewed=null,storyLang=-1,galleryOpen=false;
-const jobPic=i=>'job-'+i+'.webp';
+const jobPic=i=>'job-'+i+'.webp?v=62';
 const picTitle=i=>local(examples[i][1]);
 const wrapPic=i=>(i+examples.length)%examples.length;
 function photoButton(i){
@@ -343,12 +343,61 @@ function strip(){
 function markPhoto(){
  document.querySelectorAll('#strip .pcard').forEach(b=>b.setAttribute('aria-pressed',b.dataset.a==='see'+viewed))
 }
+
+// One persistent choice for the showcase, phone and embedded job board.
+Object.assign(texts,{
+ themeTitle:'Motyw|Тема|Тема|Theme',
+ chooseLook:'Wybierz motyw|Выбери тему|Обери тему|Choose a theme',
+ lookGravity:'Gravity|Gravity|Gravity|Gravity',
+ lookJade:'Szmaragd|Изумруд|Смарагд|Emerald',
+ lookLight:'Jasny|Светлая|Світла|Light',
+ lookDone:'Gotowe|Готово|Готово|Done',
+ themeTip:'Motyw zmieni się na stronie i w telefonie.|Тема меняется на странице и в телефоне.|Тема змінюється на сторінці й у телефоні.|Your choice applies to the page and the phone.',
+ siteHome:'Strona główna AMISCat|Главная AMISCat|Головна AMISCat|AMISCat home',
+ titleA:'Od zdjęcia|От фото|Від фото|From photo',
+ titleB:'do wyceny|до сметы|до кошторису|to quote',
+ introLine:'Pokaż Amisowi problem. Pomoże opisać zlecenie, znaleźć fachowca i sprawdzić koszt materiałów.|Покажи Амису проблему. Он поможет составить заявку, найти мастера и проверить стоимость материалов.|Покажи Амісу проблему. Він допоможе скласти заявку, знайти майстра й перевірити вартість матеріалів.|Show Amis the problem. He’ll help you write a request, find a local pro and check material costs.'
+});
+icons.paint='M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 1.6-3.2A2.3 2.3 0 0 1 16.4 14H18a3 3 0 0 0 3-3c0-4.6-4-8-9-8Z M7.6 13a.6.6 0 1 0-1.2 0 .6.6 0 1 0 1.2 0 M10 8.4a.6.6 0 1 0-1.2 0 .6.6 0 1 0 1.2 0 M15.4 8a.6.6 0 1 0-1.2 0 .6.6 0 1 0 1.2 0';
+const looks={gravity:['lookGravity','#081225'],jade:['lookJade','#061b19'],light:['lookLight','#f6f8fc']};
+const skin=()=>document.documentElement.dataset.theme;
+function switchLook(id){
+ if(!Object.hasOwn(looks,id))return;
+ document.documentElement.dataset.theme=id;
+ document.querySelector('meta[name="theme-color"]').content=looks[id][1];
+ document.querySelectorAll('[data-look]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.look===id)));
+ try{localStorage.setItem('whLook',id)}catch{}
+ if(q.has('theme')||q.get('screen')==='themes')try{
+  const u=new URL(location.href);
+  if(q.has('theme'))u.searchParams.set('theme',id);
+  if(u.searchParams.get('screen')==='themes')u.searchParams.delete('screen');
+  window.history.replaceState(null,'',u)
+ }catch{}
+}
+function lookChoices(){
+ return `<div class="looks" role="group" aria-label="${t('chooseLook')}">${Object.entries(looks).map(([id,[k]])=>`<button data-a="skin-${id}" data-look="${id}" aria-pressed="${skin()===id}"><span class="miniature" aria-hidden="true"><img src="amis-wave.webp" alt=""><i></i>${ic('check')}</span><span>${t(k)}</span></button>`).join('')}</div>`
+}
+function lookMenu(){
+ dialog('chooseLook',`${lookChoices()}<p class="lookTip">${t('themeTip')}</p>${btn('close','lookDone','','primary wide')}`)
+}
+function userIntro(){
+ return `<section class="userIntro"><img alt="" src="amis-studio.webp"><div><h2>WorkHub</h2>${city()}<small>${t('demoSide')}</small></div></section>
+ <section class="settingsLooks"><h2>${ic('paint')} ${t('themeTitle')}</h2>${lookChoices()}</section>`
+}
+
+
 function paintStory(){
  if(storyLang===lang)return;
  storyLang=lang;
- $('introSide').innerHTML=`<div class="storyBrand"><div class="brand"><img src="workhub-192.png" alt="">Work<span>Hub</span></div>${city()}<button data-a="about" class="demoLabel">${ic('about')}${t('demoSide')}</button></div>
- <div class="headline"><h1>${t('slogan')} <em>${t('focusWord')}.</em></h1>
- <p>${t('tagline')}</p></div>
+ $('introSide').innerHTML=`<div class="storyBrand">
+ <a class="mast" aria-label="${t('siteHome')}" href="../?lang=${codes[lang]==='uk'?'pl':codes[lang]}"><img src="amiscat-seal.png" alt="">AMISCat<sup>™</sup></a>
+ <strong class="mark">WorkHub</strong>${city()}
+ <button data-a="about" class="demoLabel">${ic('about')}${t('demoSide')}</button>
+ <button data-a="themes" class="paletteBtn">${ic('paint')}${t('themeTitle')}</button>
+ </div>
+ <div class="headline"><div class="architect"><img src="amis-studio.webp" alt="Amis" fetchpriority="high"></div>
+ <h1>${t('titleA')}<br><em>${t('titleB')}</em><i aria-hidden="true">/</i></h1>
+ <p>${t('introLine')}</p></div>
  <section class="photosSide">
  <div class="storyLine"><h2>${t('pick')}</h2><button data-a="album" class="allLink">${t('every')} (12) ${ic('right')}</button></div>
  <div id="strip" aria-live="polite"></div>
@@ -422,6 +471,8 @@ async function selectPic(mode){
  }catch{notice(t('noPhoto'))}finally{fetching=false}
 }
 function sideAction(key){
+ if(key==='themes')return lookMenu();
+ if(key.startsWith('skin-'))return switchLook(key.slice(5));
  if(key==='about')return roleSheet(-1,true);
  if(key==='benefits')return roleSheet();
  if(/^role\d$/.test(key))return roleSheet(+key.slice(-1));
@@ -483,7 +534,7 @@ const services=all=>`<div class="tiles">${(all?[0,3,1,4,2,5,6,7]:[0,3,1,4]).map(
 function card(){
  let d=delta();
  return `<section class="paper work"><button class="job" data-a="thread">
- <span class="thumb">${topic===0?'<img src="bateria.jpg" alt="">':iconTile(topic)}</span><span class="grow"><strong>${shortTitle()}</strong><small><i class="dot ${state()}"></i>${t(state())}<span class='cityTail'> · ${t('place')}</span></small></span>${ic('right')}</button>
+ <span class="thumb">${topic===0?'<img src="job-0.webp?v=62" alt="">':iconTile(topic)}</span><span class="grow"><strong>${shortTitle()}</strong><small><i class="dot ${state()}"></i>${t(state())}<span class='cityTail'> · ${t('place')}</span></small></span>${ic('right')}</button>
  <button data-a="compare" class="risk">${star}<span>${whatsNew()}</span>${d&&state()!=='both'?`<b class="${d<0?'green':''}">${diff()}</b>`:''}${ic('right')}</button></section>`
 }
 const draftTile=x=>`<button class="job paper item" data-a="draft${x.id}"><span class="thumb">${x.photo?`<img src="${x.photo}" alt="">`:iconTile(x.kind)}</span><span class="grow"><strong>${brief(x.kind)}</strong><small>${t('savedJob')} · ${esc(x.body||x.details)}</small></span>${ic('right')}</button>`;
@@ -552,7 +603,7 @@ function inbox(){
 }
 function thread(){
  return `<div class="conversation">
- <button data-a="compare" class="job paper compact"><span class="thumb">${topic===0?'<img src="bateria.jpg" alt="">':iconTile(topic)}</span><span class="grow"><strong>${shortTitle()}</strong><small>${t('example')} · ${t('place')}</small></span>${ic('right')}</button>
+ <button data-a="compare" class="job paper compact"><span class="thumb">${topic===0?'<img src="job-0.webp?v=62" alt="">':iconTile(topic)}</span><span class="grow"><strong>${shortTitle()}</strong><small>${t('example')} · ${t('place')}</small></span>${ic('right')}</button>
  <div class="their">${esc(first().raw)}</div>
  <div class="mine their">${t('askCost')}</div>
  <div class="their">${esc(last().raw)}</div>
@@ -562,7 +613,7 @@ function thread(){
 }
 const language=()=>`<label class="locale">${ic('globe')} ${t('lang')}${select('lang',titles,lang,t('lang'))}</label>`;
 function profile(){
- return `<section class="intro">${avatar}<h2>WorkHub</h2>${city()} · ${t('demo')}</section>
+ return `${userIntro()}
  <div class="group">${language()}${jump('about','about','about')}${jump('album','album','album')}${jump('boardPro','proPanel','pro')}${jump('boardClient','market','grid')}</div>
  <div class="group">${jump('new','new','two')}${jump('info','info','help')}</div><p class="fine">${t('marketHint')} ${t('storage')}</p>`
 }
@@ -571,7 +622,7 @@ function quote(){
  ${page==='log'?history():page==='confirm'?approvals():`${result()}<div class="group">${jump('ask','askH','chat')}${jump('thread','qdemo','inbox')}</div><section class="paper left"> <h2>${t('pairs')}</h2>${message(first(),0)}${message(last(),1)}</section>${btn('new','new','plus','outline wide')}`}
  <p class="fine">${t('sim')} ${t('net')}</p>`
 }
-const topRight=()=>`${lab('about','about','about','mobileInfo')}<label class="short">${select('lang',['PL','RU','UA','EN'],lang,t('lang'))}</label>${lab('notify','notify','bell',seen?'round':'round unread')}`;
+const topRight=()=>`${lab('about','about','about','mobileInfo')}${lab('themes','chooseLook','paint','round paintBtn')}<label class="short">${select('lang',['PL','RU','UA','EN'],lang,t('lang'))}</label>${lab('notify','notify','bell',seen?'round':'round unread')}`;
 function head(){
  if(page==='home')return `<header><div class="brand"><img src="workhub-192.png" alt="">Work<span>Hub</span></div>${topRight()}</header>`;
  const key=steps.includes(page)?shortTitle():({details:t('savedJob'),jobs:t('mine'),board:t('market'),thread:proName(),inbox:t('msg')})[page]||t(page);
@@ -767,6 +818,7 @@ if([...tabkeys,...steps,'services','thread'].includes(requested))go(requested);
 else if(q.has('job'))go('compare');
 if(location.hash==='#how'||requested==='benefits')roleSheet(-1,true);
 if(requested==='gallery')allPhotos();
+if(requested==='themes')lookMenu();
 if(q.has('photo')&&/^(?:[0-9]|1[01])$/.test(q.get('photo')))detail(+q.get('photo'));
 const preload=examples.map((_,i)=>{const img=new Image();img.src=jobPic(i);return img});
 })();

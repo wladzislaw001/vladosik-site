@@ -3,7 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
-<meta name="theme-color" content="#f6f8fc">
+<meta name="theme-color" content="#081225">
+<script>
+(()=>{const d=document.documentElement;
+ let id=new URLSearchParams(location.search).get('theme');
+ try{id=id||localStorage.getItem('whLook')}catch{}
+ const choices={gravity:'#081225',jade:'#061b19',light:'#f6f8fc'};
+ if(!Object.hasOwn(choices,id))id='gravity';
+ d.dataset.theme=id;
+ document.querySelector('meta[name="theme-color"]').content=choices[id]
+})();
+</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="WorkHub">
 <title>WorkHub · Amis AI</title>
@@ -11,7 +21,8 @@
 <link rel="manifest" href="app.webmanifest">
 <link rel="apple-touch-icon" href="workhub-192.png">
 <link rel="icon" href="workhub-192.png">
-<link rel="stylesheet" href="wh.css?v=61">
+<link rel="preload" href="amis-studio.webp" as="image">
+<link rel="stylesheet" href="wh.css?v=62">
 </head>
 <body id="demo">
 <div class="showcase"><section id="introSide"></section><div class="stage"><div class="handset">
@@ -25,5 +36,5 @@
 </div></div></div></div>
 <dialog id="zoom" aria-label="WorkHub"></dialog>
 <noscript>WorkHub wymaga włączonej obsługi JavaScript.</noscript>
-<script src="engine.js"></script><script src="guide.js"></script><script src="market.js?v=61"></script><script src="wh.js?v=61"></script>
+<script src="engine.js"></script><script src="guide.js"></script><script src="market.js?v=62"></script><script src="wh.js?v=62"></script>
 </body></html>
