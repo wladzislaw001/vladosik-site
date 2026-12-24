@@ -241,6 +241,233 @@ const city=()=>`<span class="city">${ic('pin')}${t('place')}</span>`;
 const tabkeys=['home','jobs','assist','inbox','profile'],steps=['compare','confirm','log'];
 const fresh=()=>({id:0,kind:null,body:'',details:'',photo:'',note:''});
 let task=fresh(),list=[],cursor=null,reply='',talk=[],seen=false,stack=[],marketRole='client',returnTo=null,bridge=null;
+
+/* Białystok home services. Labels and prompts for the twelve built-in sample jobs. */
+Object.assign(icons,{
+ album:'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5q0-2 2-2Zm-2 14 5-5 4 4 5-6 4 5M10 8a1.6 1.6 0 1 1-3.2 0 1.6 1.6 0 1 1 3.2 0Z',
+ about:'M22 12A10 10 0 1 1 2 12a10 10 0 1 1 20 0ZM12 11v6m0-10v.3',
+ store:'M4 11v10h16V11M2 8l2-5h16l2 5v1a3.3 3.3 0 0 1-6.6 0 3.4 3.4 0 0 1-6.8 0 3.3 3.3 0 0 1-6.6 0ZM9 21v-6h6v6',
+ bank:'M2 9h20L12 3ZM5 12v6m5-6v6m4-6v6m5-6v6M3 21h18',
+ expand:'M8 4H4v4m16 0V4h-4M4 16v4h4m8 0h4v-4',
+ arrowUp:'M5 19 19 5M7 5h12v12',
+ team:'M2 21h20M4 21V3h11v18m0-13h5v13M8 7h3M8 11h3M8 15h3',
+ heart:'M12 21S2 15 2 8.2a5.4 5.4 0 0 1 10-2.3 5.4 5.4 0 0 1 10 2.3C22 15 12 21 12 21Z',
+ clock:'M22 12A10 10 0 1 1 2 12a10 10 0 1 1 20 0ZM12 6v6l4 2'
+});
+Object.assign(texts,{
+ slogan:'Od zdjęcia do|От фото до|Від фото до|From photo to',
+ focusWord:'wyceny|сметы|кошторису|quote',
+ tagline:'WorkHub łączy klientów z lokalnymi fachowcami. Amis pomoże opisać problem i sprawdzić, czy wycena obejmuje materiały.|WorkHub помогает найти мастера рядом. Амис составит с тобой заявку и проверит, входят ли материалы в цену.|WorkHub допомагає знайти майстра поруч. Аміс допоможе описати проблему й перевірити, чи входять матеріали у вартість.|WorkHub connects you with local pros. Amis helps describe the job and check whether materials are included in the price.',
+ pick:'Wybierz zdjęcie usterki|Выбери фото проблемы|Обери фото проблеми|Pick a job photo',
+ album:'Galeria zleceń|Галерея заявок|Галерея заявок|Job gallery',
+ every:'Wszystkie|Все фото|Усі фото|All photos',
+ previous:'Poprzednie zdjęcie|Предыдущее фото|Попереднє фото|Previous photo',
+ nextPic:'Następne zdjęcie|Следующее фото|Наступне фото|Next photo',
+ upload:'Dodaj własne zdjęcie|Загрузить своё фото|Додати власне фото|Upload your own photo',
+ larger:'Powiększ zdjęcie|Увеличить фото|Збільшити фото|Enlarge photo',
+ startWith:'Utwórz zlecenie z Amisem|Создать заявку с Амисом|Створити заявку з Амісом|Start a request with Amis',
+ replaceMsg:'Masz już otwarty opis. Możesz zapisać go jako szkic lub zastąpić przykładem.|У тебя уже есть описание. Можно сохранить его в черновиках или заменить примером.|У тебе вже є опис. Можна зберегти його в чернетках або замінити прикладом.|You already have a request open. Save it as a draft or replace it with this example.',
+ replaceNow:'Zastąp przykładem|Заменить примером|Замінити прикладом|Replace with example',
+ keepDraft:'Zachowaj szkic i otwórz przykład|Сохранить черновик и открыть пример|Зберегти чернетку й відкрити приклад|Save draft and open example',
+ usePhoto:'Dodaj do bieżącego opisu|Прикрепить к моему описанию|Додати до мого опису|Attach to my description',
+ prepared:'Przykładowe zdjęcie i opis|Готовый пример с описанием|Готовий приклад з описом|Sample photo and description',
+ about:'O WorkHub|О WorkHub|Про WorkHub|About WorkHub',
+ benefits:'Komu pomaga WorkHub?|Кому полезен WorkHub?|Кому корисний WorkHub?|Who benefits from WorkHub?',
+ viewRoles:'Wszystkie role|Все роли|Усі ролі|All roles',
+ peopleSide:'Klienci|Клиенты|Клієнти|Customers',
+ prosSide:'Wykonawcy|Исполнители|Виконавці|Workers',
+ orgsSide:'Partnerzy|Партнёры|Партнери|Partners',
+ peopleLine:'Znają pełny koszt przed umówieniem wizyty.|Узнают полную цену до визита мастера.|Знають повну ціну до візиту майстра.|Check the full cost before booking a visit.',
+ prosLine:'Znajdują zlecenia w okolicy na wolne terminy.|Находят заказы рядом в свободное время.|Знаходять замовлення поруч на вільний час.|Find local jobs that fit their schedule.',
+ orgsLine:'Oferują ekipę, materiały lub raty do konkretnego zlecenia.|Предлагают бригаду, материалы или рассрочку под заказ.|Пропонують бригаду, матеріали або розстрочку під замовлення.|Offer a crew, materials or financing for a specific job.',
+ demoSide:'Wersja demonstracyjna|Демоверсия|Демоверсія|Interactive demo',
+ testControls:'Wypróbuj|Попробовать|Спробувати|Try it',
+ roleDemo:'Przykładowe zlecenia i ceny. Demo nie wysyła zgłoszeń ani wniosków do banku.|Цены и заказы приведены для примера. Демо не отправляет заявки мастерам или в банк.|Ціни й замовлення наведено для прикладу. Демо не надсилає заявок майстрам чи до банку.|Sample jobs and prices. The demo does not send requests to pros or banks.',
+ noPhoto:'Nie udało się otworzyć zdjęcia. Spróbuj ponownie.|Не удалось открыть фото. Попробуй ещё раз.|Не вдалося відкрити фото. Спробуй ще раз.|Could not load this photo. Please try again.'
+});
+const local=s=>s.split('|')[lang];
+const groups=[['peopleSide','peopleLine','people'],['prosSide','prosLine','tool'],['orgsSide','orgsLine','pro']];
+const audiences=[
+ [0,'home','compare','Klient|Заказчик|Замовник|Customer',
+ 'Gdy cena montażu się nie zmienia, a baterię trzeba kupić osobno, Amis pokaże dopłatę. W przykładzie koszt rośnie z 550 do 690 zł.|Мастер оставил цену прежней, но смеситель теперь покупаешь ты. Амис покажет, почему вместо 550 zł выйдет 690 zł.|Майстер залишив ціну без змін, але змішувач тепер купуєш ти. Аміс покаже, чому замість 550 zł вийде 690 zł.|The fitting quote stays the same but the tap now costs extra. Amis shows why 550 zł becomes 690 zł.',
+ 'Sprawdź koszt|Посмотреть смету|Перевірити кошторис|Check the quote'],
+ [0,'heart','client','Seniorzy i ich bliscy|Пожилые люди и близкие|Літні люди та їхні рідні|Seniors and families',
+ 'Sprawdzisz, kto przyjdzie, kiedy odbędzie się wizyta i ile ma kosztować usługa. Możesz to omówić z bliską osobą.|До визита можно вместе с близкими проверить, кто придёт, в какое время и сколько стоит работа.|До візиту можна разом із рідними перевірити, хто прийде, о котрій годині й скільки коштує робота.|Before the visit, check the professional’s name, the time and the price with someone you trust.',
+ 'Zobacz rezerwację|Как выбрать мастера|Як обрати майстра|Explore booking'],
+ [1,'tool','pro','Fachowiec|Частный мастер|Приватний майстер|Independent pro',
+ 'Podajesz obszar dojazdu, stawki i terminy. Zdjęcie od klienta pomaga ocenić zakres prac przed wyjazdem.|Укажи район выезда, расценки и свободное время. По фото проще оценить объём работ до поездки.|Вкажи район виїзду, розцінки й вільний час. Фото допоможе оцінити обсяг до поїздки.|Set your rates, travel area and availability. A photo helps you assess the job before making the trip.',
+ 'Otwórz profil fachowca|Кабинет мастера|Кабінет майстра|Open pro profile'],
+ [1,'clock','gig','Praca dorywcza|Разовая подработка|Разовий підробіток|Occasional work',
+ 'Masz wolną sobotę? Sprawdź miejsce, czas i stawkę za jednorazowe zadanie, zanim na nie odpowiesz.|Свободна суббота? Посмотри район, время и оплату за разовую работу и реши, подходит ли она тебе.|Вільна субота? Перевір район, час і оплату за разову роботу, перш ніж відгукнутися.|Free on Saturday? Check the location, hours and pay for a one-off job before you reply.',
+ 'Zobacz zadanie|Посмотреть задание|Переглянути завдання|See a gig'],
+ [2,'team','firms','Firma usługowa|Сервисная компания|Сервісна компанія|Service company',
+ 'Na podstawie opisu pracy możesz wybrać ekipę i zaproponować klientowi konkretną cenę.|По описанию работ можно подобрать свободную бригаду и предложить клиенту цену.|За описом робіт можна підібрати бригаду й запропонувати клієнтові ціну.|Use the job description to choose a crew and quote a price.',
+ 'Dobierz ekipę|Подобрать бригаду|Підібрати бригаду|Assign a crew'],
+ [2,'store','stores','Sklep budowlany|Магазин стройматериалов|Будівельний магазин|Home improvement store',
+ 'Kompletujesz materiały do konkretnej naprawy. Klient widzi cenę koszyka oddzielnie od robocizny.|Собери корзину для конкретного ремонта. Клиент отдельно увидит стоимость материалов и работы.|Збери кошик для конкретного ремонту. Клієнт окремо побачить вартість матеріалів і робіт.|Put together a basket for the repair. The customer can see the cost of materials separately from labour.',
+ 'Ułóż koszyk|Собрать корзину|Зібрати кошик|Build a basket'],
+ [2,'bank','bank','Bank|Банк|Банк|Bank',
+ 'Bank może zaproponować raty na materiały, gdy znana jest już cena koszyka. W pilotażu koszt pracy jest rozliczany osobno.|Банк может предложить рассрочку на материалы, когда уже известна цена корзины. Работу в пилотном сценарии оплачивают отдельно.|Банк може запропонувати розстрочку на матеріали, коли вже відома ціна кошика. Робота в пілотному сценарії оплачується окремо.|The bank can offer instalments once the list of materials is priced. In the pilot, labour is billed separately.',
+ 'Zobacz przykład rat|Пример рассрочки|Приклад розстрочки|See instalment example']
+];
+
+
+const examples=[
+ [0,'Cieknący kran|Течёт кран|Тече кран|Dripping tap','Po zakręceniu kranu w kuchni nadal kapie woda.|Из крана на кухне капает вода, даже когда он закрыт.|З крана на кухні крапає вода, навіть коли його закрито.|My kitchen tap keeps dripping even when turned off.','Czy woda kapie z wylewki, czy spod uchwytu? Kiedy możesz przyjąć hydraulika?|Капает из носика или из-под ручки? Когда удобно принять сантехника?|Крапає з виливу чи з-під ручки? Коли зручно прийняти сантехніка?|Is the water coming from the spout or the handle? When can a plumber visit?'],
+ [6,'Łuszcząca się farba|Слезает краска|Лущиться фарба|Peeling paint','Na ścianie łuszczy się farba. Trzeba przygotować podłoże i pomalować ścianę.|На стене отходит краска. Нужно подготовить поверхность и перекрасить стену.|На стіні лущиться фарба. Треба підготувати поверхню й перефарбувати стіну.|Paint is peeling off the wall. The surface needs preparation and repainting.'],
+ [7,'Zepsuta klamka|Сломана ручка|Зламана ручка|Broken handle','Klamka w drzwiach jest luźna i opada. Potrzebuję naprawy lub wymiany.|Дверная ручка разболталась и провисает. Нужен ремонт или замена.|Дверна ручка розхиталася й провисає. Потрібен ремонт або заміна.|My door handle is loose and sagging. It needs repair or replacement.','Czy to drzwi wejściowe, czy wewnętrzne? Czy da się je otworzyć?|Дверь входная или межкомнатная? Её можно открыть?|Двері вхідні чи міжкімнатні? Їх можна відчинити?|Is this an interior or exterior door? Can it still be opened?'],
+ [0,'Wyciek pod zlewem|Течёт сифон|Тече сифон|Leaking pipe','Pod zlewem kapie woda z syfonu. Proszę sprawdzić połączenia i usunąć wyciek.|Под раковиной капает вода из сифона. Нужно проверить соединения и устранить течь.|Під раковиною крапає вода із сифона. Треба перевірити з’єднання й усунути витік.|Water drips from the trap under the sink. Please check the joints and fix the leak.','Czy cieknie cały czas, czy tylko podczas korzystania ze zlewu?|Течёт постоянно или только когда пользуешься раковиной?|Тече постійно чи тільки коли користуєшся раковиною?|Does it drip constantly or only when you use the sink?'],
+ [1,'Montaż regału|Сборка стеллажа|Складання стелажа|Shelf assembly','Potrzebuję pomocy przy złożeniu regału i zamocowaniu go do ściany.|Нужно собрать стеллаж и закрепить его на стене.|Потрібно зібрати стелаж і закріпити його на стіні.|I need a shelving unit assembled and secured to the wall.'],
+ [7,'Podniesione panele|Вздулся пол|Здулося покриття|Buckled floor','Panele podłogowe podniosły się na łączeniu. Potrzebna jest ocena i naprawa.|На стыке поднялся ламинат. Нужно выяснить причину и отремонтировать пол.|На стику піднявся ламінат. Треба з’ясувати причину й відремонтувати підлогу.|Floorboards have lifted at a joint. I need an assessment and repair.','Jak duży jest uszkodzony fragment? Czy masz zapasowe panele?|Какой участок повреждён? Есть ли запасные панели?|Яка ділянка пошкоджена? Чи є запасні панелі?|How large is the damaged area? Do you have spare boards?'],
+ [7,'Pęknięta płytka|Треснула плитка|Тріснула плитка|Cracked tile','W łazience pękła płytka podłogowa. Potrzebuję wymiany.|В ванной треснула напольная плитка. Нужно её заменить.|У ванній тріснула плитка на підлозі. Потрібна заміна.|A floor tile in my bathroom has cracked and needs replacing.','Ile płytek trzeba wymienić? Masz takie same na zapas?|Сколько плиток надо заменить? Есть такие же в запасе?|Скільки плиток треба замінити? Є такі самі в запасі?|How many tiles need replacing? Do you have matching spares?'],
+ [0,'Zatkany odpływ|Засор в сливе|Забитий злив|Blocked drain','Woda w umywalce spływa bardzo powoli. Potrzebuję udrożnienia odpływu.|Вода в раковине уходит очень медленно. Нужно прочистить слив.|Вода в раковині стікає дуже повільно. Треба прочистити злив.|My sink drains very slowly. I need the drain cleared.','Czy problem dotyczy tylko tej umywalki? Od kiedy?|Проблема только в этой раковине? Давно началась?|Проблема лише в цій раковині? Коли почалася?|Does this affect just one sink? When did it start?'],
+ [7,'Montaż uchwytu|Установка поручня|Монтаж поручня|Grab rail','Potrzebuję stabilnego uchwytu przy wannie, żeby łatwiej było z niej korzystać.|Нужен надёжный поручень у ванны, чтобы было легче вставать.|Потрібен надійний поручень біля ванни, щоб легше було вставати.|I need a securely fitted grab rail beside the bath.','Czy masz już uchwyt? Z jakiego materiału jest ściana?|Поручень уже куплен? Из чего сделана стена?|Поручень уже куплено? З чого зроблена стіна?|Have you bought the rail? What is the wall made of?'],
+ [7,'Wąskie drzwi|Узкий проём|Вузькі двері|Narrow doorway','Wózek nie mieści się w drzwiach. Potrzebuję pomiaru i wyceny dostosowania przejścia.|Коляска не проходит в дверь. Нужно измерить проём и оценить стоимость его расширения.|Крісло колісне не проходить у двері. Потрібен замір і оцінка вартості розширення отвору.|A wheelchair will not fit through the door. I need measurements and a quote for adapting the opening.','Jak szerokie są drzwi i wózek? Czy w przejściu jest próg?|Какая ширина двери и коляски? Есть ли порог?|Яка ширина дверей і крісла? Чи є поріг?|How wide are the doorway and the wheelchair? Is there a threshold?'],
+ [4,'Sprzątanie|Уборка|Прибирання|Cleaning','Po drobnym remoncie potrzebuję sprzątania mieszkania.|Нужно убрать квартиру после небольшого ремонта.|Потрібно прибрати квартиру після невеликого ремонту.|I need the flat cleaned after minor renovations.'],
+ [3,'Oświetlenie|Освещение|Освітлення|Lighting','Chcę wymienić oświetlenie sufitowe w przedpokoju.|Хочу заменить потолочные светильники в прихожей.|Хочу замінити стельові світильники в передпокої.|I need the ceiling lights in my hallway replaced.','Ile punktów świetlnych ma wymienić elektryk? Masz już nowe oprawy?|Сколько светильников нужно заменить? Новые уже куплены?|Скільки світильників треба замінити? Нові вже придбані?|How many lights need replacing? Have you bought the new fittings?']
+];
+
+
+let groupStart=0,viewed=null,storyLang=-1,galleryOpen=false;
+const jobPic=i=>'job-'+i+'.webp';
+const picTitle=i=>local(examples[i][1]);
+const wrapPic=i=>(i+examples.length)%examples.length;
+function photoButton(i){
+ return `<button class="pcard" data-a="see${i}" aria-label="${picTitle(i)}"><img src="${jobPic(i)}" alt=""><span>${picTitle(i)}</span>${ic('expand')}</button>`
+}
+function strip(){
+ $('strip').innerHTML=[0,1,2,3].map(n=>photoButton(wrapPic(groupStart+n))).join('');
+ $('strip').parentNode.querySelectorAll('.dotPage').forEach((e,i)=>e.setAttribute('aria-current',i===Math.floor(groupStart/4)));
+ markPhoto()
+}
+function markPhoto(){
+ document.querySelectorAll('#strip .pcard').forEach(b=>b.setAttribute('aria-pressed',b.dataset.a==='see'+viewed))
+}
+function paintStory(){
+ if(storyLang===lang)return;
+ storyLang=lang;
+ $('introSide').innerHTML=`<div class="storyBrand"><div class="brand"><img src="workhub-192.png" alt="">Work<span>Hub</span></div>${city()}<button data-a="about" class="demoLabel">${ic('about')}${t('demoSide')}</button></div>
+ <div class="headline"><h1>${t('slogan')} <em>${t('focusWord')}.</em></h1>
+ <p>${t('tagline')}</p></div>
+ <section class="photosSide">
+ <div class="storyLine"><h2>${t('pick')}</h2><button data-a="album" class="allLink">${t('every')} (12) ${ic('right')}</button></div>
+ <div id="strip" aria-live="polite"></div>
+ <div class="carouselBar">${lab('prevGroup','previous','back','nudge')}${[0,1,2].map(i=>`<button aria-label="${t('album')} · ${i*4+1}–${i*4+4}" data-a="page${i}" class="dotPage"></button>`).join('')}${lab('nextGroup','nextPic','right','nudge')}</div>
+ </section>
+ <section class="peopleSide">
+ <div class="storyLine"><h2>${t('benefits')}</h2><button class="allLink" data-a="benefits">${t('viewRoles')} ${ic('right')}</button></div>
+ <div class="rolesList">${groups.map(([k,line,icon],i)=>`<button data-a="role${i}" class="audRow a${i}"><span class="ico">${ic(icon)}</span><strong>${t(k)}</strong><span class="benefitLine">${t(line)}</span>${ic('right')}</button>`).join('')}</div></section>`;
+ strip()
+}
+function roleSheet(group=-1,about=false){
+ const entries=audiences.filter(([n])=>group<0||group===n);
+ dialog(about?'about':group<0?'benefits':groups[group][0],
+ (about?`<p>${t('tagline')}</p>${jump('album','album','album')}`:'')+
+ `<div class="roleSheet">${entries.map(([g,icon,dest,name,desc,action])=>`<article class="a${g}"><span class="ico">${ic(icon)}</span><div><strong>${local(name)}</strong><p>${local(desc)}</p><button class="link" data-a="route-${dest}">${local(action)}${ic('go')}</button></div></article>`).join('')}</div>
+ ${group>=0?btn('benefits','viewRoles','people','outline wide'):''}<p class="fine">${t('roleDemo')}</p>`)
+}
+function allPhotos(){
+ viewed=null;markPhoto();galleryOpen=true;
+ dialog('album',`<div class="albumTools">${btn('upload','upload','camera','outline wide')}</div>
+ <section class="contactSheet">${examples.map((x,i)=>photoButton(i)).join('')}</section>`)
+}
+const picHead=i=>`<div class="picCount">${lab('prevPhoto','previous','back')}<span>${i+1} / ${examples.length}</span>${lab('nextPhoto','nextPic','right')}</div>`;
+function detail(i,grid=false){
+ viewed=wrapPic(i);galleryOpen=grid;
+ if(viewed<groupStart||viewed>=groupStart+4){groupStart=Math.floor(viewed/4)*4;strip()}
+ markPhoto();
+ const n=viewed;
+ dialog('album',`<div class="fullPic">
+ <button class="zoomPic" data-a="zoom" aria-label="${t('larger')}"><img src="${jobPic(n)}" alt="${picTitle(n)}">${ic('expand')}</button>
+ <div class="picMeta"><button data-a="album">${ic('grid')} ${t('every')}</button>${picHead(n)}</div>
+ <strong>${picTitle(n)}</strong><p>${local(examples[n][2])}</p>
+ ${btn('usePic','startWith','spark','primary wide')}
+ ${task.body||task.note||task.details?btn('attachPic','usePhoto','album','link wide'):''}</div>`)
+}
+function zoomPic(){
+ const el=$('zoom');
+ el.innerHTML=`<div class="zoomBox"><div class="zoomLine"><b>${picTitle(viewed)}</b>${lab('cancelZoom','close','close')}</div><img alt="${picTitle(viewed)}" src="${jobPic(viewed)}">${picHead(viewed)}${btn('usePic','startWith','spark','primary wide')}</div>`;
+ if(!el.open)el.showModal()
+}
+function shiftPic(steps){
+ const big=$('zoom').open;
+ detail(viewed+steps,galleryOpen);if(big)zoomPic()
+}
+let fetching=false;
+async function selectPic(mode){
+ if(fetching||viewed==null)return;
+ if($('zoom').open)$('zoom').close();
+ if(mode==='usePic'&&(task.note||task.body||task.details||task.photo||task.text)){
+   const clean=task.sample!=null&&!task.note&&!task.details&&!task.when&&!task.text&&task.body===local(examples[task.sample][2]);
+   if(!clean)return dialog('startOver',`<p>${t('replaceMsg')}</p>${btn('saveAndUse','keepDraft','save','primary wide')}${btn('replacePic','replaceNow','','outline wide')}${btn('keepPic','back','back','link wide')}`)
+ }
+ const n=viewed,src=jobPic(n);
+ fetching=true;
+ try{
+  const res=await fetch(src);
+  if(!res.ok)throw Error();
+  const blob=await res.blob();
+  if(n!==viewed||$('veil').hidden)return;
+  const file=new File([blob],'workhub-'+n+'.webp',{type:blob.type||'image/webp'});
+  if(mode==='saveAndUse'){
+    let saved={...task,kind:task.kind??Guide.detect(task.note),text:task.text||compile(),id:Date.now()};
+    if(!saved.body&&!saved.details)saved.body=saved.note||t('photo');
+    list.unshift(saved)
+  }
+  discard();
+  if(mode!=='attachPic')task={...fresh(),kind:examples[n][0],body:local(examples[n][2]),sample:n};
+  else delete task.sample;
+  task.photo=src;task.file=file;go('assist');
+  if(mode==='attachPic')bottom()
+ }catch{notice(t('noPhoto'))}finally{fetching=false}
+}
+function sideAction(key){
+ if(key==='about')return roleSheet(-1,true);
+ if(key==='benefits')return roleSheet();
+ if(/^role\d$/.test(key))return roleSheet(+key.slice(-1));
+ if(key.startsWith('route-')){
+   const dest=key.slice(6);
+   if(dest==='compare')return go(dest);
+   marketRole=dest;bridge=null;return go('board')
+ }
+ if(key==='album'||key==='photo')return allPhotos();
+ if(key==='upload')return $('photo').click();
+ if(key==='prevGroup'||key==='nextGroup'||/^page\d$/.test(key)){
+   groupStart=key.startsWith('page')?+key.slice(-1)*4:wrapPic(groupStart+(key==='prevGroup'?-4:4));
+   return strip()
+ }
+ if(/^see\d+$/.test(key))return detail(+key.slice(3),galleryOpen);
+ if(key==='prevPhoto'||key==='nextPhoto')return shiftPic(key==='prevPhoto'?-1:1);
+ if(key==='zoom')return zoomPic();
+ if(key==='cancelZoom')return $('zoom').close();
+ if(key==='keepPic')return detail(viewed,galleryOpen);
+ if(['usePic','replacePic','saveAndUse','attachPic'].includes(key))return selectPic(key);
+ return false
+}
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&$('zoom').open){e.stopImmediatePropagation();return}
+ if(viewed===null||!document.querySelector('.fullPic'))return;
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+   e.preventDefault();shiftPic(e.key==='ArrowRight'?1:-1)
+ }
+});
+$('zoom').addEventListener('click',e=>{if(e.target===$('zoom'))$('zoom').close()});
+let swipe=null;
+document.addEventListener('touchstart',e=>{
+ const target=e.target.closest('#strip,.zoomPic,#zoom img');
+ swipe=target?[e.touches[0].clientX,e.touches[0].clientY,target.id==='strip']:null
+},{passive:true});
+document.addEventListener('touchend',e=>{
+ if(!swipe)return;
+ const [x,y,isStrip]=swipe;swipe=null;
+ const dx=e.changedTouches[0].clientX-x,dy=e.changedTouches[0].clientY-y;
+ if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.6){
+   if(isStrip)sideAction(dx>0?'prevGroup':'nextGroup');
+   else if(viewed!==null)shiftPic(dx>0?-1:1)
+ }
+},{passive:true});
+
+
 const shortTitle=()=>topic===0?['Wymiana baterii','Замена смесителя','Заміна змішувача','Replace a tap'][lang]:t(data()[0]);
 const delta=()=>[first(),last()].some(x=>full(x)===null)?null:Math.round((full(last())-full(first()))*100)/100;
 function diff(){let d=delta();return d===null?t('needs'):d===0?t('same'):(d>0?'+':'')+cash(d)}
@@ -268,7 +495,7 @@ function home(){
  <div class="chatTap">${lab('photo','photo','camera','camera')}<button class="placeholder" data-a="write">${t('write')}</button>${lab('assist','assist','go','go')}</div></section>
  ${sub('services','services')}${services(false)}
  ${sub('mine','jobs')}${list.length?draftTile(list[0]):''}${card()}
- <div class="group more">${jump('boardPro','proPanel','pro')}</div>`
+ <div class="group more">${jump('boardPro','proPanel','pro')}${jump('album','album','album')}${jump('benefits','benefits','people')}</div>`
 }
 function jobs(){return `${btn('create','newJob','plus','primary wide')}${list.map(draftTile).join('')}${sub('prevJob')}${card()}<div class="group">${jump('new','new','two')}${jump('log','history','history')}${jump('boardClient','market','grid')}</div><p class="fine">${t('storage')}</p>`}
 
@@ -281,12 +508,12 @@ function assist(){
  return `<div class="conversation">
  ${!known?`<div class="intro">${avatar}<h2>${t('hello')}</h2><p>${t('tip')}</p></div>`:''}
  ${!known?bubble(t('intro')):task.body?bubble(esc(task.body),true):''}
- ${preview(task,true)}${task.photo?`<div class="fine">${t(task.body||task.details?'photosafe':'noImageAI')}</div>`:''}
+ ${preview(task,true)}${task.photo?`<div class="fine">${t(task.sample!=null?'prepared':task.body||task.details?'photosafe':'noImageAI')}</div>`:''}
  ${known?`<button class="kind paper" data-a="services">${iconTile(task.kind)}<span class="grow"><small>${t('other')}</small>${brief(task.kind)}</span>${ic('down')}</button>
- ${bubble(Guide.prompt(task.kind,lang))}
+ ${bubble(task.sample!=null&&examples[task.sample][0]===task.kind&&examples[task.sample][3]?local(examples[task.sample][3]):Guide.prompt(task.kind,lang))}
  ${task.details?bubble(esc(task.details),true):''}
  ${!task.when?`<div class="suggestions quickDate">${['today','tomorrow','weekend'].map(k=>chip(k)).join('')}</div>`:bubble(t(task.when),true)}
- ${task.body||task.details?btn('review','review','jobs','primary wide'):''}`:`<div class="suggestions">${chip('leak','issue')}${chip('services')}${chip('new','check')}</div>`}
+ ${task.body||task.details?btn('review','review','jobs','primary wide'):''}`:`<div class="suggestions">${chip('leak','issue')}${chip('album')}${chip('services')}${chip('new','check')}</div>`}
  </div>`
 }
 function composer(){
@@ -336,7 +563,7 @@ function thread(){
 const language=()=>`<label class="locale">${ic('globe')} ${t('lang')}${select('lang',titles,lang,t('lang'))}</label>`;
 function profile(){
  return `<section class="intro">${avatar}<h2>WorkHub</h2>${city()} · ${t('demo')}</section>
- <div class="group">${language()}${jump('boardPro','proPanel','pro')}${jump('boardClient','market','grid')}</div>
+ <div class="group">${language()}${jump('about','about','about')}${jump('album','album','album')}${jump('boardPro','proPanel','pro')}${jump('boardClient','market','grid')}</div>
  <div class="group">${jump('new','new','two')}${jump('info','info','help')}</div><p class="fine">${t('marketHint')} ${t('storage')}</p>`
 }
 function quote(){
@@ -344,7 +571,7 @@ function quote(){
  ${page==='log'?history():page==='confirm'?approvals():`${result()}<div class="group">${jump('ask','askH','chat')}${jump('thread','qdemo','inbox')}</div><section class="paper left"> <h2>${t('pairs')}</h2>${message(first(),0)}${message(last(),1)}</section>${btn('new','new','plus','outline wide')}`}
  <p class="fine">${t('sim')} ${t('net')}</p>`
 }
-const topRight=()=>`<label class="short">${select('lang',['PL','RU','UA','EN'],lang,t('lang'))}</label>${lab('notify','notify','bell',seen?'round':'round unread')}`;
+const topRight=()=>`${lab('about','about','about','mobileInfo')}<label class="short">${select('lang',['PL','RU','UA','EN'],lang,t('lang'))}</label>${lab('notify','notify','bell',seen?'round':'round unread')}`;
 function head(){
  if(page==='home')return `<header><div class="brand"><img src="workhub-192.png" alt="">Work<span>Hub</span></div>${topRight()}</header>`;
  const key=steps.includes(page)?shortTitle():({details:t('savedJob'),jobs:t('mine'),board:t('market'),thread:proName(),inbox:t('msg')})[page]||t(page);
@@ -356,8 +583,9 @@ function tabs(){
  return `<nav>${tabkeys.map(k=>`<button data-a="${k}" aria-pressed="${active===k}"><span class="navIcon ${k==='inbox'&&!seen?'unread':''}">${k==='assist'?avatar:ic(k)}</span>${t(k)}</button>`).join('')}</nav>`
 }
 function render(){
+ paintStory();
  document.documentElement.lang=codes[lang];document.title='WorkHub · '+t('assist')+' · '+t('place');
- const body={home,jobs,assist,inbox,profile,details:review,review,thread,services:()=>`<h2>${t('selectQ')}</h2>${services(true)}<div class="group">${jump('boardClient','market','grid')}${jump('boardPro','proPanel','pro')}</div>`,board:()=>`<iframe id="board" title="${t('market')}"></iframe>`};
+ const body={home,jobs,assist,inbox,profile,details:review,review,thread,services:()=>`<h2>${t('selectQ')}</h2>${services(true)}<div class="group">${jump('boardClient','market','grid')}${jump('boardPro','proPanel','pro')}${jump('album','album','album')}${jump('benefits','benefits','people')}</div>`,board:()=>`<iframe id="board" title="${t('market')}"></iframe>`};
  const chat=page==='thread'||page==='assist';
  $('app').innerHTML=`${head()}<main class="${page}">${(body[page]||quote)()}</main>${chat?composer():page==='board'?'':tabs()}`;
  if(page==='board'){window.openBoard($('board'),lang,marketRole,bridge,t('boardSend'));bridge=null}
@@ -381,8 +609,10 @@ function back(){$('toast').hidden=true;
 }
 let timer;
 function notice(s){const z=$('toast');z.textContent=s;z.hidden=false;clearTimeout(timer);timer=setTimeout(()=>z.hidden=true,3000)}
-function closePanel(){$('veil').hidden=true;$('app').inert=false;$('panel').innerHTML='';returnTo?.focus?.({preventScroll:true})}
-function dialog(title,body){$('toast').hidden=true;
+function closePanel(){viewed=null;galleryOpen=false;markPhoto();$('veil').hidden=true;$('app').inert=false;$('panel').innerHTML='';returnTo?.focus?.({preventScroll:true})}
+function dialog(title,body){
+ if(!['album','startOver'].includes(title)){viewed=null;galleryOpen=false;markPhoto()}
+ $('toast').hidden=true;
  if($('veil').hidden)returnTo=document.activeElement;
  $('panel').innerHTML=`<div class="line dlghead"><h2 id="question">${t(title)}</h2>${lab('close','close','close')}</div>${body}`;
  $('app').inert=true;$('veil').hidden=false;$('panel').scrollTop=0;$('panel').querySelector('button').focus({preventScroll:true})
@@ -445,7 +675,7 @@ $('photo').addEventListener('change',e=>{
  const f=e.target.files[0];e.target.value='';if(!f)return;
  if(f.size>12*1024*1024||!f.type.startsWith('image/'))return notice(t('badFile'));
  const url=URL.createObjectURL(f),im=new Image();
- im.onload=()=>{discard();task.file=f;task.photo=url;go('assist');bottom()};
+ im.onload=()=>{discard();delete task.sample;task.file=f;task.photo=url;go('assist');bottom()};
  im.onerror=()=>{URL.revokeObjectURL(url);notice(t('badFile'))};im.src=url;
 });
 function discard(){if(task.photo&&!list.some(x=>x.photo===task.photo))URL.revokeObjectURL(task.photo)}
@@ -457,8 +687,8 @@ document.addEventListener('click',async e=>{
  if(key==='back')return back();
  if(b.closest('nav')||['home','inbox','profile','services','jobs','thread','assist'].includes(key)||steps.includes(key))return go(key);
  if(key==='write'){go('assist');$('chatfield').focus();return}
- if(key==='photo')return $('photo').click();
- if(key==='removePhoto'){discard();task.photo='';delete task.file;return render()}
+ if(sideAction(key)!==false)return;
+ if(key==='removePhoto'){discard();task.photo='';delete task.file;delete task.sample;return render()}
  if(['today','tomorrow','weekend'].includes(key)){task.when=key;delete task.text;render();return bottom()}
  if(key==='bridge')return dialog('useDraft',`<p>${t('boardNote')}</p>${btn('transfer','next','go','primary wide')}`);
  if(key==='transfer'){marketRole='client';bridge=cursor;return go('board')}
@@ -521,7 +751,7 @@ document.addEventListener('click',async e=>{
 });
 document.addEventListener('change',e=>{
  const k=e.target.id,i=Number(e.target.value);
- if(k==='lang'){lang=i;render();try{const u=new URL(location.href);u.searchParams.set('lang',codes[lang]);historyApi.replaceState(null,'',u);localStorage.setItem('whLocale',codes[lang])}catch{}}
+ if(k==='lang'){lang=i;if(task.sample!=null)task.body=local(examples[task.sample][2]);render();try{const u=new URL(location.href);u.searchParams.set('lang',codes[lang]);historyApi.replaceState(null,'',u);localStorage.setItem('whLocale',codes[lang])}catch{}}
  if(k==='askLang')$('suggest').value=t('ask'+(topic+1),i);
  if(k==='paid')$('extraBox').hidden=i!==2
 });
@@ -535,5 +765,8 @@ stack=[];page='home';render();
 const requested=q.get('screen');
 if([...tabkeys,...steps,'services','thread'].includes(requested))go(requested);
 else if(q.has('job'))go('compare');
-if(location.hash==='#how')dialog('info','<p>'+t('tip')+'</p><p>'+t('how')+'</p><p>'+t('data')+'</p>');
+if(location.hash==='#how'||requested==='benefits')roleSheet(-1,true);
+if(requested==='gallery')allPhotos();
+if(q.has('photo')&&/^(?:[0-9]|1[01])$/.test(q.get('photo')))detail(+q.get('photo'));
+const preload=examples.map((_,i)=>{const img=new Image();img.src=jobPic(i);return img});
 })();

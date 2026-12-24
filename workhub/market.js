@@ -74,6 +74,9 @@ body>.plan,#demo,#demo .phone{display:block;position:relative;inset:auto;overflo
    for(const el of screen.querySelectorAll('[data-offer-category]>.row:first-child>strong')){
      if(el.textContent.endsWith(' • Kraków'))el.textContent=el.textContent.replace(/Kraków$/,city);
    }
+   for(const el of screen.querySelectorAll('.linked-request small')){
+     if(/^(Kraków|Краков) · /.test(el.textContent))el.textContent=el.textContent.replace(/^(Kraków|Краков)/,city);
+   }
    for(const el of screen.querySelectorAll('#c_addr,#p_city')){
      if(/^(Kraków, ul\. Przykładowa 1|Kraków, Example St 1|Краков, ул\. Примерная 1|Краков|Krakow|Kraków)$/.test(el.textContent))el.textContent=el.textContent.replace(/^(Kraków|Krakow|Краков)/,city);
    }
@@ -105,6 +108,11 @@ body>.plan,#demo,#demo .phone{display:block;position:relative;inset:auto;overflo
      demo.dataset.theme='light';
      // Clicking a native tab cancels the standalone cat intro and preserves its own event bindings.
      tab.click();
+     if(['gig','firms','stores'].includes(role))d.querySelector('[data-demo-route="'+role+'"]')?.click();
+     if(role==='bank'){
+       d.getElementById('pilot-start')?.click();
+       screen.querySelector('.installment-card')?.scrollIntoView({block:'start'});
+     }
      if(job&&role==='client'){
        // Open a fresh draft via the existing flow. Only an explicit tap will generate demo offers.
        demo.querySelector('.history-open')?.click();
