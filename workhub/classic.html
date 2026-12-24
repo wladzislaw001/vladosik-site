@@ -101,7 +101,7 @@ body{background:#0b1020;color:#f6f7fa}.mast{background:#10141d;border-color:#fff
 button.cat-signature{display:flex;align-items:center;gap:3px;top:3px;left:9px;background:transparent;border:0;padding:0 2px;color:#ffe1a3;font-size:12px;transform:none;line-height:1}.cat-signature::after{display:none}.cat-signature img{display:block;width:23px;height:23px;filter:invert(94%) sepia(65%) saturate(505%) hue-rotate(317deg) brightness(114%)}.seal-dialog{border:1px solid #746341;padding:clamp(18px,4vw,36px);background:#faf5e8;color:#17140c;border-radius:5px;width:min(88vw,440px);max-width:100%;box-shadow:0 20px 70px #000b}.seal-dialog::backdrop{background:#050a16c9}.seal-dialog img{display:block;width:100%;height:auto}.seal-close{position:absolute;right:9px;top:8px;border:1px solid #afa085;border-radius:4px;background:#fff9eb;color:#17140c;font-size:23px;cursor:pointer;width:35px;height:35px;line-height:1}
 .workhub-currency{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.65rem;margin:1rem auto;font-size:1rem}.workhub-currency select{font:inherit;padding:.25rem .5rem;border-radius:.35rem}.workhub-currency small:empty{display:none}
 .catalog-product{display:flex;align-items:flex-start;gap:.55rem;cursor:pointer}.catalog-product input{margin-top:.24rem}.catalog-product s{margin-inline-start:.25rem}.catalog-method{display:grid;gap:.35rem}.partner-catalog select{width:100%;margin-bottom:.4rem}.repair-summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.45rem .65rem;margin:.7rem 0}.repair-summary dd{margin:0;text-align:end;font-weight:700}.repair-confirm{margin:.55rem 0;line-height:1.45}.repair-summary,.repair-confirm,.repair-item-list,.repair-actions button,.repair-open-contractor,.catalog-method,.workhub-currency{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.65rem;margin:1rem auto;font-size:1rem}.workhub-currency select{font:inherit;padding:.25rem .5rem;border-radius:.35rem}.workhub-currency small:empty{display:none}
-.catalog-product{font-size:1rem}.repair-item-list{list-style:none;margin:.5rem 0;padding:0;display:grid;gap:.5rem}.repair-item-list li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.65rem}.repair-item-list li strong{white-space:nowrap}.repair-actions{display:flex;flex-wrap:wrap;gap:.45rem}.repair-actions button,.repair-open-contractor{white-space:normal;min-height:44px}.repair-summary dd{overflow-wrap:anywhere}.repair-summary dd:last-child{font-size:1.05em}</style><link rel="stylesheet" href="../gravity.css?v=19"><body><header class="mast gallery-mast"><a class="gallery-wordmark" href="../#home"><img src="amiscat-seal.png" alt="AMISCat · NO COPIES" width="46" height="46"><span>AMISCat</span></a><nav aria-label="AMISCat"><a href="../#home" data-site-link="home">Главная</a><a href="../#books" data-site-link="books">Книги</a><a href="../#music" data-site-link="music">Музыка</a><a href="./index.html" aria-current="page">WorkHub</a></nav><button type="button" class="roam-control" id="roam-control" aria-pressed="true"></button><div class="right"></div></header><main class="plan" data-cigar-art="gallery.webp" data-cigar-point=".906,.431"><section class="copy"><div class="eyebrow" data-i18n="eyebrow"></div><h1>Work<span>Hub</span></h1><h2 class="pitch" data-i18n="pitch"></h2><p class="lead" data-i18n="detail"></p><div class="hero-actions"><a class="launch" href="#demo" data-i18n="launch"></a><a href="#how" data-i18n="how"></a></div></section><section id="demo" class="blueprint" aria-label="WorkHub"><div class="terminal-mount" aria-hidden="true"></div><button class="cat-switch" id="cat-switch" aria-label="Сменить роль в демо" type="button"><span class="cat-gait" aria-hidden="true"></span><img src="terminal-cat.webp" alt=""><span class="cigar-effect terminal-cigar-effect" aria-hidden="true"><span class="cigar-ember"></span><span class="cigar-smoke"><img src="../media/gravity-smoke.webp" alt=""><img src="../media/gravity-smoke.webp" alt=""></span></span></button><div class="paw-ripple" aria-hidden="true"></div><div class="terminal-contact" aria-hidden="true"></div><div class="device-title"><strong>WorkHub</strong><label class="theme-label"><span class="sr-only" id="theme-label"></span><select id="phone-theme" aria-labelledby="theme-label"><option value="light"></option><option value="dark"></option><option value="amiscat">AMISCat</option></select></label></div><div class="phone"><div class="notch"></div><button type="button" class="cat-signature" aria-controls="seal-dialog" aria-haspopup="dialog"><img src="amiscat-seal.png" width="23" height="23" alt=""> <span>AMISCat</span></button><div class="tabs"><button class="active" data-role-tab></button><button data-role-tab></button><button type="button" id="extra-tab"></button></div><div class="progress-label" id="progress-label" role="status"></div><button type="button" class="inbox-open" id="inbox-open" aria-controls="inbox-panel" aria-expanded="false"><span aria-hidden="true">🔔</span><span class="inbox-count" id="inbox-count" aria-hidden="true" hidden></span></button><button type="button" class="history-open" id="history-open"></button><div class="progress-track" aria-hidden="true"><div id="progress-fill"></div></div><div class="screen" id="screen"></div><section class="inbox-panel" id="inbox-panel" aria-labelledby="inbox-title" hidden><div class="inbox-head"><h4 id="inbox-title"></h4><button type="button" class="btn tiny ghost" id="inbox-close"></button></div><div id="inbox-items"></div></section><section class="inbox-panel shared-chat-panel" id="shared-chat" aria-labelledby="shared-chat-title" hidden><div class="inbox-head"><h4 id="shared-chat-title"></h4><button type="button" class="btn tiny ghost" id="shared-chat-close"></button></div><p id="chat-peer" class="muted small"></p><div id="chat-transcript" class="chat-transcript" role="log"></div><form id="shared-chat-form" class="form"><label for="chat-message" id="chat-message-label"></label><textarea class="input input-area" id="chat-message" maxlength="1000"></textarea><div class="chat-compose-actions"><button type="button" class="btn tiny ghost" id="chat-attach"></button><input id="chat-file" type="file" accept="image/*" hidden><button type="submit" class="btn tiny primary" id="chat-send"></button></div><div class="chat-photo-draft" id="chat-photo-draft" hidden><img alt="" id="chat-photo-preview"><button type="button" class="btn tiny ghost" id="chat-photo-remove"></button></div><p class="muted small" id="chat-photo-status" role="status"></p></form></section></div><p class="demo-label" data-i18n="demo"></p></section></main>
+.catalog-product{font-size:1rem}.repair-item-list{list-style:none;margin:.5rem 0;padding:0;display:grid;gap:.5rem}.repair-item-list li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.65rem}.repair-item-list li strong{white-space:nowrap}.repair-actions{display:flex;flex-wrap:wrap;gap:.45rem}.repair-actions button,.repair-open-contractor{white-space:normal;min-height:44px}.repair-summary dd{overflow-wrap:anywhere}.repair-summary dd:last-child{font-size:1.05em}</style><link rel="stylesheet" href="../gravity.css?v=19"><body><header class="mast gallery-mast"><a class="gallery-wordmark" href="../#home"><img src="amiscat-seal.png" alt="AMISCat · NO COPIES" width="46" height="46"><span>AMISCat</span></a><nav aria-label="AMISCat"><a href="../#home" data-site-link="home">Главная</a><a href="../#books" data-site-link="books">Книги</a><a href="../#music" data-site-link="music">Музыка</a><a href="./index.html" aria-current="page">WorkHub</a></nav><button type="button" class="roam-control" id="roam-control" aria-pressed="true"></button><div class="right"></div></header><main class="plan" data-cigar-art="gallery.webp" data-cigar-point=".906,.431"><section class="copy"><div class="eyebrow" data-i18n="eyebrow"></div><h1>Work<span>Hub</span></h1><h2 class="pitch" data-i18n="pitch"></h2><p class="lead" data-i18n="detail"></p><div class="hero-actions"><a class="launch" href="#demo" data-i18n="launch"></a><a href="#how" data-i18n="how"></a><a data-board="firms" href="./index.html?screen=firms"></a><a data-board="gigs" href="./index.html?screen=gigs"></a></div></section><section id="demo" class="blueprint" aria-label="WorkHub"><div class="terminal-mount" aria-hidden="true"></div><button class="cat-switch" id="cat-switch" aria-label="Сменить роль в демо" type="button"><span class="cat-gait" aria-hidden="true"></span><img src="terminal-cat.webp" alt=""><span class="cigar-effect terminal-cigar-effect" aria-hidden="true"><span class="cigar-ember"></span><span class="cigar-smoke"><img src="../media/gravity-smoke.webp" alt=""><img src="../media/gravity-smoke.webp" alt=""></span></span></button><div class="paw-ripple" aria-hidden="true"></div><div class="terminal-contact" aria-hidden="true"></div><div class="device-title"><strong>WorkHub</strong><label class="theme-label"><span class="sr-only" id="theme-label"></span><select id="phone-theme" aria-labelledby="theme-label"><option value="light"></option><option value="dark"></option><option value="amiscat">AMISCat</option></select></label></div><div class="phone"><div class="notch"></div><button type="button" class="cat-signature" aria-controls="seal-dialog" aria-haspopup="dialog"><img src="amiscat-seal.png" width="23" height="23" alt=""> <span>AMISCat</span></button><div class="tabs"><button class="active" data-role-tab></button><button data-role-tab></button><button type="button" id="extra-tab"></button></div><div class="progress-label" id="progress-label" role="status"></div><button type="button" class="inbox-open" id="inbox-open" aria-controls="inbox-panel" aria-expanded="false"><span aria-hidden="true">🔔</span><span class="inbox-count" id="inbox-count" aria-hidden="true" hidden></span></button><button type="button" class="history-open" id="history-open"></button><div class="progress-track" aria-hidden="true"><div id="progress-fill"></div></div><div class="screen" id="screen"></div><section class="inbox-panel" id="inbox-panel" aria-labelledby="inbox-title" hidden><div class="inbox-head"><h4 id="inbox-title"></h4><button type="button" class="btn tiny ghost" id="inbox-close"></button></div><div id="inbox-items"></div></section><section class="inbox-panel shared-chat-panel" id="shared-chat" aria-labelledby="shared-chat-title" hidden><div class="inbox-head"><h4 id="shared-chat-title"></h4><button type="button" class="btn tiny ghost" id="shared-chat-close"></button></div><p id="chat-peer" class="muted small"></p><div id="chat-transcript" class="chat-transcript" role="log"></div><form id="shared-chat-form" class="form"><label for="chat-message" id="chat-message-label"></label><textarea class="input input-area" id="chat-message" maxlength="1000"></textarea><div class="chat-compose-actions"><button type="button" class="btn tiny ghost" id="chat-attach"></button><input id="chat-file" type="file" accept="image/*" hidden><button type="submit" class="btn tiny primary" id="chat-send"></button></div><div class="chat-photo-draft" id="chat-photo-draft" hidden><img alt="" id="chat-photo-preview"><button type="button" class="btn tiny ghost" id="chat-photo-remove"></button></div><p class="muted small" id="chat-photo-status" role="status"></p></form></section></div><p class="demo-label" data-i18n="demo"></p></section></main>
 <section id="how" class="process"><div class="section-inner"><p class="eyebrow" data-i18n="how"></p><h2 data-i18n="case"></h2><ol class="steps"><li><h3 data-i18n="step1"></h3><p data-i18n="detail1"></p></li><li><h3 data-i18n="step2"></h3><p data-i18n="detail2"></p></li><li><h3 data-i18n="step3"></h3><p data-i18n="detail3"></p></li></ol></div></section>
 <section id="installment-pilot" class="process"><div class="section-inner">
   <h2 id="pilot-title"></h2><p id="pilot-intro"></p>
@@ -227,7 +227,22 @@ en:{eyebrow:'Home repairs and services',headline:'Find a pro for work at home',i
   try{const preferred=localStorage.getItem('amiscat-gravity-lang');if(['ru','en','pl'].includes(preferred))lang=preferred;}catch{}
   const requestedLanguage=new URLSearchParams(location.search).get('lang');
   if (Object.hasOwn(installmentCopy,requestedLanguage)) lang=requestedLanguage;
+  const hubCopy={
+    pl:['Dla firm','Praca dorywcza','Rejestracja i zlecenia','Zobacz oferty pracy','Zlecenia w pobliżu'],
+    ru:['Для компаний','Подработка','Регистрация и заявки','Смотреть подработку','Клиенты рядом'],
+    en:['Companies','Side jobs','Register and browse requests','Browse side jobs','Nearby leads']
+  };
+  const hubUrl=key=>'./index.html?lang='+lang+'&screen='+key;
+  const hubLink=key=>'<a class="btn tiny primary" style="display:flex;justify-content:center;text-decoration:none;margin:8px 0" data-board="'+key+'" href="'+hubUrl(key)+'">'+hubCopy[lang][key==='firms'?2:key==='gigs'?3:4]+'</a>';
+  document.addEventListener('click',event=>{
+    const a=event.target.closest('a[data-board]');
+    if(a&&window!==window.parent){event.preventDefault();window.parent.postMessage({workHubRoute:a.dataset.board},location.origin)}
+  });
   function applyI18n(){
+    document.querySelectorAll('.hero-actions [data-board]').forEach(a=>{
+      a.href=hubUrl(a.dataset.board);
+      a.textContent=hubCopy[lang][a.dataset.board==='firms'?0:1]
+    });
     updateCurrencyControl();
     const pilot=installmentCopy[lang];
     document.getElementById('aud-installments').textContent=pilot.title;
@@ -718,7 +733,7 @@ en:{eyebrow:'Home repairs and services',headline:'Find a pro for work at home',i
   function requestCard(){
     if(!activeRequest)return '';
     const request=activeRequest;
-    return '<div class="card linked-request"><strong>'+linkedCopy[lang][1]+' '+request.id+'</strong><p>'+t[lang].c_items[request.category]+'</p><p>'+safeText(request.description)+'</p><small>'+safeText(request.address)+' · '+demoPriceRangeMarkup(safeText(request.budget)+' zł')+'</small><div class="thumbs">'+request.photos.filter(url=>/^data:image\/jpeg;base64,[a-z0-9+/=]+$/i.test(url)).map(url=>'<img alt="'+linkedCopy[lang][13]+'" src="'+url+'">').join('')+'</div></div>';
+    return '<div class="card linked-request"><strong>'+linkedCopy[lang][1]+' '+request.id+'</strong><p>'+t[lang].c_items[request.category]+'</p><p>'+safeText(request.description)+'</p><small>'+safeText(request.address)+(request.budget?' · '+demoPriceRangeMarkup(safeText(request.budget)+' zł'):'')+'</small><div class="thumbs">'+request.photos.filter(url=>/^data:image\/jpeg;base64,[a-z0-9+/=]+$/i.test(url)).map(url=>'<img alt="'+linkedCopy[lang][13]+'" src="'+url+'">').join('')+'</div></div>';
   }
   function returnLink(){
     return '<button class="btn tiny ghost" type="button" data-return-client>'+linkedCopy[lang][9]+'</button>';
@@ -835,11 +850,11 @@ en:{eyebrow:'Home repairs and services',headline:'Find a pro for work at home',i
     const action=(title,code,primary=false)=>'<button type="button" class="btn tiny '+(primary?'primary':'ghost')+'" data-extra="'+code+'">'+title+'</button>';
     const bottom=(next,code)=>'<div class="bottom row between">'+action(common[3],'back')+(next?action(next,code,true):'')+'</div>';
     if(!section){
-      screen.innerHTML='<h4>'+common[1]+'</h4>'+requestCard()+notice+'<div class="list">'+groups.map((item,i)=>'<button type="button" class="item extra-pick" data-extra="'+extraIds[i]+'"><strong>'+item[0]+'</strong><span>'+item[1]+'</span></button>').join('')+'</div>';
+      screen.innerHTML='<h4>'+common[1]+'</h4>'+hubLink('firms')+hubLink('gigs')+hubLink('leads')+requestCard()+notice+'<div class="list">'+groups.map((item,i)=>'<button type="button" class="item extra-pick" data-extra="'+extraIds[i]+'"><strong>'+item[0]+'</strong><span>'+item[1]+'</span></button>').join('')+'</div>';
       return;
     }
     if(stage===1){
-      screen.innerHTML='<h4>'+section[0]+'</h4>'+details+sample+(connected?'':'<div class="card"><strong>'+section[2]+'</strong><p>'+section[3]+'</p>'+(route==='stores'?'':'<p>'+section[4]+'</p>')+(route==='gig'?'<strong class="price">'+demoPriceMarkup(160)+' · 2 h</strong>':'')+'</div>')+notice+bottom(section[route==='stores'?4:5],'next');
+      screen.innerHTML='<h4>'+section[0]+'</h4>'+(route==='firms'?hubLink('firms'):route==='gig'?hubLink('gigs'):'')+details+sample+(connected?'':'<div class="card"><strong>'+section[2]+'</strong><p>'+section[3]+'</p>'+(route==='stores'?'':'<p>'+section[4]+'</p>')+(route==='gig'?'<strong class="price">'+demoPriceMarkup(160)+' · 2 h</strong>':'')+'</div>')+notice+bottom(section[route==='stores'?4:5],'next');
       return;
     }
     if(stage===3){
@@ -1055,7 +1070,7 @@ en:{eyebrow:'Home repairs and services',headline:'Find a pro for work at home',i
           <label>${d.c_ph} (0/3)</label><div class="thumbs" id="c_thumbs"></div>
           <input id="c_file" type="file" accept="image/*" multiple hidden/>
           <button class="btn tiny ghost" id="c_add">${d.c_add}</button>
-          <label>${d.c_budget.replace('PLN','')}<span data-currency-unit>${demoCurrency}</span></label><div class="input" contenteditable="true" id="c_budget"></div>
+          <label>${d.c_budget.replace(/\s*\(PLN\)|\s*PLN/,'')+' '}<span data-currency-unit>${demoCurrency}</span></label><div class="input" contenteditable="true" id="c_budget"></div>
           <label>${d.c_addr}</label><div class="input" contenteditable="true" id="c_addr">${lang==='pl'?'Kraków, ul. Przykładowa 1': lang==='ru'?'Краков, ул. Примерная 1':'Kraków, Example St 1'}</div>
         </div>
         <div class="bottom row between"><button class="btn tiny ghost" id="c_back2">${d.back}</button><button class="btn tiny" id="c_next2">${d.send}</button></div>
@@ -1080,11 +1095,11 @@ en:{eyebrow:'Home repairs and services',headline:'Find a pro for work at home',i
         <button type="button" class="btn tiny ghost" id="c_new_order">${d.new}</button><div class="bottom row between"><button class="btn tiny ghost" id="c_back3">${d.back}</button><button class="btn tiny" id="c_next3">${d.next}</button></div>
       </div>
       <div class="view hidden" data-view="c4">
-        <div class="partner-catalog" id="partner-catalog"></div>
         <h4>${d.c_track}</h4>
         <div class="timeline"><div class="dot done"></div><span>${d.c_status[0]}</span><div class="dot active"></div><span>${d.c_status[1]}</span><div class="dot"></div><span>${d.c_status[2]}</span><div class="dot"></div><span>${d.c_status[3]}</span></div>
         <div id="c_chat_status"></div>
         <div class="bottom col"><button class="btn tiny" type="button" data-shared-chat id="c_discuss">${chatCopy[lang][0]}</button><button class="btn tiny primary" id="c_book">${d.book}</button><button class="btn tiny ghost" id="c_back4">${d.back}</button></div>
+        <div class="partner-catalog" id="partner-catalog"></div>
       </div>
       <div class="view hidden" data-view="c5">
         <h4>${d.sched}</h4><p id="c_current_slot" class="muted small"></p>
@@ -1125,7 +1140,7 @@ en:{eyebrow:'Home repairs and services',headline:'Find a pro for work at home',i
       screen.querySelector('#c_current_slot').textContent=current?visitLabels[11]+': '+current:'';
       screen.querySelectorAll('#c_slots button').forEach(button=>{
         button.classList.remove('primary');
-        button.disabled=button.textContent===current;
+        button.disabled=button.textContent===current||Number(button.dataset.at)<=warsawNow()+1800000;
       });
       screen.querySelector('#c_confirm').disabled=true;
       show('c5');
@@ -1283,14 +1298,21 @@ en:{eyebrow:'Home repairs and services',headline:'Find a pro for work at home',i
     document.getElementById('c_next3').onclick=()=>{if(!pro){alert(d.c_off);return;}showClientChatStep();};
     document.getElementById('c_book').onclick=()=> openSchedule('c4');
     document.getElementById('c_back4').onclick=()=>{clientScreen='c3';show('c3');};
-    const slots=document.getElementById('c_slots'); const now=new Date();
-    for(let d0=0; d0<3; d0++){ const day=new Date(now.getFullYear(),now.getMonth(),now.getDate()+d0); ['12:00','14:30','18:00'].forEach(h=>{
-      const b=document.createElement('button'); b.className='btn tiny ghost'; b.textContent = `${day.toLocaleDateString(lang==='ru'?'ru-RU':lang==='en'?'en-GB':'pl-PL')} • ${h}`;
+    const slots=document.getElementById('c_slots');
+    const warsawNow=()=>{
+      const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Warsaw',year:'numeric',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(q=>[q.type,+q.value]));
+      return Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute)
+    };
+    const now=new Date(warsawNow());
+    for(let d0=0; d0<3; d0++){ const day=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate()+d0)); ['12:00','14:30','18:00'].forEach(h=>{
+      const at=day.valueOf()+Number(h.slice(0,2))*3600000+Number(h.slice(3))*60000;
+      if(at<=now.valueOf()+1800000)return;
+      const b=document.createElement('button'); b.className='btn tiny ghost'; b.dataset.at=String(at); b.textContent = `${day.toLocaleDateString(lang==='ru'?'ru-RU':lang==='en'?'en-GB':'pl-PL',{timeZone:'UTC'})} • ${h}`;
       b.onclick=()=>{ Array.from(slots.querySelectorAll('.btn')).forEach(x=>x.classList.remove('primary')); b.classList.add('primary'); slot=b.textContent; document.getElementById('c_confirm').disabled=false; }; slots.appendChild(b);
     }); }
     document.getElementById('c_back5').onclick=()=> show(returnView);
     document.getElementById('c_confirm').onclick=()=>{
-      if(!slot){ slots.querySelector('button').focus(); return; }
+      if(!slot||Number(slots.querySelector('.primary')?.dataset.at)<=warsawNow()+1800000){openSchedule(returnView,rescheduling);slots.querySelector('button:enabled')?.focus();return}
       if(!activeRequest||!pro)return;
       const previousSlot=rescheduling?activeRequest.booked.slot:'';
       activeRequest.booked={kind:providerKind,name:pro,slot,state:rescheduling?'rescheduled':'confirmed'};

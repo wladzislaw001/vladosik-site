@@ -296,7 +296,7 @@ const audiences=[
  'Zobacz rezerwację|Как выбрать мастера|Як обрати майстра|Explore booking'],
  [1,'tool','pro','Fachowiec|Частный мастер|Приватний майстер|Independent pro',
  'Podajesz obszar dojazdu, stawki i terminy. Zdjęcie od klienta pomaga ocenić zakres prac przed wyjazdem.|Укажи район выезда, расценки и свободное время. По фото проще оценить объём работ до поездки.|Вкажи район виїзду, розцінки й вільний час. Фото допоможе оцінити обсяг до поїздки.|Set your rates, travel area and availability. A photo helps you assess the job before making the trip.',
- 'Otwórz profil fachowca|Кабинет мастера|Кабінет майстра|Open pro profile'],
+ 'Znajdź klientów|Найти клиентов|Знайти клієнтів|Find clients'],
  [1,'clock','gig','Praca dorywcza|Разовая подработка|Разовий підробіток|Occasional work',
  'Masz wolną sobotę? Sprawdź miejsce, czas i stawkę za jednorazowe zadanie, zanim na nie odpowiesz.|Свободна суббота? Посмотри район, время и оплату за разовую работу и реши, подходит ли она тебе.|Вільна субота? Перевір район, час і оплату за разову роботу, перш ніж відгукнутися.|Free on Saturday? Check the location, hours and pay for a one-off job before you reply.',
  'Zobacz zadanie|Посмотреть задание|Переглянути завдання|See a gig'],
@@ -401,7 +401,7 @@ function paintStory(){
  <section class="photosSide">
  <div class="storyLine"><h2>${t('pick')}</h2><button data-a="album" class="allLink">${t('every')} (12) ${ic('right')}</button></div>
  <div id="strip" aria-live="polite"></div>
- <div class="carouselBar">${lab('prevGroup','previous','back','nudge')}${[0,1,2].map(i=>`<button aria-label="${t('album')} · ${i*4+1}–${i*4+4}" data-a="page${i}" class="dotPage"></button>`).join('')}${lab('nextGroup','nextPic','right','nudge')}</div>
+ <div class="carouselBar">${launch("firms")}${lab('prevGroup','previous','back','nudge')}${[0,1,2].map(i=>`<button aria-label="${t('album')} · ${i*4+1}–${i*4+4}" data-a="page${i}" class="dotPage"></button>`).join('')}${lab('nextGroup','nextPic','right','nudge')}${launch('gigs')}</div>
  </section>
  <section class="peopleSide">
  <div class="storyLine"><h2>${t('benefits')}</h2><button class="allLink" data-a="benefits">${t('viewRoles')} ${ic('right')}</button></div>
@@ -538,17 +538,471 @@ function card(){
  <button data-a="compare" class="risk">${star}<span>${whatsNew()}</span>${d&&state()!=='both'?`<b class="${d<0?'green':''}">${diff()}</b>`:''}${ic('right')}</button></section>`
 }
 const draftTile=x=>`<button class="job paper item" data-a="draft${x.id}"><span class="thumb">${x.photo?`<img src="${x.photo}" alt="">`:iconTile(x.kind)}</span><span class="grow"><strong>${brief(x.kind)}</strong><small>${t('savedJob')} · ${esc(x.body||x.details)}</small></span>${ic('right')}</button>`;
+
+// WorkHub demo. The phone and the full marketplace use the same local request ids.
+Object.assign(texts,{
+ firms:'Dla firm|Для компаний|Для компаній|Companies',
+ leads:'Zlecenia w pobliżu|Клиенты рядом|Клієнти поруч|Nearby leads',
+ registerBiz:'Profil firmy|Профиль компании|Профіль компанії|Company profile',
+ registerNow:'Zarejestruj firmę|Зарегистрировать компанию|Зареєструвати компанію|Register company',
+ companyEdit:'Edytuj profil|Изменить профиль|Змінити профіль|Edit profile',
+ gigs:'Praca dorywcza|Подработка|Підробіток|Side jobs',
+ vacancy:'Szczegóły pracy|Условия подработки|Умови підробітку|Shift details',
+ lead:'Zapytanie klienta|Заявка клиента|Заявка клієнта|Customer request',
+ matches:'Oferty dla Ciebie|Предложения|Пропозиції|Your offers',
+ timeslot:'Termin wizyty|Время визита|Час візиту|Visit time',
+ findNow:'Znajdź fachowca|Найти мастера|Знайти майстра|Find a pro',
+ vacancyApply:'Zgłoś się w demo|Откликнуться в демо|Відгукнутися в демо|Apply in demo',
+ removeApply:'Wycofaj zgłoszenie|Отозвать отклик|Відкликати відгук|Withdraw application',
+ noSend:'Demo · tylko w tej przeglądarce|Демо · только в этом браузере|Демо · лише в цьому браузері|Demo · only in this browser',
+ openOrders:'Moje zapytania|Мои заявки|Мої заявки|My requests',
+ viewAsClient:'Widok klienta|Как видит клиент|Як бачить клієнт|View as customer',
+ quoteNow:'Złóż ofertę w demo|Предложить цену в демо|Запропонувати ціну в демо|Quote in demo',
+ completeBiz:'Zapisz profil|Сохранить профиль|Зберегти профіль|Save profile',
+ exampleBiz:'Wypełnij przykładem|Заполнить примером|Заповнити прикладом|Use sample details',
+ scheduleNow:'Potwierdź w demo|Подтвердить в демо|Підтвердити в демо|Confirm in demo',
+ openFull:'Czat i szczegóły zlecenia|Чат и детали заявки|Чат і деталі заявки|Chat and job details',
+ newVisit:'Zmień termin|Перенести визит|Перенести візит|Reschedule',
+ stopVisit:'Odwołaj wizytę|Отменить визит|Скасувати візит|Cancel visit',
+ visitOk:'Wizyta potwierdzona|Визит подтверждён|Візит підтверджено|Visit confirmed',
+ withdrawn:'Wizyta odwołana|Визит отменён|Візит скасовано|Visit cancelled',
+ district:'Dzielnica|Район|Район|District',
+ quickPost:'Treść i miniatura zdjęcia zostaną w tej przeglądarce. To demo. Nie podawaj danych osobowych.|Текст и миниатюра фото останутся в этом браузере. Это демо. Не указывай личные данные.|Текст і мініатюра фото залишаться в цьому браузері. Це демо. Не вказуй особистих даних.|Demo only. Text and a thumbnail stay in this browser. Omit personal details.',
+ saveLocalErr:'Brak miejsca. Zwolnij pamięć w przeglądarce.|Не удалось сохранить. Проверь доступ к хранилищу браузера и свободное место.|Не вдалося зберегти. Перевір пам’ять браузера.|Could not save. Check browser storage permissions and space.',
+});
+icons.casework='M5 7h14a2 2 0 0 1 2 2v10H3V9a2 2 0 0 1 2-2Zm4 0V4h6v3m-12 5 9 2 9-2m-9 0v4';
+icons.tower='M2 21h20M5 21V4l10-2v19m0-13h5v13M8 8h.3M11.5 8h.3M8 12h.3M11.5 12h.3M9 21v-5h2v5';
+icons.clockwork='M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM12 7v5l4 2';
+icons.loupe='M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6';
+const demoGigs=[{"id":"g1","title":"Załadunek kartonów|Погрузка коробок|Завантаження коробок|Loading boxes","place":"Nowe Miasto","day":"today","start":"17:00","hours":3,"rate":42,"kind":"move","text":"Przenieś kartony z parteru do auta. Każdy waży do 8 kg.|Перенести коробки с первого этажа в машину. Каждая весит до 8 кг.|Перенести коробки з першого поверху в авто. Кожна важить до 8 кг.|Load boxes from the ground floor into a van. Each weighs up to 8 kg.","need":"Pełne buty. Rękawice dostaniesz na miejscu.|Закрытая обувь. Перчатки выдадут на месте.|Закрите взуття. Рукавички видадуть на місці.|Wear closed shoes. Gloves provided."},{"id":"g2","title":"Obsługa szatni|Работа в гардеробе|Робота в гардеробі|Cloakroom attendant","place":"Centrum","day":"today","start":"18:00","hours":4,"rate":38,"kind":"event","text":"Przyjmuj kurtki, wydawaj numerki i zwracaj rzeczy po koncercie.|Принять куртки, выдать номерки и вернуть вещи после концерта.|Прийняти куртки, видати номерки й повернути речі після концерту.|Take coats, hand out tickets and return coats after the concert.","need":"Podstawowy polski do rozmowy z gośćmi.|Базовый польский для общения с гостями.|Базова польська для спілкування з гостями.|Basic Polish to speak with guests."},{"id":"g3","title":"Montaż krzeseł|Сборка стульев|Складання стільців|Assembling chairs","place":"Wygoda","day":"tomorrow","start":"10:00","hours":4,"rate":45,"kind":"help","text":"Złóż osiem krzeseł według instrukcji i sprawdź, czy są stabilne.|Собрать восемь стульев по инструкции и проверить устойчивость.|Скласти вісім стільців за інструкцією та перевірити стійкість.|Assemble eight chairs using the instructions and check each one is stable.","need":"Przyda się wprawa w montażu. Narzędzia są na miejscu.|Желателен опыт сборки. Инструменты на месте.|Бажано мати досвід складання. Інструменти на місці.|Assembly experience helpful. Tools provided."},{"id":"g4","title":"Sprzątanie biura|Уборка офиса|Прибирання офісу|Office cleaning","place":"Piaski","day":"tomorrow","start":"17:00","hours":3,"rate":40,"kind":"clean","text":"Odkurz dwa pokoje, umyj podłogę w kuchni i opróżnij kosze.|Пропылесосить две комнаты, вымыть пол на кухне и вынести мусор.|Пропилососити дві кімнати, помити підлогу на кухні й винести сміття.|Vacuum two rooms, mop the kitchen floor and empty the bins.","need":"Sprzęt i środki czystości są na miejscu.|Инвентарь и моющие средства на месте.|Інвентар і мийні засоби на місці.|Equipment and cleaning supplies provided."},{"id":"g5","title":"Pomoc przy przeprowadzce|Помощь при переезде|Допомога з переїздом|Moving assistance","place":"Antoniuk","day":"sat","start":"09:00","hours":5,"rate":44,"kind":"move","text":"Zapakuj książki, opisz kartony i zwieź je windą do holu.|Упаковать книги, подписать коробки и спустить их на лифте в холл.|Запакувати книжки, підписати коробки та спустити їх ліфтом у хол.|Pack books, label boxes and take them down to the lobby in the lift.","need":"Korzystaj z wózka na miejscu. Bez noszenia mebli.|Для коробок есть тележка. Мебель носить не нужно.|Для коробок є візок. Меблі носити не потрібно.|A trolley is provided. No furniture to move."},{"id":"g6","title":"Pakowanie zamówień|Упаковка заказов|Пакування замовлень|Packing orders","place":"Białostoczek","day":"sat","start":"12:00","hours":6,"rate":37,"kind":"help","text":"Dobierz produkty z listy, zapakuj je i naklej etykiety na paczki.|Собрать товары по списку, упаковать и наклеить этикетки на посылки.|Зібрати товари за списком, запакувати та наклеїти етикетки на посилки.|Pick items from a list, pack them and label the parcels.","need":"Bez doświadczenia. Na początku pokażemy, co robić.|Опыт не нужен. В начале смены всё покажут.|Досвід не потрібен. На початку зміни все покажуть.|No experience needed. Training provided on arrival."},{"id":"g7","title":"Punkt startowy biegu|Стартовая зона забега|Стартова зона забігу|Race check-in","place":"Dojlidy","day":"sun","start":"08:00","hours":4,"rate":40,"kind":"event","text":"Sprawdzaj nazwiska na liście i rozdawaj biegaczom pakiety startowe.|Сверять фамилии со списком и выдавать участникам стартовые пакеты.|Звіряти прізвища зі списком і видавати учасникам стартові пакети.|Check names against a list and hand out race packs to runners.","need":"Praca na zewnątrz. Ubierz się stosownie do pogody.|Работа на улице. Оденься по погоде.|Робота надворі. Одягнися відповідно до погоди.|Outdoor shift. Dress for the weather."},{"id":"g8","title":"Porządki po warsztatach|Уборка после занятий|Прибирання після занять|Workshop cleanup","place":"Słoneczny Stok","day":"sun","start":"15:00","hours":3,"rate":39,"kind":"clean","text":"Zbierz materiały plastyczne, wytrzyj stoły i zamieć salę.|Собрать материалы для рисования, протереть столы и подмести зал.|Зібрати матеріали для малювання, витерти столи й підмести залу.|Collect art supplies, wipe the tables and sweep the room.","need":"Wszystko jest na miejscu. Nie potrzebujesz sprzętu.|Всё есть на месте. Ничего приносить не нужно.|Усе є на місці. Нічого приносити не потрібно.|Everything is provided. No equipment needed."}];
+const ACTIVITY='wh-activity-1', RECORDS='workhub-demo-requests-v1';
+const readLocal=key=>{try{return JSON.parse(localStorage.getItem(key))||{}}catch{return {}}};
+const writeLocal=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));return true}catch{notice(t('saveLocalErr'));return false}};
+function loadBook(){
+ const b=readLocal(RECORDS);
+ return {records:Array.isArray(b.records)?b.records.filter(j=>j&&/^WH-\d+$/.test(j.id)&&Number.isInteger(j.category)&&j.category>=0&&j.category<8):[],inbox:Array.isArray(b.inbox)?b.inbox:[],activeId:b.activeId||null}
+}
+const activity=()=>({responses:{},bids:{},...readLocal(ACTIVITY)});
+const districts=['Centrum','Antoniuk','Białostoczek','Bojary','Dojlidy','Dziesięciny I','Dziesięciny II','Jaroszówka','Kawaleryjskie','Leśna Dolina','Mickiewicza','Młodych','Nowe Miasto','Piaski','Piasta I','Piasta II','Przydworcowe','Sienkiewicza','Skorupy','Słoneczny Stok','Starosielce','Wygoda','Wysoki Stoczek','Zawady','Bacieczki','Dojlidy Górne','Zielone Wzgórza','Bagnówka'].sort((a,b)=>a.localeCompare(b,'pl'));
+const related=()=>loadBook().records.filter(j=>!j.installmentExample).reverse();
+const demoOnly=()=>`<p class="statusNote">${ic('about')}${t('noSend')}</p>`;
+const launch=(key)=>`<button type="button" class="portal ${key}" data-a="${key}">${ic(key==='firms'?'tower':'casework')}<span>${t(key)}</span>${key==='gigs'?`<b>${demoGigs.length}</b>`:''}</button>`;
+const portals=()=>`<div class="portals">${launch('firms')}${launch('gigs')}</div>`;
+const shortLabel=(job)=>Number.isInteger(job.sample)&&examples[job.sample]?picTitle(job.sample):brief(job.service??[0,3,1,5,2,4,4,7][job.category]);
+const issueImage=j=>{
+ const url=Number.isInteger(j.sample)&&examples[j.sample]?jobPic(j.sample):j.photos?.[0];
+ return url&&/^(?:job-\d+\.webp|data:image\/(?:jpeg|png|webp);base64,)/.test(url)?url:null
+};
+const avatarJob=j=>issueImage(j)?`<img src="${esc(issueImage(j))}" alt="">`:iconTile(j.service??[0,3,1,5,2,4,4,7][j.category]);
+let focusOrder='',activeGig='',focusLead='',asCompany=true,dataFilter='all',queryText='',leadFilter='all',leadQuery='',visitOffer=null,daySlot='',sampleBiz=false;
+const buttonLine=(a,txt,icon)=>`<button class="link" data-a="${a}">${icon?ic(icon):''}${txt}</button>`;
+const option=(v,s,sel)=>`<option value="${esc(v)}" ${sel===v?'selected':''}>${esc(s)}</option>`;
+function searchBox(text,prompt){
+ return `<label class="finder">${ic('loupe')}<input id="searchPlace" type="search" value="${esc(text)}" placeholder="${prompt}" aria-label="${prompt}" autocomplete="off" maxlength="70"></label>`
+}
+function filters(opts,selected){
+ return `<div class="filterBar">${opts.map(([id,s])=>`<button data-a="filter-${id}" aria-pressed="${selected===id}">${s}</button>`).join('')}</div>`
+}
+const flatString=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('ł','l');
+const searchMatch=(query,...fields)=>flatString(query.trim()).split(/\s+/).every(part=>flatString(fields.join(' ')).includes(part));
+const emptyList=()=>`<div class="paper emptyList">${local('Brak wyników|Ничего не нашлось|Нічого не знайдено|No matches')}${buttonLine('clearFilters',local('Wyczyść filtry|Сбросить фильтры|Скинути фільтри|Clear filters'))}</div>`;
+const dayMs=86400000;
+function warsaw(){
+ const parts=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Warsaw',year:'numeric',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,Number(x.value)]));
+ return Date.UTC(parts.year,parts.month-1,parts.day,parts.hour,parts.minute)
+}
+const dateFmt=(n,full=false)=>new Date(n).toLocaleDateString(['pl-PL','ru-RU','uk-UA','en-GB'][lang],{timeZone:'UTC',day:'2-digit',month:full?'2-digit':'short',...(full?{year:'numeric'}:{weekday:'short'})});
+const hourFmt=n=>new Date(n).toISOString().slice(11,16);
+const labelSlot=n=>dateFmt(n,true)+' • '+hourFmt(n);
+const mid=n=>Math.floor(n/dayMs)*dayMs;
+function shiftDate(v,now){
+ const day=new Date(now).getUTCDay(), [h,m]=v.start.split(':').map(Number);
+ let gap=v.day==='today'?0:v.day==='tomorrow'?1:((v.day==='sat'?6:7)-day)%7;
+ let start=mid(now)+gap*dayMs+(h*60+m)*60000;
+ if(start<=now)start+=(v.day==='today'?1:7)*dayMs;
+ return start
+}
+function showShift(n,v){
+ return `${dateFmt(n)} · ${hourFmt(n)}–${hourFmt(n+3600000*v.hours)}`
+}
+const totalPay=v=>v.rate*v.hours+' zł';
+const replied=()=>local('Zgłoszono|Отклик есть|Відгук є|Applied');
+const payCaption=()=>local('brutto|до вычетов|до вирахувань|gross');
+function gigRows(){
+ const now=warsaw(),replies=activity().responses;
+ const rows=demoGigs.map(v=>[v,replies[v.id]?.start||shiftDate(v,now)]).filter(([v,n])=>
+  (dataFilter==='all'||(dataFilter==='mine'&&replies[v.id])||(dataFilter==='weekend'&&[0,6].includes(new Date(n).getUTCDay()))||(dataFilter==='soon'&&n>=now&&mid(n)<=mid(now)+dayMs))&&searchMatch(queryText,v.place,v.title,v.text,v.need)).sort((a,b)=>a[1]-b[1]);
+ return rows.map(([v,n])=>`<button class="paper post" data-a="shift-${v.id}">
+ <span class="postTop"><strong>${local(v.title)}</strong><b>${totalPay(v)}</b></span>
+ <span>${ic('pin')}${v.place} · ${v.rate} zł/h</span><span>${ic('clockwork')}${showShift(n,v)}</span>
+ ${replies[v.id]?`<span class="flag">${ic('check')} ${replied()}</span>`:''}</button>`).join('')||emptyList()
+}
+function gigs(){
+ return `<div class="marketTop greenTop"><strong>${city()}<span>${demoGigs.length} ${local('ofert|предложений|пропозицій|shifts')}</span></strong>
+ <p>${local('Oferty demo. Wynagrodzenie brutto za zmianę.|Демовакансии. Оплата за смену до вычетов.|Демовакансії. Оплата за зміну до вирахувань.|Demo jobs. Rates are gross for each shift.')}</p></div>
+ ${searchBox(queryText,local('Praca lub dzielnica|Работа или район|Робота або район|Job or district'))}
+ ${filters([['all',local('Wszystkie|Все|Усі|All')],['soon',local('Do jutra|До завтра|До завтра|By tomorrow')],['weekend',local('Weekend|Выходные|Вихідні|Weekend')],['mine',local('Moje|Мои|Мої|Mine')]],dataFilter)}
+ <div id="postList" aria-live="polite">${gigRows()}</div>${demoOnly()}`
+}
+function vacancy(){
+ const v=demoGigs.find(x=>x.id===activeGig),r=activity().responses[v.id],n=r?.start||shiftDate(v,warsaw());
+ return `<section class="paper opportunity">
+ <div class="marketTop greenTop"><strong>${local(v.title)}</strong><div class="pay">${totalPay(v)} <small>${payCaption()}</small></div>
+ <p>${v.hours} h × ${v.rate} zł/h</p></div>
+ <div class="outlineBody"><span class="metaLine">${ic('pin')}${t('place')} · ${v.place}</span>
+ <span class="metaLine">${ic('clockwork')}${showShift(n,v)}</span>
+ <p>${local(v.text)}</p><p>${local(v.need)}</p>
+ ${r?`<div class="success">${ic('check')}${local('Zgłoszenie zapisane w demo|Отклик сохранён в демо|Відгук збережено в демо|Demo application saved')}</div>${r.message?`<p>${esc(r.message)}</p>`:''}${btn('undoGig','removeApply','','outline wide')}`:
+ `<label>${local('Wiadomość (opcjonalnie)|Сообщение (по желанию)|Повідомлення (за бажанням)|Message (optional)')}<textarea maxlength="300" rows="2" id="gigNote"></textarea></label>
+ <button class="primary wide" data-a="applyGig" data-at="${n}">${t('vacancyApply')}</button>`}
+ ${demoOnly()}</div></section>`
+}
+
+
+// Example briefs are kept separate from the customer's own history.
+const demoLeads=[
+ [4,'Centrum',4200,'Montaż 24 regałów|Сборка 24 стеллажей|Монтаж 24 стелажів|Assemble 24 shelving units','Nowe biuro, 3 piętra. Potrzebna ekipa do montażu i mocowania regałów. Materiały na miejscu.|Новый офис, три этажа. Нужно собрать стеллажи и закрепить их на стенах. Материалы на месте.|Новий офіс, три поверхи. Потрібно зібрати стелажі та закріпити їх на стінах. Матеріали на місці.|Three office floors. Assemble the shelving and secure it to the walls. Materials on site.'],
+ [10,'Wygoda',3200,'Sprzątanie 600 m²|Уборка 600 м²|Прибирання 600 м²|Clean 600 m²','Magazyn po remoncie. Mycie posadzek i okien. Potrzebny własny sprzęt.|Склад после ремонта. Вымыть полы и окна. Нужна бригада со своим оборудованием.|Склад після ремонту. Вимити підлогу та вікна. Потрібна бригада зі своїм обладнанням.|Warehouse after renovation. Clean floors and windows using your own equipment.'],
+ [3,'Bojary',360,'Naprawa odpływu|Ремонт слива|Ремонт зливу|Fix a leak'],
+ [11,'Nowe Miasto',1850,'Oświetlenie biura|Освещение офиса|Освітлення офісу|Office lighting','Sprawdzenie 18 opraw i wymiana uszkodzonych. Potrzebny elektryk z uprawnieniami.|Проверить 18 светильников, заменить неисправные. Нужен электрик с допуском.|Перевірити 18 світильників, замінити несправні. Потрібен електрик з допуском.|A qualified electrician is needed to check 18 light fittings and replace faulty ones.'],
+ [1,'Dojlidy',7600,'Malowanie klatek schodowych|Покраска подъездов|Фарбування під’їздів|Paint stairwells','Dwie klatki, po cztery piętra. Przygotowanie ścian i dwie warstwy farby.|Два подъезда по четыре этажа. Подготовить стены и покрасить в два слоя.|Два під’їзди по чотири поверхи. Підготувати стіни та пофарбувати у два шари.|Two four-storey stairwells. Prepare walls and apply two coats of paint.'],
+ [6,'Piaski',650,'Wymiana płytek|Замена плитки|Заміна плитки|Replace cracked tiles']
+];
+const hasVisit=j=>j?.booked&&j.booked.state!=='cancelled';
+const realOpen=j=>!hasVisit(j)&&(!j.selected||j.booked?.state==='cancelled');
+const bidRole=()=>asCompany?'firm':'pro';
+const ownBid=j=>j.demo?activity().bids[j.id+bidRole()]:j[bidRole()];
+function leadsData(){
+ return [...related(),...demoLeads.map(([sample,place,budget,title,desc],i)=>({id:'B-'+(101+i),demo:true,sample,service:examples[sample][0],address:place,budget,heading:local(title),description:local(desc||examples[sample][2])}))]
+}
+const bidStatus=j=>hasVisit(j)?(j.booked.kind===bidRole()?t('visitOk'):local('Zajęte|Исполнитель выбран|Виконавця обрано|Assigned')):local('Oferta złożona|Цена предложена|Ціну запропоновано|Quoted');
+const detailCity=j=>esc(j.address||t('place'));
+const leadTitle=j=>j.heading||shortLabel(j);
+const jobService=j=>j.service??[0,3,1,5,2,4,4,7][j.category];
+const addrShort=j=>esc(j.district||j.address?.split(',')[0]||t('place'));
+function leadRows(){
+ const biz=activity().biz;
+ let rows=leadsData().filter(j=>
+  (realOpen(j)||ownBid(j))&&
+  (leadFilter==='all'||leadFilter==='mine'&&ownBid(j)||leadFilter==='fresh'&&realOpen(j)&&!ownBid(j)||leadFilter==='fit'&&(!biz||biz.kind<0||jobService(j)===biz.kind))&&searchMatch(leadQuery,leadTitle(j),brief(jobService(j)),j.description,j.address,j.id));
+ return rows.map(j=>{
+  const bid=ownBid(j);
+  return `<button class="paper post leadItem" data-a="lead-${j.id}">
+   <span class="thumb">${avatarJob(j)}</span><span class="grow"><strong>${esc(leadTitle(j))}</strong>
+   <small>${addrShort(j)} · ${esc(j.id)}</small>
+   <span class="leadCost">${bid?bidStatus(j)+' · '+esc(bid.price)+' zł':j.budget?esc(j.budget)+' zł':local('Do wyceny|Нужна смета|Потрібен кошторис|Quote needed')}</span></span>${ic('right')}</button>`
+ }).join('')||emptyList()
+}
+function leadsFeed(){
+ asCompany=page==='firms';
+ const biz=activity().biz;
+ let org=biz?`<strong>${esc(biz.name)}</strong><p>${biz.kind<0?local('Wszystkie usługi|Все услуги|Усі послуги|All services'):brief(biz.kind)} · ${biz.staff} ${local('os.|чел.|осіб|staff')}</p>`:`<strong>${local('Zlecenia dla firm|Заказы для компаний|Замовлення для компаній|Company projects')}</strong><p>${local('Sprawdź zakres prac i budżet. Zarejestruj firmę, aby wysłać wycenę.|Посмотри объём работ и бюджет. Чтобы предложить цену, зарегистрируй компанию.|Переглянь обсяг робіт і бюджет. Щоб запропонувати ціну, зареєструй компанію.|Browse scope and budget. Register your company to submit a quote.')}</p>`;
+ return `${asCompany?`<div class="marketTop">${org}${btn('registerBiz',biz?'companyEdit':'registerNow','tower','outline wide')}</div>`:''}
+ ${demoOnly()}
+ ${searchBox(leadQuery,local('Usługa, dzielnica, numer|Услуга, район, номер|Послуга, район, номер|Service, area, ID'))}
+ ${filters([['all',local('Wszystkie|Все|Усі|All')],['fresh',local('Nowe|Новые|Нові|New')],...(biz&&asCompany&&biz.kind>=0?[['fit',local('Profil|По профилю|За профілем|Matched')]]:[]),['mine',local('Moje|Мои|Мої|Mine')]],leadFilter)}
+ <div id="postList" aria-live="polite">${leadRows()}</div>
+ ${btn(asCompany?'oldFirms':'boardPro',asCompany?'market':'proPanel','grid','outline wide')}`
+}
+function selectField(id,label,options){
+ return `<label>${label}<span class="select"><select id="${id}">${options}</select>${ic('down')}</span></label>`
+}
+function registerBiz(){
+ let biz=sampleBiz?{name:'Podlasie Serwis',staff:'250+',kind:-1}:activity().biz;
+ const range=['1–9','10–49','50–249','250+'];
+ return `<section class="paper outlineBody connectForm">
+ ${demoOnly()}<p>${local('Użyj danych fikcyjnych. Profil zapisze się tylko na tym urządzeniu.|Используй вымышленные данные. Профиль сохранится только на этом устройстве.|Використай вигадані дані. Профіль збережеться лише на цьому пристрої.|Use fictional details. This demo profile stays on this device.')}</p>
+ ${activity().biz?'':btn('demoBiz','exampleBiz','spark','link')}
+ <label>${local('Nazwa firmy|Название компании|Назва компанії|Company name')}<input id="bizName" required maxlength="60" autocomplete="off" value="${esc(biz?.name||'')}" placeholder="Podlasie Serwis"></label>
+ ${selectField('bizStaff',local('Liczba pracowników|Сотрудников|Працівників|Employees'),range.map(v=>option(v,v,biz?.staff||'50–249')).join(''))}
+ ${selectField('bizKind',local('Specjalizacja|Специализация|Спеціалізація|Speciality'),option(-1,local('Wszystkie usługi|Все услуги|Усі послуги|All services'),biz?.kind??-1)+Array.from({length:8},(_,i)=>option(i,brief(i),biz?.kind)).join(''))}
+ ${city()}${btn('saveBiz',activity().biz?'completeBiz':'registerNow','check','primary wide')}</section>`
+}
+const newBid=()=>local('Zmień ofertę|Изменить предложение|Змінити пропозицію|Edit quote');
+function lead(){
+ const j=leadsData().find(x=>x.id===focusLead);
+ if(!j)return emptyList();
+ const bid=ownBid(j),biz=activity().biz;
+ let response=bid?`<div class="success">${ic('check')}${bidStatus(j)} · ${esc(bid.price)} zł</div><p>${esc(bid.name)} ${bid.note?' · '+esc(bid.note):''}</p>${hasVisit(j)&&j.booked.kind===bidRole()?`<p>${esc(j.booked.slot)}</p>`:''}`:'';
+ const action=!realOpen(j)?'':asCompany&&!biz?btn('registerBiz','registerNow','tower','primary wide'):buttonLine('placeBid',bid?newBid():t('quoteNow'),bid?'edit':'casework').replace('class="link"','class="primary wide"');
+ return `<div class="paper opportunity">
+ <div class="marketTop"><span class="postTop"><strong>${esc(leadTitle(j))}</strong><span>${esc(j.id)}</span></span>
+ <p>${detailCity(j)}</p>${j.budget?`<div class="leadCost">${local('Budżet|Бюджет|Бюджет|Budget')} · ${esc(j.budget)} zł</div>`:''}</div>
+ <div class="outlineBody">${response}
+ <div class="briefBody">${issueImage(j)?`<button class="thumb expandIssue" data-a="inspectPhoto" aria-label="${t('larger')}">${avatarJob(j)}${ic('expand')}</button>`:`<span class="thumb">${avatarJob(j)}</span>`}<p>${esc(j.description)}</p></div>
+ ${action}${!j.demo?btn('buyer-'+j.id,'viewAsClient','','outline wide'):''}
+ ${demoOnly()}</div></div>`
+}
+function bidDialog(){
+ const j=leadsData().find(x=>x.id===focusLead),b=ownBid(j),biz=activity().biz;
+ if(!realOpen(j))return;
+ if(asCompany&&!biz)return go('registerBiz');
+ dialog('quoteNow',`<div class="connectForm"><b>${esc(leadTitle(j))} · ${j.id}</b>
+ ${asCompany?`<p>${esc(biz.name)}</p>`:`<label>${local('Imię w demo|Имя в демо|Ім’я в демо|Demo name')}<input id="workerName" required maxlength="42" value="${esc(b?.name||'Adam K.')}"></label>`}
+ <label>${local('Pełna cena (zł)|Полная стоимость (zł)|Повна вартість (zł)|Total price (zł)')}<input id="bidCost" inputmode="decimal" type="number" step="0.01" min="0.01" max="9999999" required value="${esc(b?.price??'')}"></label>
+ <label>${local('Ekipa, termin i zakres prac|Бригада, сроки и состав работ|Бригада, терміни й склад робіт|Crew, timing and scope')}<textarea id="bidText" maxlength="240" rows="2">${esc(b?.note||'')}</textarea></label>
+ ${demoOnly()}${btn('saveBid','quoteNow','check','primary wide')}</div>`)
+}
+function saveBid(){
+ const input=$('bidCost'),name=asCompany?activity().biz?.name:$('workerName').value.trim();
+ if(!name){if(!asCompany)$('workerName').focus();return notice(t('empty'))}
+ if(!input.reportValidity()||!Number.isFinite(input.valueAsNumber))return;
+ const bid={name,price:input.valueAsNumber,note:$('bidText').value.trim()};
+ const book=loadBook(),j=book.records.find(r=>r.id===focusLead);
+ if(j){
+  if(!realOpen(j)){closePanel();render();return}
+  j[bidRole()]=bid;
+  book.inbox.push({requestId:j.id,recipient:'client',label:asCompany?9:8,name,amount:bid.price,read:false});
+  if(!writeLocal(RECORDS,book))return;
+ }else if(/^B-\d+$/.test(focusLead)){
+  const a=activity();a.bids[focusLead+bidRole()]=bid;
+  if(!writeLocal(ACTIVITY,a))return;
+ }else return;
+ closePanel();render()
+}
+
+
+// Client shortcut. Persist an order only on an explicit request to see demo offers.
+const offersByKind=[
+ [['HydroFix',150,190],['DripFix',170,220]],
+ [['MontujTo',120,220],['FixPoint',140,240]],
+ [['GardenGo',70,100],['GreenHands',75,105]],
+ [['WattPro',140,190],['VoltMax',160,230]],
+ [['HomeHelp',50,80],['Dom Assist',60,85]],
+ [['AGD Serwis',130,190],['Technik Domowy',150,220]],
+ [['Kolor Pro',240,380],['MalujDom',300,420]],
+ [['FixPoint',120,220],['Dom Assist',140,250]]
+];
+const matchSet=j=>{
+ const k=jobService(j);
+ return ['firm','pro'].filter(r=>j[r]).map(r=>({...j[r],kind:r,cost:j[r].price+' zł'}))
+ .concat(offersByKind[k].map(([name,lo,hi])=>({kind:'sample',name,cost:lo+'–'+hi+([2,4].includes(k)?' zł/h':' zł')})))
+};
+const findRecord=()=>related().find(x=>x.id===focusOrder);
+const activeState=j=>hasVisit(j)?t('visitOk'):j.booked?.state==='cancelled'?t('withdrawn'):j.pro||j.firm?local('Nowa wycena|Есть смета|Є кошторис|Quote received'):t('matches');
+function clientRow(j){
+ return `<button class="job paper item" data-a="buyer-${j.id}"><span class="thumb">${avatarJob(j)}</span>
+ <span class="grow"><strong>${esc(shortLabel(j))}</strong><small>${j.id} · ${activeState(j)}</small></span>${ic('right')}</button>`
+}
+function jobOptions(x){
+ return `<div class="connectForm orderFields">${selectField('area',t('district'),option('',t('place'),x.district)+districts.map(d=>option(d,d,x.district)).join(''))}
+ <label>${local('Budżet w zł (opcjonalnie)|Бюджет в zł (по желанию)|Бюджет у zł (за бажанням)|Budget in zł (optional)')}<input type="number" id="jobBudget" inputmode="numeric" value="${esc(x.budget||'')}" min="1" max="9999999" step="1"></label></div>`
+}
+function readFields(){
+ const x=page==='details'?cursor:task;
+ if($('area'))x.district=$('area').value;
+ if($('jobBudget'))x.budget=$('jobBudget').value;
+}
+async function thumbFor(x){
+ if(!x.photo)return [];
+ if(!x.file)return [];
+ const bitmap=await createImageBitmap(x.file);
+ try{
+  const c=document.createElement('canvas'),ratio=Math.min(1,480/Math.max(bitmap.width,bitmap.height));
+  c.width=Math.max(1,Math.round(bitmap.width*ratio));c.height=Math.max(1,Math.round(bitmap.height*ratio));
+  c.getContext('2d').drawImage(bitmap,0,0,c.width,c.height);
+  return [c.toDataURL('image/jpeg',.72)]
+ }finally{bitmap.close()}
+}
+async function findPros(b){
+ const isDetail=page==='details',x=isDetail?cursor:task;
+ const desc=(isDetail?x.text:$('description').value).trim();
+ if(!desc){notice(t('empty'));return $('description')?.focus()}
+ if($('jobBudget')&&!$('jobBudget').reportValidity())return;
+ readFields();
+ b.disabled=true;
+ try{
+  const photos=await thumbFor(x);
+  if(!b.isConnected)return;
+  const data=loadBook(),service=x.kind??Guide.detect(desc);
+  const same=x.resultId&&data.records.find(j=>j.id===x.resultId&&j.description===desc&&j.service===service&&j.district===(x.district||'')&&j.budget===(x.budget||''));
+  if(same)focusOrder=same.id;
+  else{
+   const next=1+data.records.reduce((n,j)=>Math.max(n,+j.id.slice(3)||0),0);
+   const id='WH-'+String(next).padStart(3,'0');
+   data.records.push({id,description:desc,category:[0,2,4,1,6,3,7,7][service],type:'one',photos,sample:x.sample,service,
+    address:[t('place'),x.district].filter(Boolean).join(', '),district:x.district||'',budget:x.budget||'',when:x.when,createdAt:Date.now()});
+   data.activeId=id;
+   for(const recipient of ['pro','firm'])data.inbox.push({recipient,requestId:id,label:7,read:false});
+   if(!writeLocal(RECORDS,data))return;
+   focusOrder=x.resultId=id;
+  }
+  if(!isDetail){list=list.filter(d=>d.id!==x.id);discard();task=fresh()}
+  stack=['home','jobs'];page='matches';render()
+ }catch{notice(t('badFile'))}finally{b.disabled=false}
+}
+function matches(){
+ const j=findRecord();
+ if(!j)return btn('jobs','jobs','','outline wide');
+ let section;
+ if(hasVisit(j)){
+  section=`<section class="paper outlineBody appointment"><div class="success">${ic('check')}${t('visitOk')}</div><h2>${esc(j.booked.name)}</h2>
+  <p>${esc(j.booked.slot)} · ${detailCity(j)}</p>
+  ${j.booked.cost?`<p>${esc(j.booked.cost)}</p>`:''}
+  ${btn('changeVisit','newVisit','clockwork','outline wide')}${btn('cancelVisit','stopVisit','','link wide')}</section>`
+ }else{
+  section=`${j.booked?`<p>${t('withdrawn')}</p>`:''}
+  <div class="offerStack">${matchSet(j).map((o,i)=>`<button class="post paper" data-a="choosePro-${i}">
+  <span class="postTop"><strong>${esc(o.name)}</strong><b>${esc(o.cost)}</b></span>
+  ${o.note?`<span class="quoteNote">${esc(o.note)}</span>`:''}
+  <span class="offerAction">${o.kind==='firm'?local('Firma|Компания|Компанія|Company'):o.kind==='sample'?t('example'):t('pro')} · ${local('Wybierz termin|Выбрать время|Обрати час|Choose a time')} ${ic('right')}</span></button>`).join('')}</div>
+  <p class="fine">${local('Przykładowe stawki za pracę. Ustal koszt materiałów i dojazdu przed wizytą.|В примерах указана стоимость работы. Уточни цену материалов и выезда до визита.|У прикладах вказано ціну роботи. Уточни вартість матеріалів і виїзду до візиту.|Sample prices cover labour. Check materials and travel costs before a visit.')}</p>`
+ }
+ return `<details class="paper orderSummary"><summary><span class="thumb">${avatarJob(j)}</span><span class="grow"><strong>${esc(shortLabel(j))}</strong><small>${j.id} · ${detailCity(j)}</small></span>${ic('down')}</summary>
+ <p>${esc(j.description)}</p>${j.budget?`<b>${esc(j.budget)} zł</b>`:''}</details>
+ ${demoOnly()}${section}
+ ${btn('fullOrder','openFull','inbox','outline wide')}
+ ${btn('jobs','mine','','link wide')}`
+}
+function futureSlots(j){
+ const now=warsaw(),today=mid(now),slots=[];
+ for(let i=j.when==='tomorrow'?1:0;i<=9;i++){
+  const date=today+i*dayMs;
+  if(j.when==='weekend'&&![0,6].includes(new Date(date).getUTCDay()))continue;
+  for(const hr of [10,12,14.5,18]){
+   const at=date+hr*3600000;
+   if(at>now+30*60000&&(!hasVisit(j)||j.booked.slot!==labelSlot(at)&&j.booked.at!==at))slots.push(at);
+  }
+  if(slots.length>=7)break
+ }
+ return slots;
+}
+function timeslot(){
+ const j=findRecord();
+ if(!j||!visitOffer)return btn('jobs','jobs','','outline wide');
+ const slots=futureSlots(j),days=[...new Set(slots.map(mid))];
+ return `<section class="paper outlineBody"><div class="postTop"><strong>${esc(visitOffer.name)}</strong><b>${esc(visitOffer.cost||'')}</b></div>
+ <p>${esc(shortLabel(j))} · ${detailCity(j)}</p>
+ <small>${local('Czas w Polsce|Время по Польше|Час у Польщі|Polish time')}</small>
+ ${days.map(d=>`<h3>${dateFmt(d)}</h3><div class="hours">${slots.filter(n=>mid(n)===d).map(n=>`<button aria-pressed="false" data-a="hour-${n}">${hourFmt(n)}</button>`).join('')}</div>`).join('')}
+ <button data-a="confirmVisit" disabled class="primary wide">${t('scheduleNow')}</button>
+ ${demoOnly()}</section>`
+}
+function storeVisit(cancel=false){
+ const data=loadBook(),j=data.records.find(x=>x.id===focusOrder);
+ if(!j)return;
+ const old=hasVisit(j)?j.booked:null;
+ if(cancel){
+  if(!old)return;
+  j.booked.state='cancelled';delete j.selected
+ }else{
+  if(!visitOffer||!daySlot||!futureSlots(j).includes(daySlot)){
+   daySlot=0;render();notice(local('Wybierz inną godzinę|Выбери другое время|Обери інший час|Choose another time'));return
+  }
+  const {kind,name,cost}=visitOffer;
+  j.selected={kind,name};
+  j.booked={kind,name,cost,at:daySlot,slot:labelSlot(daySlot),state:old?'rescheduled':'confirmed'}
+ }
+ for(const recipient of ['client',j.booked.kind])if(recipient!=='sample')data.inbox.push({requestId:j.id,recipient,label:cancel?16:old?15:14,name:j.booked.name,slot:j.booked.slot,previousSlot:old?.slot||'',read:false});
+ data.activeId=j.id;
+ if(!writeLocal(RECORDS,data))return;
+ if(cancel){closePanel();render()}else back()
+}
+
+
+function openPortal(id){
+ if(id==='firms'||id==='leads'){asCompany=id==='firms';leadQuery='';leadFilter='all'}
+ if(id==='gigs'){dataFilter='all';queryText=''}
+ if(id==='registerBiz')sampleBiz=false;
+ go(id)
+}
+function showBuyer(id){
+ focusOrder=id;go('matches')
+}
+function redrawList(){
+ const pane=$('postList');
+ if(!pane)return;
+ pane.innerHTML=page==='gigs'?gigRows():leadRows()
+}
+document.addEventListener('input',e=>{
+ const id=e.target.id;
+ if(id==='searchPlace'){
+  if(page==='gigs')queryText=e.target.value;else leadQuery=e.target.value;
+  redrawList()
+ }
+ if(id==='jobBudget'||id==='area')readFields()
+});
+function connectAction(k,b){
+ if(k==='route-pro')return openPortal('leads');
+ if(['gigs','firms','leads','registerBiz'].includes(k))return openPortal(k);
+ if(k==='route-firms'||k==='route-gig')return openPortal(k==='route-firms'?'firms':'gigs');
+ if(k==='oldFirms'){marketRole='firms';bridge=null;return go('board')}
+ if(k==='fullOrder'){marketRole='client';bridge={saved:focusOrder};return go('board')}
+ if(k==='clearFilters'){
+  if(page==='gigs'){dataFilter='all';queryText=''}else{leadFilter='all';leadQuery=''}
+  return render()
+ }
+ if(k.startsWith('filter-')){
+  const value=k.slice(7);
+  if(page==='gigs')dataFilter=value;else leadFilter=value;
+  b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  return redrawList()
+ }
+ if(k.startsWith('shift-')){activeGig=k.slice(6);return go('vacancy')}
+ if(k==='applyGig'||k==='undoGig'){
+  const a=activity();
+  if(k==='applyGig'){
+   if(+b.dataset.at<=warsaw()){render();return}
+   a.responses[activeGig]={start:+b.dataset.at,message:$('gigNote').value.trim()}
+  }else delete a.responses[activeGig];
+  if(writeLocal(ACTIVITY,a))render();
+  return
+ }
+ if(k.startsWith('lead-')){focusLead=k.slice(5);return go('lead')}
+ if(k==='demoBiz'){sampleBiz=true;render();return}
+ if(k==='saveBiz'){
+  const name=$('bizName').value.trim();
+  if(!name){$('bizName').value='';$('bizName').reportValidity();return}
+  const a=activity();a.biz={name,kind:+$('bizKind').value,staff:$('bizStaff').value};
+  if(writeLocal(ACTIVITY,a)){sampleBiz=false;leadFilter='all';back();notice(local('Zapisano profil demo|Демопрофиль сохранён|Демопрофіль збережено|Demo profile saved'))}
+  return
+ }
+ if(k==='inspectPhoto'){
+  const j=leadsData().find(x=>x.id===focusLead);
+  if(!j||!issueImage(j))return;
+  const el=$('zoom');
+  el.innerHTML=`<div class="zoomBox"><div class="zoomLine"><b>${esc(leadTitle(j))}</b>${lab('cancelZoom','close','close')}</div>
+   <img alt="${esc(leadTitle(j))}" src="${esc(issueImage(j))}"></div>`;
+  return el.showModal()
+ }
+ if(k==='placeBid')return bidDialog();
+ if(k==='saveBid')return saveBid();
+ if(k==='findNow')return findPros(b);
+ if(k.startsWith('buyer-'))return showBuyer(k.slice(6));
+ if(k.startsWith('choosePro-')||k==='changeVisit'){
+  const j=findRecord();
+  if(!j)return;
+  visitOffer=k==='changeVisit'?j.booked:matchSet(j)[+k.slice(10)];daySlot=0;return go('timeslot')
+ }
+ if(k.startsWith('hour-')){
+  daySlot=+k.slice(5);
+  document.querySelectorAll('.hours button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  document.querySelector('[data-a="confirmVisit"]').disabled=false;
+  return
+ }
+ if(k==='cancelVisit')return dialog('stopVisit',`<p>${esc(findRecord()?.booked?.slot)}</p>${btn('doCancelVisit','stopVisit','','primary wide')}${btn('close','back','','outline wide')}`);
+ if(k==='doCancelVisit')return storeVisit(true);
+ if(k==='confirmVisit')return storeVisit();
+ return false
+}
+const connected={firms:leadsFeed,leads:leadsFeed,gigs,vacancy,lead,matches,timeslot,registerBiz};
+window.addEventListener('message',e=>{
+ if(e.origin!==location.origin||!$('board')||e.source!==$('board').contentWindow||!['firms','gigs','leads'].includes(e.data?.workHubRoute))return;
+ openPortal(e.data.workHubRoute)
+});
+
+
 function home(){
  return `<section class="hero">
  <div class="orbit"></div><span class="dust"></span>
  <button class="heroMe" data-a="assist"><span class="hey">${star} ${t('hello')}</span><h1>${t('help')}</h1>
  <img class="wave" src="amis-wave.webp" alt="Amis"></button>
  <div class="chatTap">${lab('photo','photo','camera','camera')}<button class="placeholder" data-a="write">${t('write')}</button>${lab('assist','assist','go','go')}</div></section>
- ${sub('services','services')}${services(false)}
- ${sub('mine','jobs')}${list.length?draftTile(list[0]):''}${card()}
- <div class="group more">${jump('boardPro','proPanel','pro')}${jump('album','album','album')}${jump('benefits','benefits','people')}</div>`
+ ${portals()}${sub('services','services')}${services(false)}
+ ${sub('mine','jobs')}${related().length?clientRow(related()[0]):list.length?draftTile(list[0]):''}${card()}
+ <div class="group more">${jump('leads','leads','loupe')}${jump('boardPro','proPanel','pro')}${jump('album','album','album')}${jump('benefits','benefits','people')}</div>`
 }
-function jobs(){return `${btn('create','newJob','plus','primary wide')}${list.map(draftTile).join('')}${sub('prevJob')}${card()}<div class="group">${jump('new','new','two')}${jump('log','history','history')}${jump('boardClient','market','grid')}</div><p class="fine">${t('storage')}</p>`}
+function jobs(){return `${btn('create','newJob','plus','primary wide')}${btn('leads','leads','loupe','outline wide')}${related().map(clientRow).join('')}${list.map(draftTile).join('')}${sub('prevJob')}${card()}<div class="group">${jump('new','new','two')}${jump('log','history','history')}${jump('boardClient','market','grid')}</div><p class="fine">${t('storage')}</p>`}
 
 
 const bubble=(text,me=false)=>`<div class="bubble ${me?'mine':''}">${me?'':avatar}<div>${text}</div></div>`;
@@ -560,10 +1014,10 @@ function assist(){
  ${!known?`<div class="intro">${avatar}<h2>${t('hello')}</h2><p>${t('tip')}</p></div>`:''}
  ${!known?bubble(t('intro')):task.body?bubble(esc(task.body),true):''}
  ${preview(task,true)}${task.photo?`<div class="fine">${t(task.sample!=null?'prepared':task.body||task.details?'photosafe':'noImageAI')}</div>`:''}
- ${known?`<button class="kind paper" data-a="services">${iconTile(task.kind)}<span class="grow"><small>${t('other')}</small>${brief(task.kind)}</span>${ic('down')}</button>
+ ${known?`<button class="kind paper" data-a="services">${iconTile(task.kind)}<span class="grow"><small>${t('other')}</small>${task.sample!=null&&examples[task.sample][0]===task.kind?picTitle(task.sample):brief(task.kind)}</span>${ic('down')}</button>
  ${bubble(task.sample!=null&&examples[task.sample][0]===task.kind&&examples[task.sample][3]?local(examples[task.sample][3]):Guide.prompt(task.kind,lang))}
  ${task.details?bubble(esc(task.details),true):''}
- ${!task.when?`<div class="suggestions quickDate">${['today','tomorrow','weekend'].map(k=>chip(k)).join('')}</div>`:bubble(t(task.when),true)}
+ <div class="suggestions quickDate">${['today','tomorrow','weekend'].map(k=>`<button class="chip" data-a="${k}" aria-pressed="${task.when===k}">${t(k)}</button>`).join('')}</div>
  ${task.body||task.details?btn('review','review','jobs','primary wide'):''}`:`<div class="suggestions">${chip('leak','issue')}${chip('album')}${chip('services')}${chip('new','check')}</div>`}
  </div>`
 }
@@ -588,10 +1042,12 @@ function send(){
 function compile(){return [task.body,task.details,task.note,task.when?t(task.when):'',t('reqline')].map(x=>x.trim()).filter(Boolean).join('\n')}
 function review(){
  const x=page==='details'?cursor:task;
- return `<div class="paper content"><span class="line by">${star} ${t('fromAmis')}</span><h2>${brief(x.kind)}</h2>${city()}${preview(x)}
- ${page==='details'?`<p class="lines">${esc(x.text)}</p>`:`<label>${t('text')}<textarea rows="6" id="description" maxlength="2400">${esc(x.text??compile())}</textarea></label>`}
- <p class="fine">${t('local')} · ${t('storage')}</p>
- ${page==='details'?btn('bridge','useDraft','go','primary wide')+btn('copyJob','copyJob','copy','outline wide')+btn('editJob','editJob','edit','outline wide'):btn('saveJob','saveJob','check','primary wide')}</div>
+ return `<div class="paper content reviewPanel"><span class="line by">${star} ${t('fromAmis')}</span><div class="checkIntro">${preview(x)}<div><h2>${shortLabel({service:x.kind,sample:x.sample})}</h2>${city()}</div></div>
+ ${page==='details'?`<p class="lines">${esc(x.text)}</p>`:`<label>${t('text')}<textarea rows="4" id="description" maxlength="2400">${esc(x.text??compile())}</textarea></label>`}
+ ${jobOptions(x)}
+ <p class="fine">${t('quickPost')}</p>
+ ${btn('findNow','findNow','loupe','primary wide')}
+ ${page==='details'?btn('bridge','market','grid','outline wide')+btn('copyJob','copyJob','copy','outline wide')+btn('editJob','editJob','edit','outline wide'):btn('saveJob','saveJob','save','outline wide')}</div>
  ${page==='details'?btn('deleteJob','del','','link wide'):btn('other','other','grid','link wide')}`
 }
 const proName=()=>['Marek K.','Adam W.','Piotr S.'][topic];
@@ -613,8 +1069,8 @@ function thread(){
 }
 const language=()=>`<label class="locale">${ic('globe')} ${t('lang')}${select('lang',titles,lang,t('lang'))}</label>`;
 function profile(){
- return `${userIntro()}
- <div class="group">${language()}${jump('about','about','about')}${jump('album','album','album')}${jump('boardPro','proPanel','pro')}${jump('boardClient','market','grid')}</div>
+ return `${userIntro()}${portals()}
+ <div class="group">${language()}${jump('about','about','about')}${jump('album','album','album')}${jump('leads','leads','loupe')}${jump('boardPro','proPanel','pro')}${jump('boardClient','market','grid')}</div>
  <div class="group">${jump('new','new','two')}${jump('info','info','help')}</div><p class="fine">${t('marketHint')} ${t('storage')}</p>`
 }
 function quote(){
@@ -630,13 +1086,13 @@ function head(){
  return `<header class="bar">${lab('back','back','back')}<span class="label">${page==='thread'?proface():page==='assist'?avatar:''}<span>${key}${page==='thread'?`<small>${t('qdemo')}</small>`:''}</span></span>${extra}</header>`
 }
 function tabs(){
- const active=steps.includes(page)||page==='details'?'jobs':page==='thread'?'inbox':['review','services'].includes(page)?'assist':page;
+ const active=steps.includes(page)||['details','timeslot','matches'].includes(page)?'jobs':page==='thread'?'inbox':['review','services'].includes(page)?'assist':page;
  return `<nav>${tabkeys.map(k=>`<button data-a="${k}" aria-pressed="${active===k}"><span class="navIcon ${k==='inbox'&&!seen?'unread':''}">${k==='assist'?avatar:ic(k)}</span>${t(k)}</button>`).join('')}</nav>`
 }
 function render(){
  paintStory();
  document.documentElement.lang=codes[lang];document.title='WorkHub · '+t('assist')+' · '+t('place');
- const body={home,jobs,assist,inbox,profile,details:review,review,thread,services:()=>`<h2>${t('selectQ')}</h2>${services(true)}<div class="group">${jump('boardClient','market','grid')}${jump('boardPro','proPanel','pro')}${jump('album','album','album')}${jump('benefits','benefits','people')}</div>`,board:()=>`<iframe id="board" title="${t('market')}"></iframe>`};
+ const body={...connected,home,jobs,assist,inbox,profile,details:review,review,thread,services:()=>`<h2>${t('selectQ')}</h2>${services(true)}<div class="group">${jump('boardClient','market','grid')}${jump('leads','leads','loupe')}${jump('boardPro','proPanel','pro')}${jump('album','album','album')}${jump('benefits','benefits','people')}</div>`,board:()=>`<iframe id="board" title="${t('market')}"></iframe>`};
  const chat=page==='thread'||page==='assist';
  $('app').innerHTML=`${head()}<main class="${page}">${(body[page]||quote)()}</main>${chat?composer():page==='board'?'':tabs()}`;
  if(page==='board'){window.openBoard($('board'),lang,marketRole,bridge,t('boardSend'));bridge=null}
@@ -738,9 +1194,10 @@ document.addEventListener('click',async e=>{
  if(key==='back')return back();
  if(b.closest('nav')||['home','inbox','profile','services','jobs','thread','assist'].includes(key)||steps.includes(key))return go(key);
  if(key==='write'){go('assist');$('chatfield').focus();return}
+ if(connectAction(key,b)!==false)return;
  if(sideAction(key)!==false)return;
  if(key==='removePhoto'){discard();task.photo='';delete task.file;delete task.sample;return render()}
- if(['today','tomorrow','weekend'].includes(key)){task.when=key;delete task.text;render();return bottom()}
+ if(['today','tomorrow','weekend'].includes(key)){task.when=task.when===key?'':key;delete task.text;render();return bottom()}
  if(key==='bridge')return dialog('useDraft',`<p>${t('boardNote')}</p>${btn('transfer','next','go','primary wide')}`);
  if(key==='transfer'){marketRole='client';bridge=cursor;return go('board')}
  if(key==='leak'){task.note=t('issue');return send()}
@@ -755,7 +1212,7 @@ document.addEventListener('click',async e=>{
  if(key==='clear'){closePanel();return reset()}
  if(key==='other')return go('services');
  if(/^svc\d$/.test(key)){
-   task.kind=+key.slice(-1);if(page==='services')page=stack.pop()||'home';
+   task.kind=+key.slice(-1);if(task.sample!=null&&examples[task.sample][0]!==task.kind)delete task.sample;if(page==='services')page=stack.pop()||'home';
    if(page==='review')return render();return go('assist')
  }
  if(key==='review'){
@@ -763,6 +1220,8 @@ document.addEventListener('click',async e=>{
     return go('review')
  }
  if(key==='saveJob'){
+   if(!window.document.getElementById('jobBudget').reportValidity())return;
+   readFields();
    const text=$('description').value.trim();if(!text){notice(t('empty'));return $('description').focus()}
    const old=list.find(x=>x.id===task.id);
    if(old&&old.photo!==task.photo&&old.photo)URL.revokeObjectURL(old.photo);
@@ -814,7 +1273,9 @@ clock();setInterval(clock,15000);
 preset(['1','2'].includes(q.get('job'))?+q.get('job'):0);
 stack=[];page='home';render();
 const requested=q.get('screen');
-if([...tabkeys,...steps,'services','thread'].includes(requested))go(requested);
+const jumpTo={gig:'gigs',jobsBoard:'gigs',companies:'firms',business:'firms',firm:'firms',pro:'leads'}[requested]||requested;
+if(['gigs','firms','leads'].includes(jumpTo))openPortal(jumpTo);
+else if([...tabkeys,...steps,'services','thread'].includes(requested))go(requested);
 else if(q.has('job'))go('compare');
 if(location.hash==='#how'||requested==='benefits')roleSheet(-1,true);
 if(requested==='gallery')allPhotos();
