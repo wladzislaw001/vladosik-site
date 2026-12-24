@@ -839,13 +839,13 @@ function matches(){
   section=`<section class="paper outlineBody appointment"><div class="success">${ic('check')}${t('visitOk')}</div><h2>${esc(j.booked.name)}</h2>
   <p>${esc(j.booked.slot)} · ${detailCity(j)}</p>
   ${j.booked.cost?`<p>${esc(j.booked.cost)}</p>`:''}
-  ${btn('changeVisit','newVisit','clockwork','outline wide')}${btn('cancelVisit','stopVisit','','link wide')}</section>`
+  ${btn('changeVisit','newVisit','clockwork','outline wide')}${btn('cancelVisit','stopVisit','','link wide')}${opinionActions(false)}</section>`
  }else{
   section=`${j.booked?`<p>${t('withdrawn')}</p>`:''}
-  <div class="offerStack">${matchSet(j).map((o,i)=>`<button class="post paper" data-a="choosePro-${i}">
+  <div class="offerStack">${matchSet(j).map((o,i)=>`<div class="proCard paper"><button class="post" data-a="choosePro-${i}">
   <span class="postTop"><strong>${esc(o.name)}</strong><b>${esc(o.cost)}</b></span>
   ${o.note?`<span class="quoteNote">${esc(o.note)}</span>`:''}
-  <span class="offerAction">${o.kind==='firm'?local('Firma|Компания|Компанія|Company'):o.kind==='sample'?t('example'):t('pro')} · ${local('Wybierz termin|Выбрать время|Обрати час|Choose a time')} ${ic('right')}</span></button>`).join('')}</div>
+  <span class="offerAction">${o.kind==='firm'?local('Firma|Компания|Компанія|Company'):o.kind==='sample'?t('example'):t('pro')} · ${local('Wybierz termin|Выбрать время|Обрати час|Choose a time')} ${ic('right')}</span></button>${reviewLink(o,i,j)}</div>`).join('')}</div>
   <p class="fine">${local('Przykładowe stawki za pracę. Ustal koszt materiałów i dojazdu przed wizytą.|В примерах указана стоимость работы. Уточни цену материалов и выезда до визита.|У прикладах вказано ціну роботи. Уточни вартість матеріалів і виїзду до візиту.|Sample prices cover labour. Check materials and travel costs before a visit.')}</p>`
  }
  return `<details class="paper orderSummary"><summary><span class="thumb">${avatarJob(j)}</span><span class="grow"><strong>${esc(shortLabel(j))}</strong><small>${j.id} · ${detailCity(j)}</small></span>${ic('down')}</summary>
@@ -985,9 +985,459 @@ function connectAction(k,b){
  if(k==='confirmVisit')return storeVisit();
  return false
 }
-const connected={firms:leadsFeed,leads:leadsFeed,gigs,vacancy,lead,matches,timeslot,registerBiz};
+// 0% demo. Inputs in whole PLN, amounts returned in grosz including the upfront payment in total.
+function paymentSchedule(gross, upfront, months) {
+  if (!Number.isSafeInteger(gross) || gross <= 0 || !Number.isSafeInteger(gross * 100) ||
+      !Number.isSafeInteger(upfront) || upfront < 0 || upfront >= gross ||
+      ![6, 12, 24].includes(months)) {
+    throw new RangeError('Invalid installment terms');
+  }
+  const total = gross * 100;
+  const principal = total - upfront * 100;
+  const regular = Math.floor(principal / months);
+  const last = principal - regular * (months - 1);
+  return { principal, regular, last, total, months };
+}
+
+// Reputation in the demo follows the provider across requests for the same service.
+Object.assign(texts,{
+ ratings:'Opinie klientów|Отзывы клиентов|Відгуки клієнтів|Customer reviews',
+ grade:'Oceń pracę|Оценить работу|Оцінити роботу|Rate the work',
+ postGrade:'Zapisz w demo|Сохранить в демо|Зберегти в демо|Save in demo',
+ roof:'Dach od podstaw|Крыша с нуля|Дах з нуля|New roof',
+ bidsRoof:'Wstępne wyceny|Предварительные сметы|Попередні кошториси|Estimates',
+ meetRoof:'Wizyta na pomiar|Выезд на замер|Виїзд на замір|Site survey',
+ waitRoof:'Termin pomiaru|Замер на объекте|Замір на об’єкті|Survey booking',
+ measureRoof:'Wyniki pomiaru|Итоги замера|Результати заміру|Survey results',
+ teamRoof:'Ekipa i kosztorys|Бригада и смета|Бригада й кошторис|Crew and quote',
+ storeRoof:'Sklepy partnerskie|Магазины-партнёры|Магазини-партнери|Partner stores',
+ payRoof:'Płatność|Оплата материалов|Оплата матеріалів|Materials payment',
+ checkRoof:'Sprawdź zamówienie|Проверить заказ|Перевірити замовлення|Check order',
+ savedRoof:'Twój projekt|Мой проект|Мій проєкт|My project',
+ chooseVisit:'Ustal pomiar|Согласовать замер|Узгодити замір|Arrange survey',
+ rangeRoof:'Porównaj wyceny|Сравнить сметы|Порівняти кошториси|Compare estimates',
+ getVisit:'Potwierdź termin w demo|Подтвердить замер в демо|Підтвердити замір у демо|Confirm demo visit',
+ mockMeasure:'Symuluj pomiar|Смоделировать замер|Змоделювати замір|Simulate survey',
+ toTeam:'Wybierz ekipę|Выбрать бригаду|Обрати бригаду|Select a crew',
+ toStore:'Akceptuję prace · Sklepy|Согласовать и выбрать магазин|Погодити роботи й до магазину|Accept work quote and shop',
+ basketRoof:'Do płatności|К оплате|До оплати|Payment options',
+ roofBuy:'Zamów w demo|Оформить в демо|Оформити в демо|Place demo order',
+ fullNow:'Od razu|Сразу|Одразу|In full', splitPay:'Raty 0%|Рассрочка 0%|Розстрочка 0%|0% instalments',
+ goodsRoof:'Materiały|Материалы|Матеріали|Materials',
+ freightRoof:'Dostawa|Доставка|Доставка|Delivery',
+ costRoof:'Cały projekt|Весь проект|Увесь проєкт|Whole project',
+ teamCost:'Robocizna|Работы|Роботи|Labour',
+ paidGoods:'Sklep z dostawą|Магазин с доставкой|Магазин з доставкою|Store incl. delivery',
+ ridges:'Dach dwuspadowy|Двускатная|Двосхилий|Gable roof',
+ hips:'Dach czterospadowy|Четырёхскатная|Чотирисхилий|Hip roof',
+ metalTile:'Blachodachówka|Металлочерепица|Металочерепиця|Metal tile',
+ clayTile:'Dachówka ceramiczna|Керамическая черепица|Керамічна черепиця|Clay tile',
+ newRoof:'Nowy projekt|Новый проект|Новий проєкт|New project',
+ noRatings:'Brak ocen|Пока нет оценок|Поки немає оцінок|No ratings yet',
+ resumeRoof:'Wróć do projektu|Вернуться к проекту|Повернутися до проєкту|Resume project'
+});
+const RoofMasters=[{name:'Tomasz K. · DachForma',rate:176},{name:'Julia M. · Belka',rate:194}];
+const R=window.WorkRatings,roofOffer=i=>({name:RoofMasters[i].name,kind:'roofer',k:8,index:i});
+function rated(o,j){
+ const k=j?jobService(j):o.k;
+ const idx=j?(o.kind==='sample'?offersByKind[k].findIndex(a=>a[0]===o.name):-1):o.index;
+ const key=R.person(o.name,k,o.kind);
+ return {key,...R.read(key,k,idx,lang)}
+}
+const reviewLink=(o,i,j)=>{
+ const info=rated(o,j);
+ return `<button class="starsLink" data-a="${j?'ratings':'roofRatings'}-${i}" aria-label="${esc(o.name)} · ${t('ratings')}">
+ <span class="amber">★ ${info.mean||'–'}</span> ${info.count?local('Opinie|Отзывы|Відгуки|Reviews')+' ('+info.count+')':t('noRatings')}${ic('right')}</button>`
+};
+function showReviews(i,roof){
+ const j=roof?null:findRecord(),o=roof?roofOffer(i):matchSet(j)[i],info=rated(o,j);
+ dialog('ratings',`<section class="reviewList"><h3>${esc(o.name)}</h3>
+ ${info.count?`<div class="scoreBox"><b>★ ${info.mean}</b><span>${local('Oceny|Оценок|Оцінок|Ratings')} · ${info.count}</span></div>
+ <small>${local('Najnowsze opinie · demo|Последние отзывы · демо|Останні відгуки · демо|Recent reviews · demo')}</small>
+ ${info.comments.map(x=>`<article><strong>${esc(x.name||local('Twoja opinia|Твой отзыв|Твій відгук|Your review'))}</strong><span class="amber">${'★'.repeat(x.stars)}${'☆'.repeat(5-x.stars)}</span><p>${esc(x.text)}</p></article>`).join('')}`:`<p>${t('noRatings')}</p>`}
+ ${btn(roof?'roofer-'+i:'choosePro-'+i,roof?'chooseVisit':'pickTime','','primary wide')}
+ ${demoOnly()}</section>`)
+}
+let reviewing=null;
+function gradeWork(roof){
+ const j=roof?null:findRecord();
+ if(roof?!project?.ordered:!hasVisit(j))return;
+ const o=roof?roofOffer(project.foreman):j.booked;
+ const {key,comments}=rated(o,j),job=roof?project.id:j.id;
+ const own=comments.find(x=>x.job===job);
+ reviewing={key,job,stars:own?.stars||0};
+ dialog('grade',`<div class="connectForm"><strong>${esc(o.name)}</strong>
+ <p>${local('Po wykonaniu prac w demo oceń jakość i terminowość.|Когда работа в демо выполнена, оцени качество и соблюдение сроков.|Після робіт у демо оціни якість та строки.|After the demo work is done, rate quality and timing.')}</p>
+ <div class="rateRow">${[1,2,3,4,5].map(v=>`<button aria-label="${v} / 5" data-a="starPick-${v}" aria-pressed="${reviewing.stars===v}" class="${v<=reviewing.stars?'lit':''}">★</button>`).join('')}</div>
+ <label>${local('Komentarz|Комментарий|Коментар|Comment')}<textarea id="opinion" rows="3" maxlength="350" required>${esc(own?.text||'')}</textarea></label>${demoOnly()}${btn('sendRating','postGrade','','primary wide')}</div>`)
+}
+function opinionActions(roof){
+ const j=roof?null:findRecord(),who=roof?roofOffer(project.foreman):j.booked;
+ const info=rated(who,j),own=info.comments.find(c=>c.job===(roof?project.id:j.id));
+ return `${own?`<div class="ratedByMe"><span class="amber">${'★'.repeat(own.stars)}</span><p>${esc(own.text)}</p></div>`:''}${btn(roof?'roofGrade':'grade','grade','edit','outline wide')}`
+}
+
+
+// Roof estimates use the building footprint only until an explicit demo survey.
+texts.pickTime='Wybierz termin|Выбрать время|Обрати час|Choose a time';
+const planKey='wh-roof-plans-v1';
+const plans=()=>{const a=readLocal(planKey);return Array.isArray(a)?a.filter(p=>p&&/^D-\d+$/.test(p.id)):[]};
+const freshRoof=()=>({length:10,width:8,slope:35,eave:0.5,hip:0,clay:0,foreman:0,crew:3,district:0,frame:0,shop:0,delivery:1,months:12,deposit:0});
+let project=freshRoof(),pendingTime=0;
+const zNum=(v,dec=0)=>v.toLocaleString(['pl-PL','ru-RU','uk-UA','en-GB'][lang],{minimumFractionDigits:dec,maximumFractionDigits:dec});
+const zl=(n)=>zNum(n,n%1?2:0)+' zł';
+const band=(lo,hi)=>zNum(lo)+'–'+zl(hi);
+const modeRoof=p=>t(p.hip?'hips':'ridges');
+const frameLabels=()=>[local('Więźba z drewna|Деревянные стропила|Дерев’яні крокви|Timber frame'),local('Wiązary prefabrykowane|Готовые фермы|Готові ферми|Prefab trusses')];
+const distName=p=>p.district?districts[p.district-1]:t('place');
+const surf=()=>local('m²|м²|м²|m²');
+const metres=()=>local('m|м|м|m');
+const covering=p=>t(p.clay?'clayTile':'metalTile');
+const square=n=>zNum(n,n%1?1:0)+' '+surf();
+const prefix=(title,value)=>`<div class="billRow"><span>${title}</span><strong>${value}</strong></div>`;
+const house=`<svg aria-hidden="true" viewBox="0 0 172 122" class="isoRoof">
+ <g stroke="#78cef6" opacity=".32" fill="none"><path d="M5 82 100 32 170 66M8 95l90-50 70 36M5 105l88-48 72 35M18 113l80-44 58 31M13 58l118 54M28 51l119 54M44 44l119 54M60 37l112 50M74 30l94 43M30 96V40M87 117V65M144 85V29" stroke-dasharray="2 3"/></g>
+ <path d="m13 88 75 31 74-37-70-30Z" fill="#071730" opacity=".46"/>
+ <path d="M30 52 88 73v37L30 86Z" fill="#a5d3ee"/><path d="m88 73 56-29v37l-56 29Z" fill="#5688ae"/>
+ <path d="M30 52 57 18 88 73Z" fill="#e1f2ff"/>
+ <path d="m40 60 11 4v15l-11-4zm25 9 13 5v21L65 90Z" fill="#133259"/><path d="m101 74 13-7v17l-13 6zm25-13 11-6v17l-11 6Z" fill="#102747"/>
+ <path d="M20 53 56 11l41 63-6 4-35-56-30 35Z" fill="#ffd09b"/>
+ <path d="m56 11 61-9 39 43-59 29Z" fill="#ff8c50"/>
+ <path d="m56 11 61-9 39 43-59 29Z" fill="#ed7749"/>
+ <g stroke="#ab4436" stroke-width="1.6" opacity=".78"><path d="m65 10 41 59m-30-61 40 56M86 7l40 52M97 5l40 49M108 3l40 46M64 24l61-13M72 37l61-17M81 50l60-21M89 62l59-25"/></g>
+ <path d="M57 12 118 3M20 53l36-41 41 62 58-29" stroke="#ffd798" stroke-linejoin="round" stroke-width="4" fill="none"/>
+ <path d="M98 75v5l58-30v-5" fill="#263c58"/>
+ <path d="m24 91 59 24m-58-28-3 8m62 16-3 9m13-6 57-29m-59 25 4 8m52-37 5 8" stroke="#83ddff" stroke-width="1.6" fill="none"/>
+ </svg>`;
+const roofLink=()=>`<button class="roofLink" data-a="roofStart">${house}<span><strong>${t('roof')}</strong><small>${local('Wycena · Pomiar · Raty|Смета · Замер · Рассрочка|Кошторис · Замір · Розстрочка|Estimate · Survey · Instalments')}</small></span>${ic('right')}</button>`;
+const projectLink=p=>`<button class="job paper item roofMini" data-a="project-${p.id}">${house}<span class="grow"><strong>${t('roof')} · ${p.id}</strong><small>${p.ordered?t('savedRoof'):p.survey?t('teamRoof'):labelSlot(p.at)}</small></span>${ic('right')}</button>`;
+const saveRoof=p=>writeLocal(planKey,[p,...plans().filter(x=>x.id!==p.id)]);
+const projectStatus=p=>p.ordered?'savedRoof':p.survey?'teamRoof':'waitRoof';
+const roofArea=p=>Math.ceil((p.length+2*p.eave)*(p.width+2*p.eave)/Math.cos(p.slope*Math.PI/180));
+const baseWork=(p,i)=>RoofMasters[i].rate+p.hip*26+p.clay*20+(p.slope>40?12:0);
+const crewFee=p=>baseWork(p,p.foreman)+(p.crew===5?18:0);
+const work=p=>p.area*crewFee(p);
+const crewDays=(p,count)=>Math.ceil(p.area*(1+.2*p.hip+.16*p.clay)/(count===3?12:17));
+const roofScope=p=>`${zNum(p.length,p.length%1?1:0)} × ${zNum(p.width,p.width%1?1:0)} ${metres()} · ${modeRoof(p)} · ${p.slope}° · ${frameLabels()[p.frame]} · ${covering(p)}`;
+const stepsRoof=['roof','bidsRoof','meetRoof','waitRoof','measureRoof','teamRoof','storeRoof','payRoof','checkRoof','savedRoof'];
+function trail(){
+ const idx=stepsRoof.indexOf(page);
+ const pos=[0,1,2,2,3,4,5,6,7,7][idx];
+ return `<div class="roofTrail"><span>${project.id||'WorkHub'} · ${t('demoSide')}</span><b>${pos+1} / 8</b></div><div class="roofTicks">${Array.from({length:8},(_,n)=>`<i class="${n<=pos?'on':''}"></i>`).join('')}</div>`
+}
+const phase=(title,txt,art=false)=>`<div class="phase ${art?'blueprint':''}">${art?house:''}<strong>${title}</strong><p>${txt}</p></div>`;
+const roofInput=(f,label,min,max,step=1)=>`<label>${label}<input id="dim-${f}" type="number" inputmode="${step===1?'numeric':'decimal'}" required step="${step}" min="${min}" max="${max}" value="${project[f]}"></label>`;
+const roofSelect=(f,label,opts)=>selectField('dim-'+f,label,opts.map(([v,n])=>option(v,n,project[f])).join(''));
+function readRoof(){
+ const form=document.querySelector('.roofInputs');
+ if(!form.reportValidity())return false;
+ for(const field of form.querySelectorAll('[id^=dim-]'))project[field.id.slice(4)]=Number(field.value);
+ return true
+}
+function roof(){
+ const resumable=plans()[0];
+ return `${trail()}${resumable?projectLink(resumable):''}
+ ${phase(local('Wymiary domu|Размеры дома|Розміри будинку|House dimensions'),local('Bez okapów. Podaj wymiary w metrach.|Укажи размеры стен без свесов, в метрах.|Вкажи розміри стін без звисів, у метрах.|Wall dimensions in metres, excluding eaves.'),true)}
+ <form class="paper connectForm roofInputs">
+ <div class="roofFields">${roofInput('length',local('Długość, m|Длина, м|Довжина, м|Length, m'),3,40,.1)}${roofInput('width',local('Szerokość, m|Ширина, м|Ширина, м|Width, m'),3,30,.1)}</div>
+ ${roofSelect('hip',local('Kształt dachu|Форма крыши|Форма даху|Roof shape'),[[0,t('ridges')],[1,t('hips')]])}
+ <div class="roofFields">${roofInput('slope',local('Nachylenie, °|Уклон, °|Нахил, °|Pitch, °'),20,50)}${roofInput('eave',local('Okap, m|Свес, м|Звис, м|Overhang, m'),0,1,.1)}</div>
+ ${roofSelect('frame',local('Konstrukcja|Конструкция|Конструкція|Structure'),frameLabels().map((x,i)=>[i,x]))}
+ ${roofSelect('clay',local('Pokrycie|Чем покрыть|Покриття|Roof covering'),[[0,t('metalTile')],[1,t('clayTile')]])}
+ <p class="roofHint">${local('Z membraną, łatami i rynnami. Bez ocieplenia, okien i rozbiórki.|С мембраной, обрешёткой и водостоками. Без утепления, окон и демонтажа.|З мембраною, латами та ринвами. Без утеплення, вікон і демонтажу.|Includes membrane, battens and gutters. Excludes insulation, windows and removal.')}</p>
+ ${btn('roofQuote','rangeRoof','loupe','primary wide')}</form>`
+}
+function approx(p,i){
+ const area=roofArea(p),labour=baseWork(p,i),unit=206+p.frame*36+p.clay*58+p.hip*18;
+ const range=v=>[Math.floor(area*v*.85/100)*100,Math.ceil(area*v*1.2/100)*100];
+ const [lo,hi]=range(labour),[min,max]=range(unit);
+ return {upper:hi+max,fee:band(lo,hi),goods:band(min,max),all:band(lo+min,hi+max)}
+}
+function bidsRoof(){
+ const p=project;
+ return `${trail()}${phase('≈ '+square(roofArea(p)),roofScope(p))}
+ <p class="roofExplain">${local('Przedziały orientacyjne bez dostawy. Dekarz potwierdzi ilości i zakres na miejscu.|Мастера оценили работы по твоим данным. Доставка отдельно. Объёмы и конструкцию нужно сверить на месте с проектом дома.|Діапазон без доставки. Майстер уточнить обсяг робіт на замірі.|Estimates exclude delivery. The roofer checks quantities and scope on site.')}</p>
+ ${RoofMasters.map((o,i)=>{
+  const a=approx(p,i);
+  return `<section class="paper bidCard"><h3>${o.name}</h3>${reviewLink(roofOffer(i),i)}
+  <div class="bigQuote">≈ ${a.all}</div>${prefix(t('teamCost'),a.fee)}${prefix(t('goodsRoof'),a.goods)}
+  <details class="bidNote"><summary>${local('Uwagi dekarza|Комментарий мастера|Коментар майстра|Roofer’s note')}</summary><p>${i===0?local('Na miejscu zmierzę połacie i okapy. Przygotuj proszę projekt domu.|На месте измерю скаты и свесы. Подготовь, пожалуйста, проект дома.|На місці виміряю скати та звиси. Підготуй проєкт будинку.|I’ll measure the slopes and eaves on site. Please have the house plans ready.'):local('Sprawdzę dojście, rynny i miejsca przy kominie. Po pomiarze potwierdzę zakres z ekipą.|Проверю доступ к дому, водостоки и примыкания у дымохода. После замера уточню объём работ с бригадой.|Перевірю під’їзд, ринви й примикання димоходу. Після заміру узгоджу обсяг робіт із бригадою.|I’ll check access, gutters and chimney junctions, then confirm the scope with the crew.')}</p></details>
+  ${btn('roofer-'+i,'chooseVisit','clockwork','primary wide')}</section>`
+ }).join('')}${btn('back','back','','outline wide')}`
+}
+
+
+// Demo survey appointments: two business days, in Poland's local calendar.
+function noSurveyDay(date){
+ const d=new Date(date),year=d.getUTCFullYear(),key=d.toISOString().slice(5,10);
+ if(!d.getUTCDay()||d.getUTCDay()===6||['01-01','01-06','05-01','05-03','08-15','11-01','11-11','12-24','12-25','12-26'].includes(key))return true;
+ // Gregorian Easter (Meeus) for Easter Monday and Corpus Christi.
+ const a=year%19,b=Math.floor(year/100),c=year%100,f=Math.floor((b+8)/25);
+ const h=(19*a+b-Math.floor(b/4)-Math.floor((b-f+1)/3)+15)%30;
+ const l=(32+2*(b%4)+2*Math.floor(c/4)-h-c%4)%7,m=Math.floor((a+11*h+22*l)/451);
+ const n=h+l-7*m+114;
+ const easter=Date.UTC(year,Math.floor(n/31)-1,n%31+1);
+ return date===easter+dayMs||date===easter+60*dayMs
+}
+function surveySlots(){
+ const today=mid(warsaw()),slots=[];
+ for(let day=today+dayMs;slots.length<6;day+=dayMs){
+  if(noSurveyDay(day))continue;
+  for(const time of [9,11,14,16]){
+   const at=day+time*3600000;
+   if(at!==project.at)slots.push(at)
+  }
+ }
+ return slots
+}
+function prefillRoof(description){
+ const p=freshRoof(),s=description.toLowerCase();
+ const dims=s.match(/(?:^|[^\d])(\d{1,2}(?:[.,]\d)?)\s*(?:м|m)?\s*(?:×|x|х|на|by|\*)\s*(\d{1,2}(?:[.,]\d)?)(?!\d)/u);
+ if(dims){
+  const [l,w]=dims.slice(1).map(x=>+x.replace(',','.'));
+  if(l>=3&&l<=40&&w>=3&&w<=30){p.length=l;p.width=w}
+ }
+ if(/четыр[её]хскат|вальмов|чотирисхил|czterospad|hipped|hip roof/u.test(s))p.hip=1;
+ if(/керам|ceramic|clay tile/u.test(s))p.clay=1;
+ const slope=s.match(/(\d{2})\s*°/);
+ if(slope&&+slope[1]>=20&&+slope[1]<=50)p.slope=+slope[1];
+ return p
+}
+function roofChat(){
+ return `<div class="conversation">${bubble(esc([task.body,task.details].filter(Boolean).join('\n')),true)}
+ ${preview(task,true)}
+ ${bubble(local('Do wstępnej wyceny potrzebuję wymiarów domu, kształtu dachu i pokrycia. Sprawdź dane w formularzu. Potem ustalisz pomiar z dekarzem.|Для предварительной сметы нужны размеры дома, форма крыши и покрытие. Проверь данные в форме, затем выбери мастера для замера.|Для попередньої оцінки потрібні розміри будинку, форма даху й покриття. Перевір дані та обери майстра для заміру.|For an estimate I need the house dimensions, roof shape and covering. Check the form, then arrange a site survey with a roofer.'))}
+ ${roofLink()}${btn('services','other','grid','link wide')}</div>`
+}
+function meetRoof(){
+ const p=project,slots=surveySlots();
+ return `${trail()}${phase(RoofMasters[p.foreman].name,roofScope(p))}
+ <div class="paper bidCard connectForm">${roofSelect('district',t('district'),[[0,t('place')],...districts.map((n,i)=>[i+1,n])])}<p class="roofHint">${local('Godziny proponowane przez dekarza. Białystok, czas lokalny. Pomiar w demo jest bezpłatny.|Мастер предлагает время по Белостоку. В демо замер бесплатный.|Час майстра за Білостоком. У демо замір безкоштовний.|The roofer suggests these times in Białystok. Free demo survey.')}</p>
+ ${[...new Set(slots.map(mid))].map(d=>`<h3>${dateFmt(d)}</h3><div class="hours">${slots.filter(n=>mid(n)===d).map(n=>`<button aria-pressed="false" data-a="surveyTime-${n}">${hourFmt(n)}</button>`).join('')}</div>`).join('')}
+ <button type="button" class="primary wide" data-a="bookRoof" disabled>${t('getVisit')}</button></div>${demoOnly()}`
+}
+function waitRoof(){
+ const p=project;
+ return `${trail()}${phase(local('Pomiar umówiony|Замер согласован|Замір узгоджено|Survey scheduled'),labelSlot(p.at)+' · '+distName(p),true)}
+ <section class="paper bidCard"><h3>${RoofMasters[p.foreman].name}</h3><p>${roofScope(p)}</p>
+ <b>≈ ${approx(p,p.foreman).all}</b>
+ <p class="roofHint">${local('Na miejscu sprawdzimy połacie, okapy, rynny i dojazd. Dopiero po pomiarze potwierdzisz kosztorys. Nie złożono zamówienia.|На месте мастер проверит размеры скатов, свесы, водостоки и подъезд. Покажи ему проект дома. Затем согласуешь смету. Заказ пока не оформлен.|На місці майстер перевірить скати, звиси, ринви й під’їзд. Кошторис узгодите потім. Замовлення ще немає.|The roofer checks roof planes, eaves, gutters and access on site before you accept the quote. Nothing ordered yet.')}</p>
+ ${btn('simulateSurvey','mockMeasure','spark','primary wide')}
+ ${btn('moveSurvey','newVisit','clockwork','outline wide')+btn('dropSurvey','stopVisit','','link wide')}</section>${demoOnly()}`
+}
+const coverUnits=p=>Math.ceil(p.area*(p.hip?115:110)/100);
+function measureRoof(){
+ const p=project;
+ return `${trail()}${phase(RoofMasters[p.foreman].name,local('Przykładowy protokół pomiaru. Możesz zmienić wyniki.|Пример замера от мастера. Цифры можно изменить.|Приклад заміру майстра. Дані можна змінити.|Sample measurements from the roofer. Values are editable.'))}
+ <form class="paper connectForm roofInputs">
+ ${prefix(local('Plan|По плану|За планом|From plan'),'≈ '+square(roofArea(p)))}
+ ${roofInput('area',local('Połacie po pomiarze, m²|Площадь скатов по замеру, м²|Площа скатів за заміром, м²|Measured slopes, m²'),5,3000)}
+ ${roofInput('gutters',local('Rynny, m|Водостоки, м|Ринви, м|Gutters, m'),1,300)}
+ <p class="roofHint">${local('Zapas na docinki pokrycia|Запас на подрезку покрытия|Запас на підрізання покриття|Covering allowance for cuts')} · ${p.hip?15:10}%. ${local('Robocizna tylko za zmierzoną powierzchnię.|Работу считаем по площади без запаса.|Роботи рахуємо за площею без запасу.|Labour uses measured area only.')}</p>
+ <p class="roofHint bySurvey">${local('Dekarz przekazuje wyniki klientowi do akceptacji.|Мастер передаёт клиенту результаты замера на согласование.|Майстер передає клієнту результати заміру на погодження.|The roofer sends the measurements to the customer for review.')}</p>
+ ${btn('approveMeasure','toTeam','people','primary wide')}</form>`
+}
+function teamRoof(){
+ const p=project;
+ return `${trail()}${phase(RoofMasters[p.foreman].name,square(p.area)+' · '+covering(p))}
+ <p class="roofExplain">${local('Wybierz skład ekipy z brygadzistą. Cena obejmuje montaż od więźby po rynny, bez materiałów.|Бригадир входит в состав команды. Цена за монтаж от стропил до водостоков, без материалов.|Бригадир входить до складу. Ціна монтажу від крокв до ринв, без матеріалів.|Crew size includes the foreman. Labour covers framing through gutters, excluding supplies.')}</p>
+ ${[3,5].map(n=>{
+  const plan={...p,crew:n};
+  return `<button class="paper roofChoice" data-a="crew-${n}" aria-pressed="${p.crew===n}"><span class="postTop"><strong>${n} ${lang===0&&n===3?'osoby':local('osób|чел.|осіб|people')}</strong><b>${zl(work(plan))}</b></span>
+  <span>${square(p.area)} × ${zl(crewFee(plan))}/${surf()}</span>
+  <span>≈ ${crewDays(p,n)} ${local('dni roboczych|раб. дн.|роб. дн.|working days')}</span></button>`
+ }).join('')}
+ ${btn('approveTeam','toStore','check','primary wide')}
+ ${buttonLine('editSurvey',t('measureRoof'),'edit')}`
+}
+const shops=[{name:'Dom i Belka',ship:590,days:3},{name:'Dach Punkt',ship:240,days:5}];
+function basket(p,index=p.shop){
+ const rows=[
+  [frameLabels()[p.frame]+local(' i łaty| и обрешётка| й лати| and battens'),p.area,surf(),(index?81:78)+p.frame*36],
+  [local('Membrana i mocowania|Мембрана и крепёж|Мембрана й кріплення|Membrane and fixings'),p.area,surf(),index?19:21],
+  [covering(p),coverUnits(p),surf(),(index?85:83)+(p.clay?55:0)],
+  [local('Rynny i akcesoria|Водостоки и комплектующие|Ринви й комплектуючі|Gutters and fittings'),p.gutters,metres(),index?48:55]
+ ];
+ const goods=rows.reduce((v,[,qty,,unit])=>v+qty*unit,0);
+ const delivery=p.delivery?shops[index].ship:0;
+ return {rows,goods,delivery,gross:goods+delivery}
+}
+const productList=(p,index=p.shop)=>`<details class="bill"><summary>${local('Koszyk|Корзина|Кошик|Cart')} · 4</summary>
+ ${basket(p,index).rows.map(([name,qty,u,v])=>prefix(name+'<small>'+qty+' '+u+' × '+zl(v)+'</small>',zl(qty*v))).join('')}</details>`;
+function storeRoof(){
+ const p=project;
+ return `${trail()}${phase(local('Lista od dekarza|Список от мастера|Список від майстра|Roofer’s list'),covering(p)+' · '+square(coverUnits(p))+' '+local('z zapasem|с запасом|із запасом|incl. allowance'))}
+ <div class="hours deliveryPick">${[1,0].map(d=>`<button data-a="ship-${d}" aria-pressed="${p.delivery===d}">${d?t('freightRoof'):local('Odbiór|Самовывоз|Самовивіз|Pickup')}</button>`).join('')}</div>
+ ${shops.map((s,i)=>{
+ const a=basket(p,i);
+ return `<div class="paper bidCard"><h3>${s.name}</h3>
+ <small>${local('Dostępność|Готовность|Готовність|Ready')} · ${s.days} ${local('dni roboczych|раб. дн.|роб. дн.|working days')}</small>
+ ${productList(p,i)}${prefix(t('goodsRoof'),zl(a.goods))}${prefix(t('freightRoof'),zl(a.delivery))}
+ <button class="primary wide" data-a="shop-${i}">${local('Wybierz|Выбрать|Обрати|Select')} · ${zl(a.gross)} ${ic('right')}</button></div>`
+ }).join('')}
+ ${demoOnly()}`
+}
+const lenderNote=()=>`<p class="roofHint">${local('Przykład 0% bez opłat. Tylko zakup w sklepie. To nie oferta banku ani decyzja kredytowa.|Пример под 0% без комиссий только на покупку в магазине. Это расчёт для демо. Банк не рассматривал заявку.|Приклад під 0% без комісій лише на покупку в магазині. Схвалення банку немає.|Example only. 0% with no fees covers the store order only. No bank offer or credit approval.')}</p>`;
+const payLabel=p=>p.months?t('splitPay'):t('fullNow');
+const monthLabel=()=>local('mies.|мес.|міс.|mo.');
+function scheduleDetails(p){
+ const {gross}=basket(p);
+ if(!p.months)return prefix(local('Do zapłaty w sklepie|Оплатить магазину|Сплатити магазину|Store payment'),zl(gross));
+ const a=paymentSchedule(gross,p.deposit,p.months);
+ const parts=a.last===a.regular?p.months:p.months-1;
+ return `${prefix(local('Wpłata własna|Первый взнос|Перший внесок|Down payment'),zl(p.deposit))}
+ ${prefix(local('Kwota na raty|В рассрочку|У розстрочку|Financed'),zl(a.principal/100))}
+ <div class="monthly">${parts} × ${zl(a.regular/100)} <small>/ ${monthLabel()}</small></div>
+ ${parts===p.months?'':prefix(local('Ostatnia rata|Последний платёж|Останній платіж|Final payment'),zl(a.last/100))}
+ ${prefix(local('Odsetki i opłaty|Проценты и комиссии|Відсотки й комісії|Interest and fees'),'0 zł')}`
+}
+function beforeAfter(p){
+ const a=approx(p,p.foreman);
+ const diff=basket(p).goods+work(p)-a.upper;
+ return `<details class="bill" ${diff>0?'open':''}><summary>${local('Amis porównuje koszty|Амис сравнивает сметы|Аміс порівнює кошториси|Amis compares costs')}</summary>
+ ${prefix(local('Przed pomiarem|До замера|До заміру|Before survey'),a.all)}
+ ${prefix(local('Po pomiarze|После замера|Після заміру|After survey'),zl(work(p)+basket(p).goods))}
+ <p class="roofHint">${local('Bez dostawy.|Обе суммы без доставки.|Обидві суми без доставки.|Excluding delivery.')} ${diff>0?local('Powyżej wyceny o |Превышение верхней границы на |Понад верхню межу на |Over the estimate by ')+zl(diff):''}</p></details>`
+}
+const totalRoof=p=>`<div class="paper bidCard billTotal">
+ ${prefix(t('goodsRoof'),zl(basket(p).goods))}${prefix(t('freightRoof'),zl(basket(p).delivery))}${prefix(t('teamCost'),zl(work(p)))}
+ <div class="roofGrand">${prefix(t('costRoof'),zl(work(p)+basket(p).gross))}</div>${beforeAfter(p)}
+ <p class="roofHint">${local('Za prace zapłacisz ekipie po odbiorze, osobno od sklepu.|Бригаде платишь отдельно после приёмки работ.|Бригаді платиш окремо після приймання робіт.|Pay the crew separately after accepting the work.')}</p></div>`;
+function payRoof(){
+ const p=project,{gross}=basket(p);
+ return `${trail()}${phase(shops[p.shop].name,zl(gross)+' · '+local('razem za zakup|за покупку|за покупку|store total'))}
+ <section class="paper bidCard"><div class="hours">${[0,12].map(m=>`<button data-a="plan-${m}" aria-pressed="${!!p.months===!!m}">${m?t('splitPay'):t('fullNow')}</button>`).join('')}</div>
+ ${p.months?`<div class="hours">${[6,12,24].map(m=>`<button data-a="term-${m}" aria-pressed="${p.months===m}">${m} ${monthLabel()}</button>`).join('')}</div>
+ <label class="depositLabel">${local('Wpłata własna, zł|Первый взнос, zł|Перший внесок, zł|Down payment, zł')}<input id="advance" inputmode="numeric" type="number" step="1" min="0" max="${gross-1}" required value="${p.deposit}"></label>`:''}
+ <div id="payments" aria-live="polite">${scheduleDetails(p)}</div>${p.months?lenderNote():''}</section>
+ ${totalRoof(p)}${btn('roofCheck','checkRoof','check','primary wide')}`
+}
+
+
+function checkoutRoof(done){
+ const p=project;
+ return `${trail()}${phase(done?local('Zapisano w demo|Заказ сохранён в демо|Замовлення збережено в демо|Demo order saved'):t('roof'),roofScope(p),true)}
+ <section class="paper bidCard"><h3>${RoofMasters[p.foreman].name}</h3>
+ ${prefix(t('district'),distName(p))}${prefix(t('meetRoof'),labelSlot(p.at))}
+ ${prefix(t('measureRoof'),square(p.area))}
+ ${prefix(local('Ekipa|Бригада|Бригада|Crew'),p.crew+' '+local('os.|чел.|осіб|people'))}
+ ${prefix(t('teamCost'),zl(work(p)))}
+ <h3>${shops[p.shop].name}</h3><small>${p.delivery?t('freightRoof'):local('Odbiór|Самовывоз|Самовивіз|Pickup')} · ${payLabel(p)}</small>
+ ${productList(p)}${prefix(t('paidGoods'),zl(basket(p).gross))}
+ ${scheduleDetails(p)}${p.months?lenderNote():''}</section>
+ ${totalRoof(p)}
+ <p class="roofExplain">${local('Symulacja. Nikt nie dostanie zamówienia, płatności ani wniosku do banku.|Магазин, бригада и банк не получают заявку. Деньги не списываются.|У демо заявка не надсилається магазину, бригаді чи банку. Гроші не списуються.|Simulation only. No order, payment, or loan application is sent.')}</p>
+ ${done?opinionActions(true)+btn('roofStart','newRoof','plus','outline wide')+btn('jobs','mine','','link wide'):btn('roofBuy','roofBuy','check','primary wide')+btn('back','back','','outline wide')}`
+}
+const screensRoof={roof,bidsRoof,meetRoof,waitRoof,measureRoof,teamRoof,storeRoof,payRoof,checkRoof:()=>checkoutRoof(false),savedRoof:()=>checkoutRoof(true)};
+function openRoofStage(view){
+ stack=['home','jobs'];go(view);stack=['home','jobs']
+}
+function bookingChanged(changes,view){
+ const updated={...project,...changes};
+ if(saveRoof(updated)){project=updated;openRoofStage(view)}
+}
+function stayHere(){
+ const top=document.querySelector('main').scrollTop;
+ render();document.querySelector('main').scrollTop=top
+}
+function readAdvance(){
+ const f=$('advance');
+ if(!f)return true;
+ if(!f.validity.valid){
+  $('payments').textContent=local('Wybierz kwotę od 0 do |Укажи сумму от 0 до |Вкажи суму від 0 до |Enter an amount from 0 to ')+zl(Number(f.max));
+  return false
+ }
+ project.deposit=f.valueAsNumber;
+ $('payments').innerHTML=scheduleDetails(project);return true
+}
+document.addEventListener('input',e=>{
+ if(e.target.id==='advance')readAdvance();
+ if(((page==='roof'&&e.target.closest('.roofInputs'))||e.target.id==='dim-district')&&e.target.id.startsWith('dim-')&&e.target.validity.valid)project[e.target.id.slice(4)]=Number(e.target.value)
+});
+const roofIntent=txt=>/(?:^|\s)(?:dach(?:u|em|ów)?|крыш[ауие]|кровл[яию]|дах(?:у|ом)?|покрівл[яію]|roof(?:ing)?)(?=$|[\s.,!?])/iu.test(txt);
+function projectAction(k,b){
+ const v=Number(k.split('-').at(-1));
+ if(k.startsWith('roofRatings-'))return showReviews(v,true);
+ if(k.startsWith('ratings-'))return showReviews(v,false);
+ if(k==='grade'||k==='roofGrade')return gradeWork(k==='roofGrade');
+ if(k.startsWith('starPick-')){
+  reviewing.stars=v;
+  document.querySelectorAll('.rateRow button').forEach((el,i)=>{el.classList.toggle('lit',i<v);el.setAttribute('aria-pressed',i===v-1)});return
+ }
+ if(k==='sendRating'){
+  if(!reviewing.stars)return notice(local('Wybierz ocenę|Выбери оценку|Вибери оцінку|Choose a rating'));
+  const field=$('opinion');if(!field.value.trim()){field.value='';return field.reportValidity()||undefined}
+  if(!R.put(reviewing.key,reviewing.job,reviewing.stars,field.value))return notice(t('saveLocalErr'));
+  closePanel();stayHere();return notice(local('Zapisano opinię|Отзыв сохранён|Відгук збережено|Review saved'))
+ }
+ if(k==='roofStart'){
+  project=page==='assist'?prefillRoof(task.body+' '+task.details):freshRoof();pendingTime=0;return page==='savedRoof'?openRoofStage('roof'):go('roof')
+ }
+ if(k.startsWith('project-')){
+  const found=plans().find(x=>x.id===k.slice(8));
+  if(found){project=found;openRoofStage(projectStatus(project))}
+  return
+ }
+ if(k==='roofQuote'){
+  if(readRoof())go('bidsRoof');
+  return
+ }
+ if(k.startsWith('roofer-')||k==='moveSurvey'){
+  if(k!=='moveSurvey')project.foreman=v;
+  pendingTime=0;return go('meetRoof')
+ }
+ if(k.startsWith('surveyTime-')){
+  pendingTime=v;
+  document.querySelectorAll('.hours button').forEach(el=>el.setAttribute('aria-pressed',el===b));
+  document.querySelector('[data-a=bookRoof]').disabled=false;return
+ }
+ if(k==='bookRoof'){
+  if(!surveySlots().includes(pendingTime)){pendingTime=0;return render()}
+  const serial=plans().reduce((n,x)=>Math.max(n,+x.id.slice(2)),0)+1;
+  return bookingChanged({id:project.id||'D-'+String(serial).padStart(3,'0'),at:pendingTime},'waitRoof')
+ }
+ if(k==='dropSurvey')return dialog('stopVisit',`<p>${labelSlot(project.at)}</p>${btn('confirmDrop','stopVisit','','primary wide')}${btn('close','back','','outline wide')}`);
+ if(k==='confirmDrop'){
+  if(writeLocal(planKey,plans().filter(x=>x.id!==project.id))){project=freshRoof();go('jobs')}
+  return
+ }
+ if(k==='simulateSurvey'||k==='editSurvey'){
+  if(!project.area){
+   project.area=roofArea(project)+3;
+   project.gutters=Math.ceil(2*(project.length+2*project.eave)+(project.hip?2*(project.width+2*project.eave):0))
+  }
+  return go('measureRoof')
+ }
+ if(k==='approveMeasure'){
+  if(readRoof())bookingChanged({survey:true,deposit:0},'teamRoof');
+  return
+ }
+ if(k.startsWith('crew-')){project.crew=v;return stayHere()}
+ if(k==='approveTeam'){
+  if(saveRoof(project))go('storeRoof');
+  return
+ }
+ if(k.startsWith('ship-')){project.delivery=v;project.deposit=0;return stayHere()}
+ if(k.startsWith('shop-')){
+  if(project.shop!==v)project.deposit=0;
+  project.shop=v;return go('payRoof')
+ }
+ if(k.startsWith('plan-')||k.startsWith('term-')){
+  if(k.startsWith('term-')&&!readAdvance())return $('advance').reportValidity()||undefined;
+  project.months=v;return stayHere()
+ }
+ if(k==='roofCheck'){
+  if(!readAdvance())return $('advance').reportValidity()||undefined;
+  return go('checkRoof')
+ }
+ if(k==='roofBuy')return bookingChanged({ordered:true},'savedRoof');
+ return false
+}
+const connected={...screensRoof,firms:leadsFeed,leads:leadsFeed,gigs,vacancy,lead,matches,timeslot,registerBiz};
 window.addEventListener('message',e=>{
- if(e.origin!==location.origin||!$('board')||e.source!==$('board').contentWindow||!['firms','gigs','leads'].includes(e.data?.workHubRoute))return;
+ if(e.origin!==location.origin||!$('board')||e.source!==$('board').contentWindow||!['firms','gigs','leads','roof'].includes(e.data?.workHubRoute))return;
+ if(e.data.workHubRoute==='roof')project=freshRoof();
  openPortal(e.data.workHubRoute)
 });
 
@@ -998,17 +1448,18 @@ function home(){
  <button class="heroMe" data-a="assist"><span class="hey">${star} ${t('hello')}</span><h1>${t('help')}</h1>
  <img class="wave" src="amis-wave.webp" alt="Amis"></button>
  <div class="chatTap">${lab('photo','photo','camera','camera')}<button class="placeholder" data-a="write">${t('write')}</button>${lab('assist','assist','go','go')}</div></section>
- ${portals()}${sub('services','services')}${services(false)}
- ${sub('mine','jobs')}${related().length?clientRow(related()[0]):list.length?draftTile(list[0]):''}${card()}
+ ${portals()}${roofLink()}${sub('services','services')}${services(false)}
+ ${sub('mine','jobs')}${plans().length?projectLink(plans()[0]):''}${related().length?clientRow(related()[0]):list.length?draftTile(list[0]):''}${card()}
  <div class="group more">${jump('leads','leads','loupe')}${jump('boardPro','proPanel','pro')}${jump('album','album','album')}${jump('benefits','benefits','people')}</div>`
 }
-function jobs(){return `${btn('create','newJob','plus','primary wide')}${btn('leads','leads','loupe','outline wide')}${related().map(clientRow).join('')}${list.map(draftTile).join('')}${sub('prevJob')}${card()}<div class="group">${jump('new','new','two')}${jump('log','history','history')}${jump('boardClient','market','grid')}</div><p class="fine">${t('storage')}</p>`}
+function jobs(){return `${btn('create','newJob','plus','primary wide')}${btn('leads','leads','loupe','outline wide')}${plans().map(projectLink).join('')}${related().map(clientRow).join('')}${list.map(draftTile).join('')}${sub('prevJob')}${card()}<div class="group">${jump('new','new','two')}${jump('log','history','history')}${jump('boardClient','market','grid')}</div><p class="fine">${t('storage')}</p>`}
 
 
 const bubble=(text,me=false)=>`<div class="bubble ${me?'mine':''}">${me?'':avatar}<div>${text}</div></div>`;
 const preview=(x,remove=false)=>x.photo?`<div class="preview"><img src="${x.photo}" alt="">${remove?lab('removePhoto','removePhoto','close'):''}</div>`:'';
 const chip=(key,title)=>`<button class="chip" data-a="${key}">${t(title||key)}</button>`;
 function assist(){
+ if(task.kind===7&&roofIntent(task.body+' '+task.details))return roofChat();
  const known=task.kind!=null;
  return `<div class="conversation">
  ${!known?`<div class="intro">${avatar}<h2>${t('hello')}</h2><p>${t('tip')}</p></div>`:''}
@@ -1018,7 +1469,7 @@ function assist(){
  ${bubble(task.sample!=null&&examples[task.sample][0]===task.kind&&examples[task.sample][3]?local(examples[task.sample][3]):Guide.prompt(task.kind,lang))}
  ${task.details?bubble(esc(task.details),true):''}
  <div class="suggestions quickDate">${['today','tomorrow','weekend'].map(k=>`<button class="chip" data-a="${k}" aria-pressed="${task.when===k}">${t(k)}</button>`).join('')}</div>
- ${task.body||task.details?btn('review','review','jobs','primary wide'):''}`:`<div class="suggestions">${chip('leak','issue')}${chip('album')}${chip('services')}${chip('new','check')}</div>`}
+ ${task.body||task.details?btn('review','review','jobs','primary wide'):''}`:`<div class="suggestions">${chip('leak','issue')}${chip('roofStart','roof')}${chip('album')}${chip('services')}${chip('new','check')}</div>`}
  </div>`
 }
 function composer(){
@@ -1035,7 +1486,7 @@ function send(){
    talk.push(reply.trim());reply='';render();bottom();return
  }
  const text=task.note.trim();delete task.text;if(!text){notice(t('empty'));return $('chatfield').focus()}
- if(task.kind===null){task.kind=Guide.detect(text);task.body=text}
+ if(task.kind===null){task.kind=roofIntent(text)?7:Guide.detect(text);task.body=text}
  else {task.details=[task.details,text].filter(Boolean).join('\n')}
  task.note='';render();bottom()
 }
@@ -1086,13 +1537,13 @@ function head(){
  return `<header class="bar">${lab('back','back','back')}<span class="label">${page==='thread'?proface():page==='assist'?avatar:''}<span>${key}${page==='thread'?`<small>${t('qdemo')}</small>`:''}</span></span>${extra}</header>`
 }
 function tabs(){
- const active=steps.includes(page)||['details','timeslot','matches'].includes(page)?'jobs':page==='thread'?'inbox':['review','services'].includes(page)?'assist':page;
+ const active=steps.includes(page)||stepsRoof.includes(page)||['details','timeslot','matches'].includes(page)?'jobs':page==='thread'?'inbox':['review','services'].includes(page)?'assist':page;
  return `<nav>${tabkeys.map(k=>`<button data-a="${k}" aria-pressed="${active===k}"><span class="navIcon ${k==='inbox'&&!seen?'unread':''}">${k==='assist'?avatar:ic(k)}</span>${t(k)}</button>`).join('')}</nav>`
 }
 function render(){
  paintStory();
  document.documentElement.lang=codes[lang];document.title='WorkHub · '+t('assist')+' · '+t('place');
- const body={...connected,home,jobs,assist,inbox,profile,details:review,review,thread,services:()=>`<h2>${t('selectQ')}</h2>${services(true)}<div class="group">${jump('boardClient','market','grid')}${jump('leads','leads','loupe')}${jump('boardPro','proPanel','pro')}${jump('album','album','album')}${jump('benefits','benefits','people')}</div>`,board:()=>`<iframe id="board" title="${t('market')}"></iframe>`};
+ const body={...connected,home,jobs,assist,inbox,profile,details:review,review,thread,services:()=>`<h2>${t('selectQ')}</h2>${roofLink()}${services(true)}<div class="group">${jump('boardClient','market','grid')}${jump('leads','leads','loupe')}${jump('boardPro','proPanel','pro')}${jump('album','album','album')}${jump('benefits','benefits','people')}</div>`,board:()=>`<iframe id="board" title="${t('market')}"></iframe>`};
  const chat=page==='thread'||page==='assist';
  $('app').innerHTML=`${head()}<main class="${page}">${(body[page]||quote)()}</main>${chat?composer():page==='board'?'':tabs()}`;
  if(page==='board'){window.openBoard($('board'),lang,marketRole,bridge,t('boardSend'));bridge=null}
@@ -1194,6 +1645,7 @@ document.addEventListener('click',async e=>{
  if(key==='back')return back();
  if(b.closest('nav')||['home','inbox','profile','services','jobs','thread','assist'].includes(key)||steps.includes(key))return go(key);
  if(key==='write'){go('assist');$('chatfield').focus();return}
+ if(projectAction(key,b)!==false)return;
  if(connectAction(key,b)!==false)return;
  if(sideAction(key)!==false)return;
  if(key==='removePhoto'){discard();task.photo='';delete task.file;delete task.sample;return render()}
@@ -1274,7 +1726,8 @@ preset(['1','2'].includes(q.get('job'))?+q.get('job'):0);
 stack=[];page='home';render();
 const requested=q.get('screen');
 const jumpTo={gig:'gigs',jobsBoard:'gigs',companies:'firms',business:'firms',firm:'firms',pro:'leads'}[requested]||requested;
-if(['gigs','firms','leads'].includes(jumpTo))openPortal(jumpTo);
+if(jumpTo==='roof')go('roof');
+else if(['gigs','firms','leads'].includes(jumpTo))openPortal(jumpTo);
 else if([...tabkeys,...steps,'services','thread'].includes(requested))go(requested);
 else if(q.has('job'))go('compare');
 if(location.hash==='#how'||requested==='benefits')roleSheet(-1,true);

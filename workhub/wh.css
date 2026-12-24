@@ -845,3 +845,95 @@ button:disabled{opacity:.55;cursor:default}
 }
 .expandIssue{position:relative}
 .expandIssue>svg{position:absolute;height:24px;width:24px;padding:4px;bottom:3px;right:3px;border-radius:8px;background:#061228cc;color:white}
+
+/* WorkHub • estimates, surveys, store checkout */
+.roofLink{width:100%;display:flex;align-items:center;text-align:left;gap:8px;border-radius:17px;border:1px solid #567eaa80;margin:12px 0 0;padding:0 12px 0 4px;background:linear-gradient(115deg,#143c6a,#172e54 48%,#182b46);color:white;min-height:68px;overflow:hidden}
+.roofLink .isoRoof{width:26%;height:auto;flex:none}
+.roofLink>span{flex:1;display:grid;gap:3px}
+.roofLink strong{font-size:17px;letter-spacing:-.45px}
+.roofLink small{color:#c7e2fb;font-size:12.5px;font-weight:500}
+.roofLink:hover{border-color:#77c5ff}
+.roofLink>svg:last-child{color:#9bcfff}
+.roofMini .isoRoof{width:57px;height:44px}
+.roofMini{margin-bottom:10px}
+.roofTrail,.billRow,.scoreBox{display:flex;justify-content:space-between;gap:9px}
+.roofTrail{font-size:12px;color:var(--muted);margin:1px 2px 6px}
+.roofTrail b{color:var(--blue)}
+.roofTicks{display:flex;gap:4px;margin-bottom:14px}
+.roofTicks i{height:4px;flex:1;border-radius:5px;background:var(--line)}
+.roofTicks .on{background:var(--blue)}
+.phase{color:white;border-radius:18px;background:linear-gradient(125deg,#154492,#103267);padding:16px;overflow:hidden}
+.phase strong{font-size:21px;letter-spacing:-.6px;line-height:1.2}
+.phase p{color:#e1eeff;font-size:14px;margin-top:5px}
+.blueprint{min-height:104px;position:relative;background-color:#0f3864;background-image:linear-gradient(#91dbff10 1px,transparent 1px),linear-gradient(90deg,#91dbff10 1px,transparent 1px),linear-gradient(115deg,#123d7e,#142949);background-size:16px 16px,16px 16px,auto}
+.blueprint .isoRoof{float:right;margin:0 -7px 0 2px;width:39%;height:auto}
+:root[data-theme=jade] :is(.phase,.roofLink){background:linear-gradient(115deg,#07574e,#073f38);border-color:#43867c}
+.roofInputs,.bidCard,.roofChoice{padding:16px;margin-top:12px;border-radius:19px;overflow-wrap:anywhere}
+.roofFields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.roofInputs label{margin:0 0 10px;color:var(--muted);font-size:13px}
+.roofInputs .select{display:block}
+.roofInputs :is(input,select),.depositLabel input{width:100%;min-width:0;height:44px;font-size:16px;padding-block:6px;border-radius:12px}
+.roofInputs select{padding-left:11px}
+.roofInputs .select svg{top:calc(50% - 7px)}
+.roofHint,.roofExplain,.bidCard small,.reviewList small{color:var(--muted);font-size:13px;line-height:1.42}
+.roofExplain{margin:12px 3px}
+.bidCard :is(h3,p){margin:9px 0}
+.bidCard h3:first-child{margin-top:0}
+.bidCard h3,.reviewList h3{font-size:18px;line-height:1.24;letter-spacing:-.45px}
+.bigQuote,.monthly{font-size:21px;font-weight:700;letter-spacing:-.65px;color:var(--green);margin:8px 0}
+.billRow{align-items:baseline;margin:9px 0;line-height:1.28;font-size:14px}
+.billRow>span{color:var(--muted)}
+.billRow strong{font-size:14px;text-align:right;font-weight:630}
+.billRow small{display:block;font-size:12px;margin-top:3px}
+.roofGrand .billRow{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}
+.roofGrand .billRow :is(span,strong){font-size:17px;color:var(--green);font-weight:680}
+.bill{margin-block:12px;border-block:1px solid var(--line)}
+.bill summary{padding:11px 0;font-size:15px;color:var(--blue);font-weight:620}
+.bill .billRow strong{white-space:nowrap}
+.hours.deliveryPick{margin-top:14px}
+.roofChoice{width:100%;display:grid;justify-content:stretch;text-align:left;font-size:14px;font-weight:500;color:var(--muted)}
+.roofChoice strong{color:var(--ink)}
+.roofChoice .postTop strong:before{content:'○';display:inline-block;margin-right:7px;color:var(--blue)}
+.roofChoice[aria-pressed=true] .postTop strong:before{content:'●'}
+.roofChoice[aria-pressed=true]{outline:2px solid var(--blue);outline-offset:-2px;background:var(--pale)}
+.teamRoof>.link{width:100%;margin-top:8px}
+.depositLabel{display:block;color:var(--muted);font-size:14px;margin-block:12px}
+.depositLabel input{color:var(--ink);margin:5px 0}
+.depositLabel input:invalid{border-color:#ec7657}
+.reviewList article{display:grid;grid-template-columns:1fr auto;gap:4px;border-top:1px solid var(--line);padding:12px 0;margin-top:8px}
+.reviewList article p{grid-column:1/-1;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}
+.reviewList,.ratedByMe{overflow-wrap:anywhere}
+.reviewList .scoreBox{margin:10px 0;background:var(--pale);border-radius:14px;padding:12px 14px;align-items:center}
+.scoreBox b{font-size:23px;color:var(--blue)}
+.amber,.rateRow .lit{color:#ffc15d}
+:root[data-theme=light] :is(.amber,.rateRow .lit){color:#9b5700}
+.starsLink{min-height:36px;gap:7px;color:var(--blue);font-size:14px;align-self:flex-start}
+.starsLink svg{width:14px}
+.starsLink .amber{font-size:15px}
+.rateRow{display:flex;justify-content:center;margin:12px 0}
+.rateRow button{width:20%;font-size:32px;height:48px}
+.rateRow button:not(.lit){color:var(--muted)}
+.proCard{padding:13px 15px}
+.proCard .post{padding:0;background:transparent;border-radius:0;border:0;gap:6px}
+.proCard .starsLink{margin-top:6px;border-top:1px solid var(--line);padding:6px 0 0;width:100%;justify-content:start}
+.proCard .starsLink svg{margin-left:auto}
+.proCard .starsLink:hover,.starsLink:hover{text-decoration:underline}
+@container(max-width:360px){
+ .bidCard,.roofInputs,.roofChoice{padding:12px}
+ .roofLink strong{font-size:16px}.roofLink small{font-size:11.5px}.roofLink{padding-right:8px;gap:4px}
+ .roofInputs select{font-size:15px}
+ .phase strong{font-size:19px}
+ .billRow,.billRow strong{font-size:13px}
+}
+@container(max-height:710px){
+ .roofLink{margin-top:9px;min-height:55px;border-radius:14px}
+ .roofLink .isoRoof{height:54px;width:70px}
+ .roofInputs :is(select,input){height:39px}
+ .roofInputs label{margin-bottom:7px}
+ .phase{padding:13px}
+}
+
+.bidNote{color:var(--blue);font-size:14px;padding:4px 0}
+.bidNote summary{font-weight:580}
+.bidNote p{color:var(--muted);padding:9px 12px;background:var(--bg);border-radius:12px}
+.bySurvey{padding-top:10px}
