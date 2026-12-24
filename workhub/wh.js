@@ -307,7 +307,7 @@ const audiences=[
  'Kompletujesz materiały do konkretnej naprawy. Klient widzi cenę koszyka oddzielnie od robocizny.|Собери корзину для конкретного ремонта. Клиент отдельно увидит стоимость материалов и работы.|Збери кошик для конкретного ремонту. Клієнт окремо побачить вартість матеріалів і робіт.|Put together a basket for the repair. The customer can see the cost of materials separately from labour.',
  'Ułóż koszyk|Собрать корзину|Зібрати кошик|Build a basket'],
  [2,'bank','bank','Bank|Банк|Банк|Bank',
- 'Bank może zaproponować raty na materiały, gdy znana jest już cena koszyka. W pilotażu koszt pracy jest rozliczany osobno.|Банк может предложить рассрочку на материалы, когда уже известна цена корзины. Работу в пилотном сценарии оплачивают отдельно.|Банк може запропонувати розстрочку на матеріали, коли вже відома ціна кошика. Робота в пілотному сценарії оплачується окремо.|The bank can offer instalments once the list of materials is priced. In the pilot, labour is billed separately.',
+ 'Bank rozpatruje finansowanie materiałów, transportu i prac według kosztorysu po pomiarze.|Банк рассматривает финансирование материалов, доставки и работы по смете после замера.|Банк розглядає фінансування матеріалів, доставки й роботи за кошторисом після вимірів.|After the survey, the bank can consider financing supplies, transport and labour together.',
  'Zobacz przykład rat|Пример рассрочки|Приклад розстрочки|See instalment example']
 ];
 
@@ -405,13 +405,13 @@ function paintStory(){
  </section>
  <section class="peopleSide">
  <div class="storyLine"><h2>${t('benefits')}</h2><button class="allLink" data-a="benefits">${t('viewRoles')} ${ic('right')}</button></div>
- <div class="rolesList">${groups.map(([k,line,icon],i)=>`<button data-a="role${i}" class="audRow a${i}"><span class="ico">${ic(icon)}</span><strong>${t(k)}</strong><span class="benefitLine">${t(line)}</span>${ic('right')}</button>`).join('')}</div></section>`;
+ ${partnerKeys()}${proofStrip()}</section>`;
  strip()
 }
 function roleSheet(group=-1,about=false){
  const entries=audiences.filter(([n])=>group<0||group===n);
  dialog(about?'about':group<0?'benefits':groups[group][0],
- (about?`<p>${t('tagline')}</p>${jump('album','album','album')}`:'')+
+ (about?`<p>${t('tagline')}</p>${gwExplain()}${btn('benefits','partnerInfo','people','outline wide')}${jump('album','album','album')}`:'')+
  `<div class="roleSheet">${entries.map(([g,icon,dest,name,desc,action])=>`<article class="a${g}"><span class="ico">${ic(icon)}</span><div><strong>${local(name)}</strong><p>${local(desc)}</p><button class="link" data-a="route-${dest}">${local(action)}${ic('go')}</button></div></article>`).join('')}</div>
  ${group>=0?btn('benefits','viewRoles','people','outline wide'):''}<p class="fine">${t('roleDemo')}</p>`)
 }
@@ -476,6 +476,8 @@ function sideAction(key){
  if(key==='about')return roleSheet(-1,true);
  if(key==='benefits')return roleSheet();
  if(/^role\d$/.test(key))return roleSheet(+key.slice(-1));
+ if(key==='route-bank')return bankExample();
+ if(key==='route-stores')return tapOpen();
  if(key.startsWith('route-')){
    const dest=key.slice(6);
    if(dest==='compare')return go(dest);
@@ -586,9 +588,9 @@ const activity=()=>({responses:{},bids:{},...readLocal(ACTIVITY)});
 const districts=['Centrum','Antoniuk','Białostoczek','Bojary','Dojlidy','Dziesięciny I','Dziesięciny II','Jaroszówka','Kawaleryjskie','Leśna Dolina','Mickiewicza','Młodych','Nowe Miasto','Piaski','Piasta I','Piasta II','Przydworcowe','Sienkiewicza','Skorupy','Słoneczny Stok','Starosielce','Wygoda','Wysoki Stoczek','Zawady','Bacieczki','Dojlidy Górne','Zielone Wzgórza','Bagnówka'].sort((a,b)=>a.localeCompare(b,'pl'));
 const related=()=>loadBook().records.filter(j=>!j.installmentExample).reverse();
 const demoOnly=()=>`<p class="statusNote">${ic('about')}${t('noSend')}</p>`;
-const launch=(key)=>`<button type="button" class="portal ${key}" data-a="${key}">${ic(key==='firms'?'tower':'casework')}<span>${t(key)}</span>${key==='gigs'?`<b>${demoGigs.length}</b>`:''}</button>`;
+const launch=(key)=>`<button type="button" class="portal ${key}" data-a="${key}">${ic(key==='firms'?'tower':'casework')}<span>${t(key)}</span>${key==='gigs'?`<b>${demoGigs.length+freightCount()}</b>`:''}</button>`;
 const portals=()=>`<div class="portals">${launch('firms')}${launch('gigs')}</div>`;
-const shortLabel=(job)=>Number.isInteger(job.sample)&&examples[job.sample]?picTitle(job.sample):brief(job.service??[0,3,1,5,2,4,4,7][job.category]);
+const shortLabel=(job)=>job.fromShop&&job.purchase?goodsName(job.purchase.n):Number.isInteger(job.sample)&&examples[job.sample]?picTitle(job.sample):brief(job.service??[0,3,1,5,2,4,4,7][job.category]);
 const issueImage=j=>{
  const url=Number.isInteger(j.sample)&&examples[j.sample]?jobPic(j.sample):j.photos?.[0];
  return url&&/^(?:job-\d+\.webp|data:image\/(?:jpeg|png|webp);base64,)/.test(url)?url:null
@@ -628,17 +630,18 @@ function showShift(n,v){
 const totalPay=v=>v.rate*v.hours+' zł';
 const replied=()=>local('Zgłoszono|Отклик есть|Відгук є|Applied');
 const payCaption=()=>local('brutto|до вычетов|до вирахувань|gross');
-function gigRows(){
+function gigRows(){return shiftRows()+freightJobs(dataFilter,queryText)||emptyList()}
+function shiftRows(){
  const now=warsaw(),replies=activity().responses;
  const rows=demoGigs.map(v=>[v,replies[v.id]?.start||shiftDate(v,now)]).filter(([v,n])=>
   (dataFilter==='all'||(dataFilter==='mine'&&replies[v.id])||(dataFilter==='weekend'&&[0,6].includes(new Date(n).getUTCDay()))||(dataFilter==='soon'&&n>=now&&mid(n)<=mid(now)+dayMs))&&searchMatch(queryText,v.place,v.title,v.text,v.need)).sort((a,b)=>a[1]-b[1]);
  return rows.map(([v,n])=>`<button class="paper post" data-a="shift-${v.id}">
  <span class="postTop"><strong>${local(v.title)}</strong><b>${totalPay(v)}</b></span>
  <span>${ic('pin')}${v.place} · ${v.rate} zł/h</span><span>${ic('clockwork')}${showShift(n,v)}</span>
- ${replies[v.id]?`<span class="flag">${ic('check')} ${replied()}</span>`:''}</button>`).join('')||emptyList()
+ ${replies[v.id]?`<span class="flag">${ic('check')} ${replied()}</span>`:''}</button>`).join('')
 }
 function gigs(){
- return `<div class="marketTop greenTop"><strong>${city()}<span>${demoGigs.length} ${local('ofert|предложений|пропозицій|shifts')}</span></strong>
+ return `<div class="marketTop greenTop"><strong>${city()}<span>${demoGigs.length+freightCount()} ${local('ofert|предложений|пропозицій|shifts')}</span></strong>
  <p>${local('Oferty demo. Wynagrodzenie brutto za zmianę.|Демовакансии. Оплата за смену до вычетов.|Демовакансії. Оплата за зміну до вирахувань.|Demo jobs. Rates are gross for each shift.')}</p></div>
  ${searchBox(queryText,local('Praca lub dzielnica|Работа или район|Робота або район|Job or district'))}
  ${filters([['all',local('Wszystkie|Все|Усі|All')],['soon',local('Do jutra|До завтра|До завтра|By tomorrow')],['weekend',local('Weekend|Выходные|Вихідні|Weekend')],['mine',local('Moje|Мои|Мої|Mine')]],dataFilter)}
@@ -730,7 +733,7 @@ function lead(){
  <p>${detailCity(j)}</p>${j.budget?`<div class="leadCost">${local('Budżet|Бюджет|Бюджет|Budget')} · ${esc(j.budget)} zł</div>`:''}</div>
  <div class="outlineBody">${response}
  <div class="briefBody">${issueImage(j)?`<button class="thumb expandIssue" data-a="inspectPhoto" aria-label="${t('larger')}">${avatarJob(j)}${ic('expand')}</button>`:`<span class="thumb">${avatarJob(j)}</span>`}<p>${esc(j.description)}</p></div>
- ${action}${!j.demo?btn('buyer-'+j.id,'viewAsClient','','outline wide'):''}
+ ${purchaseBox(j,true)}${gwBadge(bid)}${bid&&(realOpen(j)||j.booked?.kind===bidRole())?chooseGoods(j):''}${action}${!j.demo?btn('buyer-'+j.id,'viewAsClient','','outline wide'):''}
  ${demoOnly()}</div></div>`
 }
 function bidDialog(){
@@ -739,7 +742,8 @@ function bidDialog(){
  if(asCompany&&!biz)return go('registerBiz');
  dialog('quoteNow',`<div class="connectForm"><b>${esc(leadTitle(j))} · ${j.id}</b>
  ${asCompany?`<p>${esc(biz.name)}</p>`:`<label>${local('Imię w demo|Имя в демо|Ім’я в демо|Demo name')}<input id="workerName" required maxlength="42" value="${esc(b?.name||'Adam K.')}"></label>`}
- <label>${local('Pełna cena (zł)|Полная стоимость (zł)|Повна вартість (zł)|Total price (zł)')}<input id="bidCost" inputmode="decimal" type="number" step="0.01" min="0.01" max="9999999" required value="${esc(b?.price??'')}"></label>
+ <label>${local('Robocizna (zł)|Стоимость работы (zł)|Вартість роботи (zł)|Labour (zł)')}<input id="bidCost" inputmode="decimal" type="number" step="0.01" min="0.01" max="9999999" required value="${esc(b?.price??'')}"></label>
+ ${selectField('bidWarranty',t('gwTerm'),gwTerms.map(months=>option(months,gwTerm({months}),b?.warranty??0)).join(''))}
  <label>${local('Ekipa, termin i zakres prac|Бригада, сроки и состав работ|Бригада, терміни й склад робіт|Crew, timing and scope')}<textarea id="bidText" maxlength="240" rows="2">${esc(b?.note||'')}</textarea></label>
  ${demoOnly()}${btn('saveBid','quoteNow','check','primary wide')}</div>`)
 }
@@ -747,7 +751,7 @@ function saveBid(){
  const input=$('bidCost'),name=asCompany?activity().biz?.name:$('workerName').value.trim();
  if(!name){if(!asCompany)$('workerName').focus();return notice(t('empty'))}
  if(!input.reportValidity()||!Number.isFinite(input.valueAsNumber))return;
- const bid={name,price:input.valueAsNumber,note:$('bidText').value.trim()};
+ const bid={name,warranty:+$('bidWarranty').value,price:input.valueAsNumber,note:$('bidText').value.trim()};
  const book=loadBook(),j=book.records.find(r=>r.id===focusLead);
  if(j){
   if(!realOpen(j)){closePanel();render();return}
@@ -776,13 +780,13 @@ const offersByKind=[
 const matchSet=j=>{
  const k=jobService(j);
  return ['firm','pro'].filter(r=>j[r]).map(r=>({...j[r],kind:r,cost:j[r].price+' zł'}))
- .concat(offersByKind[k].map(([name,lo,hi])=>({kind:'sample',name,cost:lo+'–'+hi+([2,4].includes(k)?' zł/h':' zł')})))
+ .concat(offersByKind[k].map(([name,lo,hi],i)=>({kind:'sample',name,range:[lo,hi],warranty:i?12:6,cost:lo+'–'+hi+([2,4].includes(k)?' zł/h':' zł')})))
 };
 const findRecord=()=>related().find(x=>x.id===focusOrder);
 const activeState=j=>hasVisit(j)?t('visitOk'):j.booked?.state==='cancelled'?t('withdrawn'):j.pro||j.firm?local('Nowa wycena|Есть смета|Є кошторис|Quote received'):t('matches');
 function clientRow(j){
  return `<button class="job paper item" data-a="buyer-${j.id}"><span class="thumb">${avatarJob(j)}</span>
- <span class="grow"><strong>${esc(shortLabel(j))}</strong><small>${j.id} · ${activeState(j)}</small></span>${ic('right')}</button>`
+ <span class="grow"><strong>${esc(shortLabel(j))}</strong><small>${j.id} · ${hasProof(j.id)?t('gwProof'):activeState(j)}</small>${hasProof(j.id)?gwBadge({warranty:gwRecords()[j.id].months}):hasVisit(j)?gwBadge(j.booked):''}</span>${ic('right')}</button>`
 }
 function jobOptions(x){
  return `<div class="connectForm orderFields">${selectField('area',t('district'),option('',t('place'),x.district)+districts.map(d=>option(d,d,x.district)).join(''))}
@@ -839,19 +843,19 @@ function matches(){
   section=`<section class="paper outlineBody appointment"><div class="success">${ic('check')}${t('visitOk')}</div><h2>${esc(j.booked.name)}</h2>
   <p>${esc(j.booked.slot)} · ${detailCity(j)}</p>
   ${j.booked.cost?`<p>${esc(j.booked.cost)}</p>`:''}
-  ${btn('changeVisit','newVisit','clockwork','outline wide')}${btn('cancelVisit','stopVisit','','link wide')}${opinionActions(false)}</section>`
+  ${gwBadge(j.booked)}${chooseGoods(j)}${!j.purchase||j.purchase.received?warrantyPanel(j):`<p class="fine">${local('Potwierdź odbiór zakupu przed odbiorem prac.|Сначала подтверди получение товара, затем прими работу.|Спочатку підтвердь отримання товару, тоді прийми роботу.|Confirm receipt of the purchase before accepting the work.')}</p>`}${hasProof(j.id)?'':btn('changeVisit','newVisit','clockwork','outline wide')+btn('cancelVisit','stopVisit','','link wide')}${opinionActions(false)}</section>`
  }else{
   section=`${j.booked?`<p>${t('withdrawn')}</p>`:''}
   <div class="offerStack">${matchSet(j).map((o,i)=>`<div class="proCard paper"><button class="post" data-a="choosePro-${i}">
-  <span class="postTop"><strong>${esc(o.name)}</strong><b>${esc(o.cost)}</b></span>
+  <span class="postTop"><strong>${esc(o.name)}</strong><b>${esc(o.cost)}</b></span>${gwBadge(o)}${j.purchase?labourSum(o,j.purchase.total):''}
   ${o.note?`<span class="quoteNote">${esc(o.note)}</span>`:''}
   <span class="offerAction">${o.kind==='firm'?local('Firma|Компания|Компанія|Company'):o.kind==='sample'?t('example'):t('pro')} · ${local('Wybierz termin|Выбрать время|Обрати час|Choose a time')} ${ic('right')}</span></button>${reviewLink(o,i,j)}</div>`).join('')}</div>
   <p class="fine">${local('Przykładowe stawki za pracę. Ustal koszt materiałów i dojazdu przed wizytą.|В примерах указана стоимость работы. Уточни цену материалов и выезда до визита.|У прикладах вказано ціну роботи. Уточни вартість матеріалів і виїзду до візиту.|Sample prices cover labour. Check materials and travel costs before a visit.')}</p>`
  }
  return `<details class="paper orderSummary"><summary><span class="thumb">${avatarJob(j)}</span><span class="grow"><strong>${esc(shortLabel(j))}</strong><small>${j.id} · ${detailCity(j)}</small></span>${ic('down')}</summary>
  <p>${esc(j.description)}</p>${j.budget?`<b>${esc(j.budget)} zł</b>`:''}</details>
- ${demoOnly()}${section}
- ${btn('fullOrder','openFull','inbox','outline wide')}
+ ${demoOnly()}${advice(j)}${purchaseBox(j)}${section}${gwExplain()}
+ ${hasProof(j.id)?'':btn('fullOrder','openFull','inbox','outline wide')}
  ${btn('jobs','mine','','link wide')}`
 }
 function futureSlots(j){
@@ -871,7 +875,7 @@ function timeslot(){
  const j=findRecord();
  if(!j||!visitOffer)return btn('jobs','jobs','','outline wide');
  const slots=futureSlots(j),days=[...new Set(slots.map(mid))];
- return `<section class="paper outlineBody"><div class="postTop"><strong>${esc(visitOffer.name)}</strong><b>${esc(visitOffer.cost||'')}</b></div>
+ return `<section class="paper outlineBody"><div class="postTop"><strong>${esc(visitOffer.name)}</strong><b>${esc(visitOffer.cost||'')}</b></div>${gwBadge(visitOffer)}${j.purchase?labourSum(visitOffer,j.purchase.total):''}
  <p>${esc(shortLabel(j))} · ${detailCity(j)}</p>
  <small>${local('Czas w Polsce|Время по Польше|Час у Польщі|Polish time')}</small>
  ${days.map(d=>`<h3>${dateFmt(d)}</h3><div class="hours">${slots.filter(n=>mid(n)===d).map(n=>`<button aria-pressed="false" data-a="hour-${n}">${hourFmt(n)}</button>`).join('')}</div>`).join('')}
@@ -881,6 +885,7 @@ function timeslot(){
 function storeVisit(cancel=false){
  const data=loadBook(),j=data.records.find(x=>x.id===focusOrder);
  if(!j)return;
+ if(hasProof(j.id))return;
  const old=hasVisit(j)?j.booked:null;
  if(cancel){
   if(!old)return;
@@ -891,7 +896,7 @@ function storeVisit(cancel=false){
   }
   const {kind,name,cost}=visitOffer;
   j.selected={kind,name};
-  j.booked={kind,name,cost,at:daySlot,slot:labelSlot(daySlot),state:old?'rescheduled':'confirmed'}
+  j.booked={kind,name,cost,warranty:visitOffer.warranty,range:visitOffer.range,price:visitOffer.price,at:daySlot,slot:labelSlot(daySlot),state:old?'rescheduled':'confirmed'}
  }
  for(const recipient of ['client',j.booked.kind])if(recipient!=='sample')data.inbox.push({requestId:j.id,recipient,label:cancel?16:old?15:14,name:j.booked.name,slot:j.booked.slot,previousSlot:old?.slot||'',read:false});
  data.activeId=j.id;
@@ -1036,7 +1041,7 @@ Object.assign(texts,{
  noRatings:'Brak ocen|Пока нет оценок|Поки немає оцінок|No ratings yet',
  resumeRoof:'Wróć do projektu|Вернуться к проекту|Повернутися до проєкту|Resume project'
 });
-const RoofMasters=[{name:'Tomasz K. · DachForma',rate:176},{name:'Julia M. · Belka',rate:194}];
+const RoofMasters=[{name:'Tomasz K. · DachForma',rate:176,warranty:24},{name:'Julia M. · Belka',rate:194,warranty:12}];
 const R=window.WorkRatings,roofOffer=i=>({name:RoofMasters[i].name,kind:'roofer',k:8,index:i});
 function rated(o,j){
  const k=j?jobService(j):o.k;
@@ -1159,7 +1164,7 @@ function bidsRoof(){
  <p class="roofExplain">${local('Przedziały orientacyjne bez dostawy. Dekarz potwierdzi ilości i zakres na miejscu.|Мастера оценили работы по твоим данным. Доставка отдельно. Объёмы и конструкцию нужно сверить на месте с проектом дома.|Діапазон без доставки. Майстер уточнить обсяг робіт на замірі.|Estimates exclude delivery. The roofer checks quantities and scope on site.')}</p>
  ${RoofMasters.map((o,i)=>{
   const a=approx(p,i);
-  return `<section class="paper bidCard"><h3>${o.name}</h3>${reviewLink(roofOffer(i),i)}
+  return `<section class="paper bidCard"><h3>${o.name}</h3>${reviewLink(roofOffer(i),i)}${gwBadge(o)}
   <div class="bigQuote">≈ ${a.all}</div>${prefix(t('teamCost'),a.fee)}${prefix(t('goodsRoof'),a.goods)}
   <details class="bidNote"><summary>${local('Uwagi dekarza|Комментарий мастера|Коментар майстра|Roofer’s note')}</summary><p>${i===0?local('Na miejscu zmierzę połacie i okapy. Przygotuj proszę projekt domu.|На месте измерю скаты и свесы. Подготовь, пожалуйста, проект дома.|На місці виміряю скати та звиси. Підготуй проєкт будинку.|I’ll measure the slopes and eaves on site. Please have the house plans ready.'):local('Sprawdzę dojście, rynny i miejsca przy kominie. Po pomiarze potwierdzę zakres z ekipą.|Проверю доступ к дому, водостоки и примыкания у дымохода. После замера уточню объём работ с бригадой.|Перевірю під’їзд, ринви й примикання димоходу. Після заміру узгоджу обсяг робіт із бригадою.|I’ll check access, gutters and chimney junctions, then confirm the scope with the crew.')}</p></details>
   ${btn('roofer-'+i,'chooseVisit','clockwork','primary wide')}</section>`
@@ -1251,6 +1256,11 @@ function teamRoof(){
  ${buttonLine('editSurvey',t('measureRoof'),'edit')}`
 }
 const shops=[{name:'Dom i Belka',ship:590,days:3},{name:'Dach Punkt',ship:240,days:5}];
+const haulRoof=(p,i=p.shop)=>p.delivery>=2?freightQuotes(2,i?2:0,1)[p.delivery-2]:null;
+const haulNote=(p,i=p.shop)=>{
+ const q=haulRoof(p,i);
+ return q?`<p class="outlet">${q.name} · ${q.detail}<br>${depot(i)} → ul. Lipowa 14 · ${t('example')}</p>`:''
+};
 function basket(p,index=p.shop){
  const rows=[
   [frameLabels()[p.frame]+local(' i łaty| и обрешётка| й лати| and battens'),p.area,surf(),(index?81:78)+p.frame*36],
@@ -1259,7 +1269,7 @@ function basket(p,index=p.shop){
   [local('Rynny i akcesoria|Водостоки и комплектующие|Ринви й комплектуючі|Gutters and fittings'),p.gutters,metres(),index?48:55]
  ];
  const goods=rows.reduce((v,[,qty,,unit])=>v+qty*unit,0);
- const delivery=p.delivery?shops[index].ship:0;
+ const delivery=haulRoof(p,index)?.price??(p.delivery?shops[index].ship:0);
  return {rows,goods,delivery,gross:goods+delivery}
 }
 const productList=(p,index=p.shop)=>`<details class="bill"><summary>${local('Koszyk|Корзина|Кошик|Cart')} · 4</summary>
@@ -1267,10 +1277,10 @@ const productList=(p,index=p.shop)=>`<details class="bill"><summary>${local('Kos
 function storeRoof(){
  const p=project;
  return `${trail()}${phase(local('Lista od dekarza|Список от мастера|Список від майстра|Roofer’s list'),covering(p)+' · '+square(coverUnits(p))+' '+local('z zapasem|с запасом|із запасом|incl. allowance'))}
- <div class="hours deliveryPick">${[1,0].map(d=>`<button data-a="ship-${d}" aria-pressed="${p.delivery===d}">${d?t('freightRoof'):local('Odbiór|Самовывоз|Самовивіз|Pickup')}</button>`).join('')}</div>
+ <div class="hours deliveryPick">${[1,0,2,3].map(d=>`<button data-a="ship-${d}" aria-pressed="${p.delivery===d}">${d===2?local('Platforma|Платформа|Платформа|Flatbed'):d===3?local('HDS|Манипулятор|Маніпулятор|Crane truck'):d?t('freightRoof'):local('Odbiór|Самовывоз|Самовивіз|Pickup')}</button>`).join('')}</div>
  ${shops.map((s,i)=>{
  const a=basket(p,i);
- return `<div class="paper bidCard"><h3>${s.name}</h3>
+ return `<div class="paper bidCard"><h3>${s.name}</h3><details class="tapDetails"><summary>${local('Kontakt|Контакты|Контакти|Contact')}</summary>${contactBox(i,true)}</details>${haulNote(p,i)}
  <small>${local('Dostępność|Готовность|Готовність|Ready')} · ${s.days} ${local('dni roboczych|раб. дн.|роб. дн.|working days')}</small>
  ${productList(p,i)}${prefix(t('goodsRoof'),zl(a.goods))}${prefix(t('freightRoof'),zl(a.delivery))}
  <button class="primary wide" data-a="shop-${i}">${local('Wybierz|Выбрать|Обрати|Select')} · ${zl(a.gross)} ${ic('right')}</button></div>`
@@ -1342,7 +1352,7 @@ const bankRisk=()=>local('Przykład bez prowizji i ubezpieczenia. Stała stopa n
 const bankFlow=()=>local('Po zawarciu umowy bank przelewa środki na konto klienta. Klient płaci sklepowi przy zakupie, a ekipie po odbiorze prac. Do banku wraca jedna rata miesięczna.|После подписания договора банк перечисляет деньги на счёт клиента. Клиент платит магазину при покупке, бригаде после приёмки работ. Банку возвращает один платёж в месяц.|Після підписання договору банк переказує гроші на рахунок клієнта. Клієнт платить магазину при купівлі, бригаді після приймання робіт. Банку повертає один платіж на місяць.|After signing, the bank pays the customer. The customer pays the shop at purchase and the crew after accepting the work. One monthly payment goes to the bank.');
 const loanDemo=()=>local('Symulacja bez wniosku i przelewów. To nie oferta banku.|Демонстрация без заявки и переводов. Это не предложение банка.|Демонстрація без заявки й переказів. Це не пропозиція банку.|Simulation only. No loan offer, application or transfers.');
 function bankExample(){
- project={...freshRoof(),length:12,hip:1,clay:1,area:146,gutters:44,survey:true,crew:5,exampleLoan:true};
+ project=bankChatDemoRoof();
  go('payRoof')
 }
 const modeSwitch=p=>`<div class="funding" role="group" aria-label="${t('payRoof')}">${[
@@ -1376,13 +1386,13 @@ function bankView(p){
  <section id="bankFigures" aria-live="polite">${bankFigures(p)}</section>
  <p class="roofHint">${bankRisk()}</p>
  ${btn('bankCheck','bankReview','bankIcon','primary wide')}
- ${btn('bankFile','bankFile','save','link wide')}</div>
+ ${btn('bankFile','bankFile','save','link wide')}${btn('bankChat','bankChat','chat','outline wide')}</div>
  <div class="paper bidCard">${bankPath(p)}${beforeAfter(p)}</div>
  <p class="roofExplain">${loanDemo()}</p>`
 }
 function bankPath(p){
  return `<h3>${local('Jak płacisz?|Как проходят платежи|Як проходять платежі|How payments work')}</h3><p>${bankFlow()}</p>
- ${prefix(shops[p.shop].name,zl(basket(p).gross))}${prefix(RoofMasters[p.foreman].name,zl(work(p)))}
+ ${prefix(shops[p.shop].name,zl(basket(p).gross))}${haulNote(p)}${prefix(RoofMasters[p.foreman].name,zl(work(p)))}
  <p class="roofHint">${local('Kwota dla ekipy jest już w budżecie. Odłóż ją do odbioru prac.|Деньги на бригаду уже в бюджете. Отложи их до приёмки работ.|Суму на бригаду вже враховано. Відклади її до приймання робіт.|The crew is included. Keep its share for acceptance of the work.')}</p>`
 }
 let responseMode='';
@@ -1402,14 +1412,14 @@ function decisionDemo(p){
 }
 function bankCheckout(p,done){
  return `${trail()}${phase(done?local('Zapisano w demo|Заказ сохранён в демо|Замовлення збережено в демо|Demo order saved'):t('bankPlan'),roofScope(p)+' · '+square(p.area),true)}
- ${done?'':decisionDemo(p)}
+ ${btn('bankChat','bankChat','chat','outline wide')}${done?'':decisionDemo(p)}
  <div class="paper bidCard">${bankPath(p)}
  ${prefix(t('district'),distName(p))}${p.exampleLoan?'':prefix(t('meetRoof'),labelSlot(p.at))}
  ${prefix(local('Ekipa|Бригада|Бригада|Crew'),p.crew+' '+local('os.|чел.|осіб|people'))}
  ${productList(p)}${quoteLines(p)}${prefix(t('costRoof'),zl(bankGross(p)))}
  ${beforeAfter(p)}</div><div class="paper bidCard">${bankFigures(p,true)}
  <p class="roofHint">${bankRisk()} ${loanDemo()}</p>${btn('bankFile','bankFile','save','outline wide')}</div>
- ${done?opinionActions(true)+btn('roofStart','newRoof','plus','outline wide')+btn('jobs','mine','','link wide'):''}`
+ ${done?warrantyPanel(p,true)+opinionActions(true)+btn('roofStart','newRoof','plus','outline wide')+btn('jobs','mine','','link wide'):''}`
 }
 
 
@@ -1517,11 +1527,11 @@ function checkoutRoof(done){
  ${prefix(local('Ekipa|Бригада|Бригада|Crew'),p.crew+' '+local('os.|чел.|осіб|people'))}
  ${prefix(t('teamCost'),zl(work(p)))}
  <h3>${shops[p.shop].name}</h3><small>${p.delivery?t('freightRoof'):local('Odbiór|Самовывоз|Самовивіз|Pickup')} · ${payLabel(p)}</small>
- ${productList(p)}${prefix(t('paidGoods'),zl(basket(p).gross))}
+ ${productList(p)}${haulNote(p)}${prefix(t('paidGoods'),zl(basket(p).gross))}
  ${scheduleDetails(p)}${p.months?lenderNote():''}</section>
  ${totalRoof(p)}
  <p class="roofExplain">${local('Symulacja. Nikt nie dostanie zamówienia, płatności ani wniosku do banku.|Магазин, бригада и банк не получают заявку. Деньги не списываются.|У демо заявка не надсилається магазину, бригаді чи банку. Гроші не списуються.|Simulation only. No order, payment, or loan application is sent.')}</p>
- ${done?opinionActions(true)+btn('roofStart','newRoof','plus','outline wide')+btn('jobs','mine','','link wide'):btn('roofBuy','roofBuy','check','primary wide')+btn('back','back','','outline wide')}`
+ ${done?warrantyPanel(p,true)+opinionActions(true)+btn('roofStart','newRoof','plus','outline wide')+btn('jobs','mine','','link wide'):btn('roofBuy','roofBuy','check','primary wide')+btn('back','back','','outline wide')}`
 }
 const screensRoof={roof,bidsRoof,meetRoof,waitRoof,measureRoof,teamRoof,storeRoof,payRoof,checkRoof:()=>checkoutRoof(false),savedRoof:()=>checkoutRoof(true)};
 function openRoofStage(view){
@@ -1633,7 +1643,735 @@ function projectAction(k,b){
  }
  return false
 }
-const connected={...screensRoof,firms:leadsFeed,leads:leadsFeed,gigs,vacancy,lead,matches,timeslot,registerBiz};
+texts.cargo='Transport|Перевозки|Перевезення|Delivery';
+icons.freight='M2 16V5h12v11H7m7-8h4l4 5v3h-2m-6 0h2M7 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0m13 0a2 2 0 1 1-4 0 2 2 0 1 1 4 0';
+const {cargo,openFreight,freightAction,freightJobs,freightCount,freightHistory,freightQuotes}=(()=>{
+ const key='whFreight1',L=local,street=['ul. Produkcyjna 84','ul. Lipowa 14','ul. Hetmańska 90','ul. Kawaleryjska 40','ul. Wasilkowska 34'];
+ const contact=i=>['Maja','Jan','Ola','Adam','Piotr'][i]+' · +48 ••• ••• 0'+(12+17*i);
+ const km=({a,b})=>[[],[7],[5,4],[10,5,6],[9,3,7,8]][Math.max(a,b)][Math.min(a,b)];
+ const routeFor=(t,a,b)=>({t,a:a===b?(b===1?2:0):a,b});
+ const metric=s=>s.replace(' kg',' '+L('kg|кг|кг|kg')).replace(' t',' '+L('t|т|т|t')).replace(' km',' '+L('km|км|км|km'));
+ const loads=['Bateria|Смеситель|Змішувач|Tap','Paleta|Палета|Палета|Pallet','Dach|Кровля|Покрівля|Roof'];
+ const load=x=>L(loads[x.t])+' · '+metric(['3 kg','650 kg','4 t'][x.t]);
+ const access=x=>L([
+  'Paczka do drzwi|Коробка до двери|Коробка до дверей|Box to the door',
+  'Płytki. Równe podłoże przy bramie.|Плитка. У ворот нужна ровная площадка.|Плитка. Потрібен рівний майданчик біля воріт.|Tiles. Flat ground required at the gate.',
+  'Blacha 6 m. Potwierdź masę, wjazd i rozładunek z przewoźnikiem.|Листы 6 м. Согласуй вес, подъезд и разгрузку с перевозчиком.|Листи 6 м. Узгодь вагу, під’їзд і розвантаження з перевізником.|6 m sheets. Check weight, access and unloading with the carrier.'
+ ][x.t]);
+ const lines=[
+  ['Ola · 10 kg','Kurier samochodowy|Автокурьер|Автокур’єр|Car courier',11,2,12],
+  ['Marek · 20 kg','Ekspres|Экспресс|Експрес|Express',21,2,9],
+  ['Piotr · 1 t','Winda i paleciak|Гидроборт и тележка|Гідроборт і візок|Tail lift & pallet jack',80,5,12],
+  ['Kamil · 2 t','HDS do bramy|Манипулятор до ворот|Маніпулятор до воріт|Crane to gate',130,7,9],
+  ['Jan · 6 t','Platforma. Dźwig po Twojej stronie|Платформа. Кран за твой счёт|Платформа. Кран власним коштом|Flatbed. You supply a crane',290,12,11],
+  ['Ewa · 8 t','HDS z rozładunkiem|Манипулятор с разгрузкой|Маніпулятор із розвантаженням|Crane unloading included',440,16,9],
+  ['','Własne auto|Своя машина|Власне авто|Own car',13,2,11],
+  ['','Własny bus z windą i paleciakiem|Свой фургон с гидробортом и тележкой|Свій фургон з гідробортом і візком|Own van with tail lift & pallet jack',76,5,11]
+ ];
+ const fee=x=>lines[x.i][2]+km(x)*lines[x.i][3],gig=x=>x.i>=6;
+ const via=x=>metric(lines[x.i][0])||t('gigs'),desc=x=>L(lines[x.i][1]);
+ const route=x=>street[x.a]+' → '+street[x.b],slot=x=>showShift(x.at,{hours:[1,2,3][x.t]});
+ function nextShipment(){
+  let d=mid(warsaw())+dayMs;
+  while(noSurveyDay(d))d+=dayMs;
+  return d
+ }
+ const quote=(r,i)=>({...r,i,at:nextShipment()+lines[i][4]*3600000});
+ function freightQuotes(t=2,a=0,b=1){
+  return [2*t,2*t+1].map(i=>{
+   const x=quote(routeFor(t,a,b),i);
+   return {name:via(x),detail:desc(x),price:fee(x),slot:slot(x)}
+  })
+ }
+ let form={t:0,a:0,b:1},pending=null;
+ function openFreight(t=0,a=0,b=1){form=routeFor(t,a,b);go('cargo')}
+ const records=()=>{
+  const rows=readLocal(key).rows;
+  return (Array.isArray(rows)?rows:[]).filter(x=>x&&[x.id,x.a,x.b,x.t,x.at,x.i].every(Number.isSafeInteger)&&street[x.a]&&street[x.b]&&x.a!==x.b&&loads[x.t]&&lines[x.i]&&x.t===(gig(x)?x.i-6:Math.floor(x.i/2))&&(x.id||x.at>warsaw())&&x.at>0&&x.at<8640000000000000)
+ };
+ const posts=()=>{
+  const rows=records().filter(x=>gig(x)&&!x.off&&x.at>warsaw());
+  if(!rows.some(x=>!x.id))rows.push({...quote({t:1,a:4,b:2},7),id:0});
+  return rows
+ };
+ const state=x=>x.off?L('Anulowano|Отменено|Скасовано|Cancelled'):x.at<=warsaw()?L('Termin minął|Срок прошёл|Термін минув|Past date'):x.taken?L('Kurs przyjęty|Рейс принят|Рейс прийнято|Trip accepted'):gig(x)?x.id?L('Moja oferta|Моё объявление|Моя пропозиція|My listing'):'':L('Zarezerwowano|Забронировано|Заброньовано|Booked');
+ const wrap=s=>s?'<div class="freightList">'+s+'</div>':'';
+ const card=(x,driver)=>`<button class="paper post" data-a="freight-${driver?'job':'show'}-${x.id}">
+ <span class="postTop"><strong>${ic('freight')} ${load(x)}</strong><b>${fee(x)} zł</b></span>
+ <span>${route(x)}</span><span>${ic('clockwork')}${slot(x)}</span>
+ <span>${driver?desc(x):via(x)}</span>${state(x)?`<span class="flag">${state(x)}</span>`:''}</button>`;
+ function freightJobs(filter,q){
+  const now=warsaw();
+  return posts().filter(x=>(filter==='all'||filter==='mine'&&(x.taken||x.id)||filter==='weekend'&&[0,6].includes(new Date(x.at).getUTCDay())||filter==='soon'&&mid(x.at)<=mid(now)+dayMs)
+   &&searchMatch(q,'Białystok transport kierowca груз перевозка грузоперевозки доставка водитель перевезення водій delivery driver cargo',t('cargo'),route(x),loads[x.t],load(x),lines[x.i][1],access(x))).map(x=>card(x,true)).join('')
+ }
+ const freightHistory=()=>wrap(records().map(x=>card(x,!x.id)).join(''));
+ const act=(name,s,cl='primary')=>`<button class="${cl} wide" data-a="freight-${name}">${s}</button>`;
+ const publish=()=>L('Dodaj jako pracę dorywczą|Разместить как подработку|Додати як підробіток|Post a side job');
+ function offer(i){
+  const x=quote(form,i);
+  return `<button class="paper post" data-a="freight-pick-${i}">
+  <span class="postTop"><strong>${via(x)}</strong><b>${fee(x)} zł</b></span>
+  <span>${desc(x)}</span><span>${ic('clockwork')}${slot(x)}</span>
+  <span class="offerAction">${gig(x)?publish():L('Wybierz|Выбрать|Обрати|Select')}${ic('go')}</span></button>`
+ }
+ const stop=(s,label)=>`<label><b>${s.toUpperCase()}</b><span>${select('freight'+s,street,form[s],L(label))}<small>${contact(form[s])}</small></span></label>`;
+ function cargo(){
+  const n=form.t,h=freightHistory();
+  return `<div id="freightForm"><section class="marketTop">
+  <strong>${city()}<span>≈ ${metric(km(form)+' km')}</span></strong>
+  ${stop('a','Odbiór|Откуда|Звідки|Pickup')}${stop('b','Dostawa|Куда|Куди|Drop-off')}
+  </section><div class="hours">${loads.map((s,i)=>`<button data-a="freight-load-${i}" aria-pressed="${n===i}">${L(s)}</button>`).join('')}</div>
+  <div class="freightNote"><strong>${ic('freight')} ${load(form)}</strong> · ${access(form)}</div>
+  <p class="roofExplain">${L('Przykładowe ceny za kurs|Пример цен за рейс|Приклад цін за рейс|Sample trip costs')} · ${dateFmt(nextShipment())}</p>
+  <div class="offerStack" aria-live="polite">${offer(n*2)}${offer(n*2+1)}${n<2?offer(n+6):''}</div>
+  ${h?'<h3>'+t('jobs')+'</h3>'+h:''}${demoOnly()}</div>`
+ }
+ function refresh(id){
+  const section=$('freightForm');
+  if(!section)return;
+  section.outerHTML=cargo();
+  (id?$(id):document.querySelector('#freightForm [aria-pressed=true]'))?.focus({preventScroll:true})
+ }
+ document.addEventListener('change',e=>{
+  const id=e.target.id;
+  if(!/^freight[ab]$/.test(id))return;
+  const s=id.at(-1),other=s==='a'?'b':'a',v=+e.target.value;
+  if(form[other]===v)form[other]=form[s];
+  form[s]=v;refresh(id)
+ });
+ const cancel=()=>L('Anuluj zlecenie|Отменить заявку|Скасувати заявку|Cancel order');
+ function sheet(x,driver=false){
+  const fresh=x.id==null;
+  let action='';
+  if(fresh){
+   pending=x;
+   action=act('save',gig(x)?publish():L('Potwierdź przewóz|Подтвердить перевозку|Підтвердити перевезення|Confirm delivery'))
+  }else if(!x.off&&x.at>warsaw()){
+   if(driver)action=act('claim-'+x.id,x.taken?L('Zrezygnuj z kursu|Отказаться от рейса|Відмовитися від рейсу|Release trip'):L('Przyjmij jako kierowca|Принять как водитель|Прийняти як водій|Accept as driver'));
+   else if(gig(x))action=act('list-'+x.id,L('Zobacz jako kierowca|Посмотреть как водитель|Переглянути як водій|View as driver')+' →');
+   if(x.id&&!driver)action+=act('cancel-'+x.id,cancel(),'outline')
+  }
+  dialog('cargo',`<section class="freightSheet">
+   <div class="postTop"><strong>${load(x)}</strong><b>${fee(x)} zł</b></div>
+   <p>${via(x)} · ${desc(x)}</p>
+   <div class="metaLine">${ic('clockwork')}${slot(x)}</div>
+   <p>${t('place')} · ≈ ${metric(km(x)+' km')}</p>
+   <small>${lines[x.i][2]} zł + ${lines[x.i][3]} zł × ${metric(km(x)+' km')}${gig(x)?' · '+payCaption():''}</small>
+   <p>A · ${street[x.a]}<small>${contact(x.a)}</small></p>
+   <p>B · ${street[x.b]}<small>${contact(x.b)}</small></p>
+   <p>${access(x)}</p>
+   ${!fresh&&state(x)?`<div class="success">${state(x)}</div>`:''}
+   ${action}${demoOnly()}</section>`)
+ }
+ function freightAction(k,b){
+  if(!k.startsWith('freight'))return false;
+  if(/^freight[012]$/.test(k))return openFreight(+k.at(-1));
+  const [,mode,arg]=k.split('-'),id=Number(arg);
+  if(mode==='load'){form.t=id;return refresh()}
+  if(mode==='pick')return sheet(quote(form,id));
+  if(mode==='list'){
+   dataFilter='mine';queryText='';go('gigs');
+   document.querySelector('[data-a="freight-job-'+id+'"]')?.scrollIntoView({block:'center'});return
+  }
+  const rows=records();
+  let x=rows.find(r=>r.id===id);
+  if(id===0&&!x){x=posts().find(r=>!r.id);rows.unshift(x)}
+  if(mode==='show'||mode==='job'){if(x)sheet(x,mode==='job');return}
+  if(mode==='save'&&pending){
+   x={...pending,id:Date.now()};
+   rows.unshift(x)
+  }else if(mode==='claim'&&x&&!x.off&&x.at>warsaw()){
+   x.taken=!x.taken;
+   if(!x.id&&!x.taken)rows.splice(rows.indexOf(x),1)
+  }else if(mode==='cancel'&&x&&id){x.off=true;x.taken=false}
+  else return;
+  if(!writeLocal(key,{rows}))return;
+  pending=null;closePanel();render();
+  if(mode==='save'||mode==='claim'&&x.taken)sheet(x,mode==='claim');
+  else notice(mode==='claim'?L('Kurs zwolniony|Рейс снова доступен|Рейс знову доступний|Trip released'):state(x))
+ }
+ return {cargo,openFreight,freightJobs,freightCount:()=>posts().length,freightHistory,freightAction,freightQuotes}
+})();
+
+// Local demo. Store the accepted snapshot separately so later offers cannot change it.
+Object.assign(texts,{
+ warranties:'Gwarancje|Гарантии|Гарантії|Warranties',
+ gwBegin:'Symuluj odbiór prac|Смоделировать приёмку|Змоделювати приймання|Simulate handover',
+ gwPro:'Wykonawca|Исполнитель|Виконавець|Contractor',
+ gwClient:'Odbiór przez klienta|Приёмка клиентом|Приймання клієнтом|Customer approval',
+ gwTerm:'Gwarancja na prace|Гарантия на работу|Гарантія на роботу|Workmanship warranty',
+ gwScope:'Zakres prac|Объём работ|Обсяг робіт|Work covered',
+ gwNone:'Bez dodatkowej gwarancji|Без дополнительной гарантии|Без додаткової гарантії|No extra warranty',
+ gwEnd:'Do|До|До|Until',
+ gwDate:'Odbiór|Приёмка|Приймання|Accepted',
+ gwSave:'Potwierdzam odbiór|Подтверждаю приёмку|Підтверджую приймання|Confirm handover',
+ gwProof:'Protokół odbioru|Акт приёмки|Акт приймання|Completion record',
+ gwDownload:'Pobierz protokół · TXT|Скачать акт · TXT|Завантажити акт · TXT|Download record · TXT',
+ gwClaim:'Zgłoś usterkę|Сообщить о проблеме|Повідомити про проблему|Report an issue',
+ gwSend:'Zapisz zgłoszenie|Записать обращение|Зберегти звернення|Log claim',
+ gwOpen:'Zgłoszenie zapisane|Обращение записано|Звернення збережено|Claim logged',
+ gwReply:'Symuluj odpowiedź|Смоделировать ответ|Змоделювати відповідь|Simulate reply',
+ gwVisit:'Ustal termin oględzin|Нужен осмотр|Потрібен огляд|Inspection needed',
+ gwClose:'Problem rozwiązany|Проблема решена|Проблему вирішено|Issue resolved',
+ gwTap:'Wymiana baterii|Замена смесителя|Заміна змішувача|Tap replacement'
+});
+const gwKey='wh-handover-v1', gwTerms=[0,3,6,12,24],gwNow=()=>mid(warsaw());
+const gwRecords=()=>readLocal(gwKey), hasProof=id=>!!gwRecords()[id];
+let gwDraft;
+function gwEnd(d){
+ const a=new Date(d.start),y=a.getUTCFullYear(),m=a.getUTCMonth()+d.months;
+ return Date.UTC(y,m,Math.min(a.getUTCDate(),new Date(Date.UTC(y,m+1,0)).getUTCDate()))
+}
+const gwName=d=>d.id==='DEMO-1'?t('gwTap'):d.roof?t('roof'):d.product||shortLabel(d);
+const gwTerm=d=>d.months?d.months+' '+monthLabel():t('gwNone');
+const gwExpired=d=>gwNow()>gwEnd(d);
+const gwState=d=>d.claims.at(-1)?.status||(!d.months?'gwNone':gwExpired(d)?'gwExpired':'gwTerm');
+texts.gwExpired='Wygasła|Срок истёк|Строк минув|Expired';
+function gwScope(d){
+ if(d.scope)return d.scope;
+ if(d.roof)return local('Montaż i szczelność pokrycia|Монтаж и герметичность кровли|Монтаж і герметичність покрівлі|Roof installation and watertightness');
+ if(d.tap)return local('Montaż baterii i szczelność połączeń|Установка смесителя и герметичность соединений|Монтаж змішувача та герметичність з’єднань|Tap installation and watertight connections');
+ return d.product?local('Montaż|Установка|Монтаж|Installation')+' · '+d.product:gwName(d)
+}
+function warrantyPanel(j,isRoof=false){
+ if(!j?.id||!(isRoof?j.ordered:hasVisit(j)))return '';
+ const d=gwRecords()[j.id];
+ if(d)return `<button class="paper gwCard" data-a="gwView-${j.id}">${ic('shield')}<span>${t('gwProof')}<small>${t(gwState(d))}${d.months?' · '+gwTerm(d):''}</small></span>${ic('right')}</button>`;
+ return btn('gwBegin-'+j.id,'gwBegin','shield','outline wide')
+}
+function warranties(){
+ const a=gwRecords();
+ if(!a['DEMO-1']){
+  a['DEMO-1']={id:'DEMO-1',tap:true,name:'HydroFix',quote:'180 zł',months:6,start:gwNow()-15*dayMs,claims:[]};
+  writeLocal(gwKey,a)
+ }
+ return demoOnly()+Object.values(a).sort((x,y)=>y.start-x.start).map(d=>`<button class="paper gwCard" data-a="gwView-${esc(d.id)}">${ic('shield')}<span>
+ <small>${d.id==='DEMO-1'?t('example'):esc(d.id)} · ${esc(d.name)}</small>
+ ${esc(gwName(d))}<small>${gwTerm(d)}${d.months?' · '+t('gwEnd')+' '+dateFmt(gwEnd(d),true):''}</small>
+ ${d.claims.length||d.months&&gwExpired(d)?`<b>${t(gwState(d))}</b>`:''}</span>${ic('right')}</button>`).join('')+
+ `<p class="fine">${local('Po wykonaniu prac otwórz zlecenie i potwierdź odbiór.|Когда работа готова, открой заказ и подтверди приёмку.|Коли роботу завершено, відкрий замовлення та підтвердь приймання.|Open a job to confirm completion once the work is done.')}</p>`+btn('jobs','mine','','outline wide')
+}
+function gwStart(id){
+ const roof=id.startsWith('D-'),j=(roof?plans():related()).find(x=>x.id===id);
+ if(!j||!(roof?j.ordered:hasVisit(j)))return;
+ const b=roof?RoofMasters[j.foreman]:j.booked,p=j.purchase;
+ return {id,roof,name:b.name,service:roof?null:jobService(j),sample:j.sample,tap:p?p.n<2:j.sample===0,
+  start:Math.max(gwNow(),mid((roof?j.at:b.at)||0))+(roof?14*dayMs:0),
+  promised:gwTerms.includes(+b.warranty)?+b.warranty:0,
+  months:gwTerms.includes(+b.warranty)?+b.warranty:roof?24:6,claims:[],
+  quote:roof?zl(work(j)):b.cost,product:p?.product,total:roof?basket(j).gross:p?.total,
+  overall:roof?bankGross(j):p&&b.price!=null?Math.round((b.price+p.total)*100)/100:null}
+}
+const gwTitle=(d,short=false)=>`<div class="gwTitle"><small>${esc(d.id)}${short?'':' · '+esc(d.name)}</small><strong>${esc(gwName(d))}</strong></div>`;
+function gwEdit(d){
+ dialog('gwPro',`<section class="connectForm">${gwTitle(d)}
+ <label>${t('gwTerm')}<span class="select"><select id="gwMonths">${gwTerms.filter(m=>m>=d.promised).map(months=>`<option value="${months}" ${d.months===months?'selected':''}>${gwTerm({months})}</option>`).join('')}</select>${ic('down')}</span></label>
+ ${d.promised?'<small>'+local('Minimum z oferty|Минимум по заявке|Мінімум за пропозицією|Agreed minimum')+' · '+gwTerm({months:d.promised})+'</small>':''}
+ <label>${t('gwScope')}<textarea id="gwScope" maxlength="250" rows="2" required>${esc(gwScope(d))}</textarea></label>
+ ${demoOnly()}${btn('gwCheck','next','go','primary wide')}</section>`)
+}
+function gwRows(d){
+ const rows=[[t('gwPro'),d.name],[t('gwDate'),dateFmt(d.start,true)]];
+ if(d.quote)rows.push([local('Wycena prac|Оценка работ|Оцінка робіт|Labour quote'),d.quote]);
+ if((d.product||d.roof)&&Number.isFinite(d.total))rows.push([t('collectPrice'),zl(d.total)]);
+ if(Number.isFinite(d.overall))rows.push([t('costRoof'),zl(d.overall)]);
+ rows.push([t('gwScope'),gwScope(d)],[t('gwTerm'),gwTerm(d)]);
+ if(d.months)rows.push([t('gwEnd'),dateFmt(gwEnd(d),true)]);
+ return rows
+}
+const gwLimit=()=>local('Gwarancja wykonawcy dotyczy prac. Prawa do reklamacji towaru pozostają bez zmian.|Гарантия мастера касается работы. Права на претензии по товару сохраняются.|Гарантія майстра стосується роботи. Права щодо товару зберігаються.|Workmanship cover is separate from product rights.');
+const gwReply=()=>local('Sprawdzę usterkę na miejscu. Czy pasuje jutro o 10? |Осмотрю на месте. Удобно завтра в 10 утра?|Огляну на місці. Зручно завтра о 10 ранку?|Can I inspect the issue tomorrow at 10 am?');
+const gwAllowed=d=>d.months&&!gwExpired(d)&&(!d.claims.length||d.claims.at(-1).status==='gwClose');
+function gwShow(d,review=false){
+ const last=d.claims.at(-1);
+ let action=review?btn('gwSave','gwSave','check','primary wide')+btn('gwEdit','edit','edit','link wide'):
+  gwAllowed(d)?btn('gwClaim','gwClaim','chat','primary wide'):
+  last?.status==='gwOpen'?btn('gwReply','gwReply','chat','primary wide'):
+  last?.status==='gwVisit'?btn('gwClose','gwClose','check','primary wide'):'';
+ const lead=review?local('Po potwierdzeniu nie można zmienić wizyty.|После приёмки изменить визит нельзя.|Після приймання змінити візит не можна.|Acceptance locks this booking.'):d.months&&gwExpired(d)?t('gwExpired'):'';
+ dialog(review?'gwClient':'gwProof',`<div class="gwSummary">${gwTitle(d,true)}${gwRows(d).map(([k,v])=>prefix(esc(k),esc(v))).join('')}
+ <p class="fine">${lead} ${d.months?gwLimit():''}</p>${demoOnly()}
+ ${d.claims.map((c,i)=>`<article><strong>#${i+1} · ${t(c.status)}</strong><small>${dateFmt(c.date,true)}</small><p>${esc(c.note)}</p>
+ ${c.status==='gwOpen'?'':`<b>${esc(d.name)} · demo</b><p>${gwReply()}</p>`}</article>`).join('')}
+ ${action}${review?'':btn('gwDownload','gwDownload','save','outline wide')}</div>`)
+}
+function gwDownload(d){
+ const text=['WorkHub · DEMO',t('gwProof')+' · '+d.id,gwName(d),...gwRows(d).map(row=>row.join(' — ')),d.months?gwLimit():'',...d.claims.map((c,i)=>['#'+(i+1),dateFmt(c.date,true),t(c.status),c.note].join(' · '))].join('\r\n');
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob(['\uFEFF'+text],{type:'text/plain;charset=utf-8'}));
+ a.download='WorkHub-'+d.id+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+}
+function warrantyAction(k,b){
+ if(k==='warranties')return go(k);
+ if(!k.startsWith('gw'))return false;
+ const a=gwRecords();
+ if(k.startsWith('gwBegin-')||k.startsWith('gwView-')){
+  const id=k.slice(k.indexOf('-')+1);
+  gwDraft=a[id]||gwStart(id);
+  if(gwDraft)a[id]?gwShow(gwDraft):gwEdit(gwDraft);
+  return
+ }
+ const d=gwDraft;
+ if(!d)return;
+ if(k==='gwEdit')return gwEdit(d);
+ if(k==='gwCheck'){
+  const field=$('gwScope');
+  field.value=field.value.trim();
+  if(!field.reportValidity())return;
+  d.months=Number($('gwMonths').value);
+  if(!gwTerms.includes(d.months)||d.months<d.promised)return gwEdit(gwDraft=gwStart(d.id));
+  if(field.value!==gwScope(d))d.scope=field.value;
+  return gwShow(d,true)
+ }
+ if(k==='gwSave'){
+  if(a[d.id])return gwShow(gwDraft=a[d.id]);
+  const source=gwStart(d.id);
+  if(!source||source.name!==d.name||source.quote!==d.quote||source.total!==d.total||source.start!==d.start||source.product!==d.product)return closePanel();
+  if(!gwTerms.includes(d.months)||d.months<source.promised)return gwEdit(gwDraft=source);
+  a[d.id]=d
+ }else{
+  const proof=a[d.id];
+  if(!proof)return closePanel();
+  const c=proof.claims.at(-1);
+  if(k==='gwDownload')return gwDownload(proof);
+  if(k==='gwClaim'&&gwAllowed(proof))return dialog('gwClaim',`<section class="connectForm">${gwTitle(proof)}
+  <label>${local('Co się stało?|Что случилось?|Що сталося?|What happened?')}<textarea id="gwNote" maxlength="320" rows="3" required></textarea></label>
+  ${demoOnly()}${btn('gwSend','gwSend','send','primary wide')}${btn('gwView-'+d.id,'back','','link wide')}</section>`);
+  if(k==='gwSend'&&gwAllowed(proof)){
+   const note=$('gwNote');note.value=note.value.trim();
+   if(!note.reportValidity())return;
+   proof.claims.push({status:'gwOpen',date:Math.max(gwNow(),proof.start),note:note.value})
+  }else if(k==='gwReply'&&c?.status==='gwOpen')c.status='gwVisit';
+  else if(k==='gwClose'&&c?.status==='gwVisit')c.status='gwClose';
+  else return gwShow(gwDraft=proof)
+ }
+ if(writeLocal(gwKey,a)){
+  stayHere();gwShow(gwDraft=a[d.id]);
+  if(k!=='gwSave')$('panel').scrollTop=$('panel').scrollHeight
+ }
+}
+
+
+// Local financing FAQ. Messages only live in this view, without a network call or storage.
+Object.assign(texts,{
+ bankChat:'Czat z bankiem|Чат с банком|Чат із банком|Bank chat',
+ bcWork:'A co z robocizną?|А работа бригады?|А робота бригади?|Is labour covered?',
+ bcRecipient:'Kto dostaje środki?|Кому придут деньги?|Хто отримає гроші?|Who gets the money?',
+ bcCost:'Ile wyniesie rata?|Сколько в месяц?|Скільки на місяць?|Monthly payment?',
+ bcRefusal:'Co jeśli bank odmówi?|А если откажут?|А якщо відмовлять?|What if declined?',
+ bcAsk:'Pytanie o kredyt…|Вопрос о кредите…|Питання про кредит…|Ask about financing…',
+ bcHint:'Demo · Pytanie nie trafi do banku.|Демо · Сообщения не уходят в банк.|Демо · Повідомлення не надходять до банку.|Demo · No messages go to a bank.'
+});
+function bankChatDemoRoof(){
+ return {...freshRoof(),length:12,hip:1,clay:1,area:146,gutters:44,survey:true,crew:5,exampleLoan:true}
+}
+const bcPrompts=['bcWork','bcRecipient','bcCost','bcRefusal'];
+function bcRoof(){
+ const current=['payRoof','checkRoof','savedRoof'].includes(stack.at(-1))&&viaBank(project)&&project.survey;
+ return {
+  p:current?project:bankChatDemoRoof(),
+  label:current?local('Twój kosztorys dachu|Твоя смета на крышу|Твій кошторис даху|Your roof estimate'):local('Przykład dla dachu|Пример для крыши|Приклад для даху|Roof example')
+ }
+}
+function bankChat(){
+ const {p,label}=bcRoof();
+ return `<section id="bcLog" class="conversation" role="log" aria-label="${t('bankChat')}" tabindex="0">
+ <div class="their"><strong class="line by">${ic('bankIcon')}${local('Automatyczne odpowiedzi|Автоответы о кредите|Автовідповіді про кредит|Automated loan FAQs')}</strong>${local('Jak sfinansować remont? Wybierz pytanie lub napisz własne. Pomiń dane osobowe.|Как оплатить ремонт в кредит? Выбери вопрос или напиши свой. Не вводи личные данные.|Як оплатити ремонт у кредит? Вибери запитання або напиши своє. Не вказуй особисті дані.|How does renovation financing work? Pick a question or ask your own. Leave out personal details.')}</div>
+ <div class="bcQuote"><div>${house}<span>${label}<strong>${zl(bankGross(p))}</strong></span></div><div>${quoteLines(p)}</div></div>
+ </section>
+ <div class="bcChoices">${bcPrompts.map(k=>btn(k,k)).join('')}</div>
+ <form class="compose" id="bcForm" autocomplete="off">
+ <input type="text" id="bcMessage" enterkeyhint="send" maxlength="280" aria-label="${t('bcAsk')}" placeholder="${t('bcAsk')}" aria-describedby="bcHint">
+ <button type="button" class="go" data-a="bcSend" aria-label="${t('send')}">${ic('send')}</button>
+ </form><small id="bcHint">${t('bcHint')}</small>`
+}
+function bcIntent(question){
+ const s=question.toLowerCase().replaceAll('ё','е').replaceAll('ł','l').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+ if(/odmow|odrzuc|mniejsz|za malo|brakuje|nie przyzna|не одобр|не схвал|отказ|откаж|отклони|меньш|частич|не хват|відмо|менш|не вистач|частков|declin|reject|deni|refus|shortfall|partial|less than|not enough/.test(s))return 'bcRefusal';
+ if(/przelew|kto (dost|plac|zapl)|na (czyje )?konto|do kogo|kiedy (plac|zapl)|wyplat|кому|на (чей |чии )?(счет|рахунок)|кто (плат|получ)|хто (плат|отрим)|перечисл|перевед|переказ|деньг|грош|когда плат|коли плат|who (pays|gets|receives)|account|disburs|transfer|where.*money|when.*pay/.test(s))return 'bcRecipient';
+ if(/rrso|\bapr\b|ubezpiec|prowiz|страх|комис|коміс|эффектив|реальн.*ставк|fees?|insurance/.test(s))return 'bcRisk';
+ if(/wczesn|nadplat|досроч|дострок|early|prepay/.test(s))return 'bcEarly';
+ if(/(obejm|wlicz|включ|вход|покр|cover|includ).*(prac|robociz|ekip|dostaw|material|работ|робот|бригад|достав|матер|labou?r|crew|work|deliver)/.test(s))return 'bcWork';
+ if(/rata|raty|rate|miesi|odset|koszt|oprocent|wklad|termin|сколько|скільки|срок|строк|месяц|місяц|платеж|платіж|процент|відсот|ставк|переплат|стоим|вартіст|взнос|внесок|monthly|how much|instal+ment|interest|cost|deposit|payment|term|%/.test(s))return 'bcCost';
+ if(/dokument|zdolno|wniosek|otrzymac|przyzna|заяв|документ|одобр|схвал|подат|eligib|documents|apply|approval|qualif/.test(s))return 'bcApply';
+ if(/robot|prac|robociz|ekip|dostaw|material|remont|finansow|fachow|включ|вход|работ|услуг|послуг|робот|мастер|майстр|бригад|достав|матер|ремонт|рассроч|розстроч|проект|проєкт|покры|покри|labou?r|crew|work|deliver|cover|project|renovat/.test(s))return 'bcWork';
+ return 'bcUnknown'
+}
+function bcFigures(){
+ const {p,label}=bcRoof(),s=loanOf(p),same=s.regular===s.last;
+ const rate=p.annual.toLocaleString(codes[lang],{maximumFractionDigits:2});
+ return `<strong>${label}</strong><small>${t('creditAmt')} · ${bankMoney(s.principal)}</small><small>${t('annualRate')} ${rate}% · ${s.months} ${monthLabel()}</small>
+ <div class="bcNumbers">${prefix((same?s.months:s.months-1)+' ×',bankMoney(s.regular))}${same?'':prefix(t('lastDue'),bankMoney(s.last))}${prefix(t('financingCost'),bankMoney(s.interest))}${prefix(t('bankTotal'),bankMoney(s.total))}</div><small>${local('Stała stopa, bez prowizji i ubezpieczenia.|Ставка фиксированная, без комиссии и страховки.|Ставка фіксована, без комісії та страхування.|Fixed rate, no fees or insurance.')}</small>`;
+}
+function bcAnswer(key){
+ switch(key){
+  case 'bcWork':return local('Tak. Po pomiarach można ująć w jednym kredycie robociznę, materiały i dostawę. O kwocie decyduje bank. Raty sklepowe obejmują tylko zakupy w sklepie.|Да. После замера в один кредит можно включить работу бригады, материалы и доставку. Сумму утверждает банк. Рассрочка магазина покрывает только покупку в магазине.|Так. Після замірів в один кредит можна включити роботу бригади, матеріали й доставку. Суму затверджує банк. Розстрочка магазину покриває лише покупку в ньому.|Yes. After the survey, one loan can cover labour, materials and delivery, subject to bank approval. Shop instalments cover the shop order only.');
+  case 'bcRecipient':return bankFlow();
+  case 'bcCost':return bcFigures();
+  case 'bcRefusal':return local('Po odmowie zamówienie jest wstrzymane. Jeśli bank proponuje mniej, wróć do kosztorysu i zmień zakres prac lub wkład własny. Sklep i ekipa poczekają na potwierdzenie.|При отказе заказ приостанавливается. Если банк предложил меньше, можно пересмотреть объём работ или свой взнос. До подтверждения магазин и бригада не получают заказ.|У разі відмови замовлення призупиняється. Якщо банк пропонує менше, можна змінити обсяг робіт або власний внесок. До підтвердження магазин і бригада не отримають замовлення.|If declined, the order stays on hold. For a smaller loan, review the scope or your own contribution. The shop and crew get no order until confirmation.');
+  case 'bcRisk':return bankRisk();
+  case 'bcApply':return local('Najpierw uzgodnij kosztorys po pomiarach. Bank określa wymagane dokumenty i ocenia zdolność kredytową. Tutaj możesz tylko sprawdzić przykładowe decyzje.|Сначала согласуй смету после замера. Банк определяет список документов и проверяет платёжеспособность. Здесь можно только посмотреть примеры решений.|Спершу погодь кошторис після замірів. Банк визначає перелік документів і перевіряє платоспроможність. Тут можна лише переглянути приклади рішень.|Agree the estimate after the survey. The bank sets document requirements and checks eligibility. This demo only simulates possible decisions.');
+  case 'bcEarly':return local('Kalkulator pokazuje zwykły harmonogram. Zapytaj bank o koszt wcześniejszej spłaty i nowy harmonogram przed podpisaniem umowy.|Калькулятор показывает обычный график. До подписания договора уточни у банка стоимость досрочного погашения и новый график.|Калькулятор показує звичайний графік. До підписання договору уточни в банку вартість дострокового погашення й новий графік.|This calculator shows scheduled payments. Ask the bank about early repayment costs and the revised schedule before signing.');
+  default:return local('Nie mam takiej odpowiedzi w demo. Wybierz poniżej temat o ratach, pracy ekipy, wypłacie lub odmowie.|В демо нет ответа на этот вопрос. Выбери ниже тему о платежах, работе бригады, выдаче денег или отказе.|У демо немає відповіді на це запитання. Вибери нижче тему про платежі, роботу бригади, виплату або відмову.|This demo covers monthly payments, labour, disbursement and declined loans. Pick a question below.')
+ }
+}
+function bankChatAction(k,b){
+ if(k!=='bcSend'&&!bcPrompts.includes(k))return false;
+ const field=$('bcMessage'),log=$('bcLog');
+ if(!field||!log)return;
+ const typed=k==='bcSend',message=typed?field.value.trim():t(k);
+ if(!message){field.focus();return}
+ const topic=typed?bcIntent(message):k;
+ // User text is always literal. Only localised, pre-defined answers contain markup.
+ const ask=document.createElement('div'),answer=document.createElement('div');
+ ask.className='their mine';ask.textContent=message;
+ answer.className='their';answer.dataset.topic=topic;answer.innerHTML=bcAnswer(topic);
+ log.append(ask,answer);
+ if(typed)field.value='';
+ log.scrollTop=log.scrollHeight;
+}
+document.addEventListener('submit',e=>{
+ if(e.target.id==='bcForm'){e.preventDefault();bankChatAction('bcSend',e.submitter)}
+});
+
+
+// Each role has an entry point to a working part of the local demo.
+Object.assign(icons,{
+ colonnade:'M2 9 12 3 22 9H2ZM5 12v6m4.6-6v6m4.8-6v6m4.6-6v6M3 21h18M12 6h.01',
+ facade:'M4 11v10h16V11M2 8l2-5h16l2 5v1a2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0V8Zm5 0 1-5m4 5V3m5 5-1-5M8 21v-6h4v6m3-6h2',
+ helmet:'M3 16v-1q0-7 6-9m6 0q6 2 6 9v1M10 12 9 4q3-1 6 0l-1 8M2 16h20v3q-10 3-20 0Z'
+});
+Object.assign(texts,{
+ shop:'Sklep budowlany|Строительный магазин|Будівельний магазин|Building supplies',
+ tapBuy:'Wybierz w sklepie|Выбрать в магазине|Вибрати в магазині|Shop for parts',
+ tapSave:'Zamów w demo|Заказать в демо|Замовити в демо|Order in demo',
+ tapPickup:'Potwierdź odbiór|Подтвердить получение|Підтвердити отримання|Confirm receipt',
+ partnerInfo:'WorkHub dla Ciebie|Возможности WorkHub|Можливості WorkHub|WorkHub for you',
+ gwInfo:'Jeśli fachowiec oferuje gwarancję, jej okres widać w ofercie. Po odbiorze warunki i potwierdzenie prac zostają w zleceniu.|Если мастер даёт гарантию, её срок виден в предложении. После приёмки условия и подтверждение работы сохраняются в заказе.|Якщо майстер дає гарантію, її строк видно в пропозиції. Після приймання умови й підтвердження робіт зберігаються в замовленні.|If a professional offers a warranty, the quote shows its duration. The terms and proof of work stay with the job after acceptance.',
+ gwTeaser:'Gwarancja fachowca zapisuje się w zleceniu, jeśli jej udzielił.|Если мастер даёт гарантию, она сохраняется в заказе.|Якщо майстер дає гарантію, вона зберігається в замовленні.|When a pro offers a warranty, it stays with the job.',
+ guidePlus:'Jak to opisać?|Как это объяснить?|Як це описати?|Help me describe it',
+ toDraft:'Ułóż opis|Составить описание|Скласти опис|Build a description',
+ partBank:'Bank|Банк|Банк|Bank',partShop:'Sklep|Магазин|Магазин|Store',partFirm:'Firmy|Компании|Компанії|Companies',
+ partRide:'Transport|Перевозка|Перевезення|Delivery',partPro:'Fachowcy|Мастера|Майстри|Pros',partGig:'Dorób|Подработка|Підробіток|Side jobs',partClient:'Klienci|Клиенты|Клієнти|Clients',
+ showLoan:'Oblicz ratę|Рассчитать платёж|Розрахувати платіж|Calculate payment',
+ introLine:'Pokaż Amisowi problem. Pomoże opisać pracę, znaleźć fachowca i porównać ceny z dostawą.|Покажи Амису проблему. Он поможет составить заявку, найти мастера и сравнить цены с доставкой.|Покажи Амісу проблему. Він допоможе описати роботу, знайти майстра й порівняти ціни з доставкою.|Show Amis the problem. Describe the job together, find a pro and compare prices with delivery.'
+});
+const roleInfo={
+  "bank": [
+    "Jeden kosztorys do sfinansowania całego remontu|Одна смета для финансирования всего проекта|Один кошторис для фінансування всього проєкту|One estimate to finance the whole project",
+    "Po pomiarach bank decyduje, czy sfinansować materiały, dostawę i robociznę.|После замера банк решает, одобрить ли финансирование материалов, доставки и работы бригады.|Після замірів банк вирішує, чи фінансувати матеріали, доставку й роботу бригади.|After the site survey, the bank decides whether to finance materials, delivery and labour.",
+    "W pilotażu bank może sprawdzić, jaki odsetek klientów po otrzymaniu kosztorysu składa wniosek.|В пилотном проекте банк сможет измерить, какая доля клиентов после получения сметы подаёт заявку.|Під час пілоту банк зможе оцінити, яка частка клієнтів після отримання кошторису подає заявку.|A pilot could measure what percentage of customers apply for financing after receiving an estimate."
+  ],
+  "shop": [
+    "Od listy fachowca do gotowego zamówienia|От списка мастера до готового заказа|Від списку майстра до готового замовлення|From a tradesperson’s list to a packed order",
+    "Dzięki liście sprawdzonej przez fachowca sklep wie, jakie produkty i w jakiej ilości przygotować.|По проверенному мастером списку магазин видит, какие товары нужны и в каком количестве.|За перевіреним майстром списком магазин бачить, які товари потрібні й у якій кількості.|A list checked by the tradesperson tells the shop exactly which items and quantities to prepare.",
+    "Sklep może przygotować zamówienie do odbioru przez fachowca lub zaproponować dostawę na miejsce.|Магазин может собрать заказ к приезду мастера или предложить доставку на объект.|Магазин може зібрати замовлення до приїзду майстра або запропонувати доставку на об’єкт.|The shop can prepare the order for the tradesperson to collect or offer on-site delivery."
+  ],
+  "firm": [
+    "Zlecenia dla jednej ekipy lub całej firmy|Заказы для одной бригады или целой компании|Замовлення для однієї бригади чи цілої компанії|Jobs for one crew or a whole company",
+    "Po rejestracji firma może przeglądać zlecenia i wybierać te, które pasują do specjalizacji ekip.|После регистрации компания может просматривать заявки и выбирать заказы по специализации бригад.|Після реєстрації компанія може переглядати заявки й вибирати замовлення за фахом бригад.|Once registered, a company can review requests and match jobs to each crew’s skills.",
+    "Zakres prac i lokalizacja pomagają zaplanować oględziny i wypełnić luki w grafiku ekip.|По адресу и объёму работ проще спланировать осмотр и занять свободные дни бригады.|За адресою й обсягом робіт простіше спланувати огляд і заповнити вільні дні бригади.|Job location and scope help teams plan site visits and fill gaps in their schedules."
+  ],
+  "pro": [
+    "Wstępna wycena jeszcze przed wyjazdem|Предварительная оценка ещё до выезда|Попередня оцінка ще до виїзду|Give a first estimate before travelling",
+    "Zdjęcie i opis pomagają ocenić zakres pracy oraz ustalić, co trzeba zmierzyć na miejscu.|Фото и описание помогают оценить объём работы и понять, что нужно замерить на месте.|Фото й опис допомагають оцінити обсяг роботи та зрозуміти, що треба виміряти на місці.|Photos and a description help you estimate the work and decide what to measure on site.",
+    "Zapisz warunki gwarancji przy zleceniu, żeby przy kolejnym zgłoszeniu łatwo sprawdzić ustalenia.|Сохрани условия гарантии в заказе, чтобы при повторном обращении быстро проверить договорённости.|Збережи умови гарантії в замовленні, щоб у разі повторного звернення швидко перевірити домовленості.|Save warranty terms with the job so you can check them if the customer calls again."
+  ],
+  "driver": [
+    "Dobierz ładunek do trasy i pojazdu|Выбирай грузы под маршрут и машину|Вибирай вантажі під маршрут і авто|Find loads that fit your route and vehicle",
+    "Przed podaniem ceny sprawdź oba adresy, wagę ładunku i warunki załadunku.|Прежде чем назвать цену, проверь оба адреса, вес груза и условия погрузки.|Перш ніж назвати ціну, перевір обидві адреси, вагу вантажу й умови завантаження.|Check both addresses, the weight and loading arrangements before quoting a price.",
+    "Porównaj stawkę za kurs z kosztami paliwa i czasem potrzebnym na rozładunek.|Сравни оплату за рейс с расходами на топливо и учти время на разгрузку.|Порівняй оплату за рейс із витратами на пальне та врахуй час на розвантаження.|Weigh the delivery fee against fuel costs and the time you’ll spend unloading."
+  ],
+  "gig": [
+    "Dorób w wolne popołudnie lub weekend|Подработка на свободный вечер или выходной|Підробіток на вільний вечір чи вихідний|Earn extra on evenings or weekends",
+    "Wybierz dzień i porównaj dzielnicę, godzinę rozpoczęcia oraz zarobek za całą zmianę.|Выбери день и сравни район, время начала и заработок за всю смену.|Вибери день і порівняй район, час початку й заробіток за всю зміну.|Pick a day and compare locations, start times and earnings for the whole shift.",
+    "Przykład z demo — sobotnia przeprowadzka, 5 godzin po 44 zł, razem 220 zł brutto.|Пример из демо — субботний переезд, 5 часов по 44 zł, всего 220 zł до вычетов.|Приклад із демо — суботній переїзд, 5 годин по 44 zł, разом 220 zł до вирахувань.|In the demo, Saturday’s moving shift pays 220 zł gross for 5 hours at 44 zł."
+  ],
+  "client": [
+    "Poznaj pełny koszt przed rozpoczęciem prac|Узнай полную стоимость до начала работ|Дізнайся повну вартість до початку робіт|See the full cost before work starts",
+    "Sprawdź opinie o fachowcach i porównaj koszt materiałów z odbiorem własnym lub dostawą.|Посмотри отзывы о мастерах и сравни стоимость материалов с самовывозом и доставкой.|Переглянь відгуки про майстрів і порівняй вартість матеріалів із самовивозом і доставкою.|Read tradespeople’s reviews and compare the cost of materials with collection or delivery.",
+    "Jeśli usterka wróci, w zleceniu znajdziesz potwierdzenie wykonania prac i gwarancję fachowca.|Если поломка повторится, в заказе найдёшь подтверждение работы и гарантию мастера.|Якщо несправність повториться, у замовленні знайдеш підтвердження виконання робіт і гарантію майстра.|If the problem returns, the job record holds proof of completion and the tradesperson’s warranty."
+  ],
+  "amis": [
+    "Opisz problem własnymi słowami, bez fachowych nazw|Опиши проблему своими словами, без специальных терминов|Опиши проблему своїми словами, без спеціальних термінів|Describe the problem in your own words",
+    "Napisz „kapie pod zlewem”. Amis pomoże doprecyzować szczegóły i ułożyć opis dla fachowca.|Напиши «капает под мойкой». Амис поможет уточнить детали и составить заявку для мастера.|Напиши «капає під мийкою». Аміс допоможе уточнити деталі й скласти заявку для майстра.|Type “there’s a leak under my sink”. Amis helps clarify the details and draft a request.",
+    "W demo zdjęcia z galerii otwierają gotowe przykłady. Do własnego zdjęcia dodaj krótki opis.|В демо фото из галереи открывают готовые примеры. К своему снимку добавь короткое описание.|У демо фото з галереї відкривають готові приклади. До власного знімка додай короткий опис.|Gallery photos open prepared examples in the demo. Add a short description to your own photo."
+  ]
+}
+;
+const roleMap={
+ bank:['partBank','colonnade','loanExample','showLoan','bankChat','bankChat'],
+ shop:['partShop','facade','tapStore','tapBuy','cargo','cargo'],
+ firm:['partFirm','tower','firms','firms','registerBiz','registerNow'],
+ driver:['partRide','freight','cargo','cargo','gigs','gigs'],
+ pro:['partPro','helmet','leads','leads','warranties','warranties'],
+ gig:['partGig','casework','gigs','gigs','cargo','cargo'],
+ client:['partClient','people','album','pick','warranties','warranties'],
+ amis:['assist','spark','assist','assist','album','album']
+};
+let selectedSide='';
+const partnerKeys=(all=false)=>`<div class="partnerKeys">${Object.entries(roleMap).slice(0,all?8:4).map(([id,[k,ico]])=>`<button data-a="benefit-${id}" aria-pressed="${selectedSide===id}"><i>${ic(ico)}</i><span>${t(k)}</span></button>`).join('')}</div>`;
+const proofStrip=()=>`<button class="proofStrip" data-a="warranties">${ic('shield')}<span>${t('gwTeaser')}</span>${ic('right')}</button>`;
+function partnerBenefit(id){
+ selectedSide=id;
+ const [key,ico,action,label,alt,other]=roleMap[id];
+ document.querySelectorAll('.partnerKeys button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.a==='benefit-'+id));
+ const [title,...benefits]=roleInfo[id].map(local);
+ if(['client','pro','firm'].includes(id))benefits.push(t('gwInfo'));
+ if(id==='shop')benefits.push(local('Link do konkretnego modelu prowadzi klienta prosto do koszyka. Sklep może mierzyć sprzedaż z poleceń i liczbę zwrotów.|Ссылка от мастера ведёт клиента к нужной модели. Магазин может отслеживать продажи по рекомендациям и долю возвратов.|Посилання від майстра веде до потрібної моделі. Магазин може відстежувати продажі за порадами та частку повернень.|The pro’s link takes customers to the exact model. The shop can track referral sales and returns.'));
+ if(id==='bank')benefits.splice(1,0,local('Bank dociera do osób planujących zakup, które znają już koszt remontu i potrzebną kwotę.|Банк выходит на клиентов в момент покупки, когда они уже знают стоимость ремонта и нужную сумму кредита.|Банк знаходить клієнтів у момент купівлі, коли вони вже знають вартість ремонту й потрібну суму кредиту.|The bank reaches customers at purchase time, when they know their budget and how much they need to borrow.'));
+ dialog('partnerInfo',partnerKeys(true)+`<article class="valueBox"><small>${ic(ico)}${t(id==='shop'?'shop':key)}</small><h3>${title}</h3>
+ ${benefits.map(b=>`<p>${ic('check')}<span>${b}</span></p>`).join('')}</article>${btn(action,label,'go','primary wide')}${id==='shop'?btn('demoRecommendation','suggestGoods','send','outline wide'):''}${btn(alt,other,'','outline wide')}${demoOnly()}`)
+}
+function gwBadge(o){
+ return gwTerms.includes(o?.warranty)?`<span class="coverBadge">${ic('shield')} ${o.warranty?t('gwTerm')+' · '+gwTerm({months:o.warranty}):t('gwNone')}</span>`:''
+}
+const gwExplain=()=>`<div class="proofBox">${ic('shield')}<span>${t('gwInfo')}</span></div>`;
+const partnerLinks=()=>`<div class="group">${jump('warranties','warranties','shield')}${jump('tapStore','shop','facade')}${jump('demoRecommendation','suggestGoods','send')}${jump('cargo','cargo','freight')}${jump('bankChat','bankChat','colonnade')}</div>`;
+const helpChoices=[
+ [0,'Wymienić baterię|Заменить смеситель|Замінити змішувач|Replace a tap'],
+ [7,'Położyć płytki|Уложить плитку|Покласти плитку|Lay tiles'],
+ [7,'Ułożyć podłogę|Уложить пол|Покласти підлогу|Install flooring'],
+ [1,'Złożyć mebel|Собрать мебель|Зібрати меблі|Assemble furniture'],
+ [7,'Ocenić usterkę na miejscu|Определить причину на месте|Визначити причину на місці|Inspect the issue on site']
+];
+function guidePlus(){
+ dialog('guidePlus',`<div class="connectForm">
+ ${preview(task)}${selectField('helpNeed',local('Co chcesz zrobić?|Что нужно сделать?|Що потрібно зробити?|What needs doing?'),helpChoices.map(([,s],i)=>option(i,local(s),task.photo?4:0)).join(''))}
+ <label>${local('Gdzie i ile? Np. kuchnia, 6 m²|Где и сколько? Например, кухня, 6 м²|Де й скільки? Наприклад, кухня, 6 м²|Where and how much? E.g. kitchen, 6 m²')}<input id="helpArea" maxlength="140" value="${esc(task.note)}"></label>
+ ${selectField('helpGoods',t('goodsRoof'),['Proszę doradzić i wycenić materiały osobno.|Помогите подобрать материалы и посчитайте их отдельно.|Допоможіть вибрати матеріали й порахуйте їх окремо.|Please recommend and quote materials separately.','Mam już materiały.|Материалы уже есть.|Матеріали вже є.|I already have the materials.'].map((s,i)=>option(i,local(s),0)).join(''))}
+ ${btn('toDraft','toDraft','spark','primary wide')}</div>`)
+}
+function makeDescription(){
+ const [kind,s]=helpChoices[+$('helpNeed').value];
+ task.kind=kind;task.body=[local(s),$('helpArea').value.trim()].filter(Boolean).join(' · ');
+ task.details=$('helpGoods').selectedOptions[0].text;task.note='';delete task.text;delete task.sample;
+ go('review')
+}
+
+
+const supply=[
+ ['Bateria kuchenna|Кухонный смеситель|Кухонний змішувач|Kitchen tap','Luna K1',[249,239]],
+ ['Bateria umywalkowa|Смеситель для раковины|Змішувач для умивальника|Basin tap','Vela S2',[179,209]],
+ ['Zestaw uszczelek|Набор прокладок|Набір прокладок|Seal kit','U12',[15,12]],
+ ['Syfon zlewu|Сифон для мойки|Сифон для мийки|Sink trap','S40',[45,49]]
+];
+const stockist=i=>['Aqua Punkt','Dom i Woda'][i],depot=i=>i?'ul. Hetmańska 90':'ul. Produkcyjna 84';
+const destination=['ul. Lipowa 14','ul. Kawaleryjska 40','ul. Wasilkowska 34'];
+const contactBox=(i,roof=false)=>`<div class="outlet">${depot(i)}, Białystok<br>${i?'Ola · +48 ••• ••• 046':'Maja · +48 ••• ••• 012'}<br>${(roof?['belka','dach']:['aqua','woda'])[i]}@workhub.example · ${t('example')}</div>`;
+const goodsName=n=>local(supply[n][0])+' · '+supply[n][1];
+const supplyTypes=()=>supply.map((x,n)=>goodsName(n));
+let tapDraft;
+const shipChoices=(i,to)=>{
+ const quotes=freightQuotes(0,i?2:0,to);
+ return [
+ [local('Odbiór osobisty|Самовывоз|Самовивіз|Collect yourself'),0,local('Po potwierdzeniu sklepu|После подтверждения магазина|Після підтвердження магазину|Once the store confirms')],
+ [local('Odbierze fachowiec|Заберёт мастер|Забере майстер|Pro pickup'),35,local('Razem z wizytą po uzgodnieniu|По согласованию, к визиту|За погодженням, до візиту|By agreement at the visit')],
+ [local('Dostawa sklepu|Доставка магазина|Доставка магазину|Store delivery'),i?39:29,local('1–2 dni robocze|1–2 рабочих дня|1–2 робочі дні|1–2 working days')],
+ ...quotes.map(q=>[q.detail+' · '+q.name.split(' · ')[0],q.price,q.slot])
+ ]
+};
+const priceTap=({n,i,via,to})=>{
+ const [mode,fee,when]=shipChoices(i,to)[via],price=supply[n][2][i];
+ return {mode,fee,price,total:fee+price,when}
+};
+function tapOpen(j,n,i){
+ if(j&&(hasProof(j.id)||j.purchase?.received))return;
+ tapDraft={id:j?.id||'',n:j?preferredPart(j):0,i:0,via:0,to:1,...(j?.suggestion?{n:j.suggestion.n,i:j.suggestion.i}:{}),...j?.purchase,...(n==null?{}:{n,i})};
+ go('shop')
+}
+const tapTarget=to=>destination[[1,3,4].indexOf(to)];
+const labourSum=(o,goods)=>{
+ if(!o)return '';
+ const range=o.range||o.price!=null&&[o.price,o.price]||(/^(\d+)–(\d+) zł$/.exec(o.cost||'')?.slice(1).map(Number));
+ if(!range)return '';
+ const [lo,hi]=range;
+ return `<div class="sumTap"><small>${local('Z robocizną|Вместе с работой|Разом з роботою|Including labour')} · ${esc(o.name)}</small><strong>${lo===hi?zl(hi+goods):band(lo+goods,hi+goods)}</strong></div>`
+};
+function shop(){
+ const a=tapDraft,{id,n,i,via,to}=a,m=priceTap(a),j=related().find(r=>r.id===id);
+ const ship=shipChoices(i,to),low=Math.min(...[0,1].map(k=>priceTap({...a,i:k}).total));
+ return `<div class="tapHead">${n<4?'<img src="job-0.webp?v=62" alt="">':iconTile(5)}<div><small>Białystok · ${id||t('example')}</small><h2>${t('tapBuy')}</h2></div></div>
+ <p class="fine">${n>=4?t('recHint'):local('Przed zakupem potwierdź z fachowcem rozmiar i model. Czasem wystarczy nowa uszczelka.|До покупки сверь размер и модель с мастером. Иногда достаточно заменить прокладку.|Перед купівлею звір розмір і модель з майстром. Іноді досить замінити прокладку.|Confirm the size and model with the pro first. You might only need a seal.')}</p>
+ <div class="connectForm">${selectField('tapPart',t('goodsRoof'),itemChoices(j,n))}</div>
+ <small class="specLine">${local(specs[n])}</small>
+ <div class="duoTap">${[0,1].map(k=>{
+ const x=priceTap({...a,i:k});
+ return `<button data-a="outlet-${k}" aria-pressed="${k===i}"><b>${stockist(k)}</b><small>${depot(k)}</small><strong>${zl(x.total)}</strong><small>${zl(x.price)} + ${zl(x.fee)}</small><small>${x.total===low?local('Najtaniej|Выгоднее|Вигідніше|Lowest total'):'+'+zl(x.total-low)}</small></button>`
+ }).join('')}</div>
+ <details class="paper tapDetails"><summary>${local('Kontakt i odbiór|Контакты и выдача|Контакти й видача|Contact and collection')}</summary>${contactBox(i)}
+ ${local('Przygotowanie|Сборка заказа|Збирання замовлення|Preparation')} · ${i?'45':'30'} min</details>
+ <div class="connectForm">${selectField('tapTo',local('Adres dostawy w demo|Адрес доставки в демо|Адреса доставки в демо|Demo destination'),destination.map((x,k)=>option([1,3,4][k],x,to)).join(''))}</div>
+ <section class="paper wayList">${ship.map(([name,fee,when],k)=>`<button data-a="deliver-${k}" aria-pressed="${via===k}"><span><b>${name}</b><small>${when}</small></span><strong>${zl(fee)}</strong></button>`).join('')}</section>
+ <section class="paper bidCard">${prefix(goodsName(n),zl(m.price))}${prefix(m.mode,zl(m.fee))}
+ <div class="sumTap"><small>${t('collectPrice')}</small><strong>${zl(m.total)}</strong></div>
+ ${j&&hasVisit(j)?labourSum(j.booked,m.total):`<small>${local('Szacunek z montażem|Ориентир с установкой|Орієнтир із монтажем|Estimates with installation')}</small>${matchSet(j||{service:n<4?0:5}).map(o=>labourSum(o,m.total)).join('')}`}</section>
+ <p class="fine">${id?'':local('Powstanie zlecenie montażu. Wybór fachowca w kolejnym kroku.|Создадим заявку на установку. Мастера выберешь на следующем шаге.|Створимо заявку на монтаж. Майстра обереш на наступному кроці.|An installation request will be created. Choose a pro next.')}</p>
+ ${demoOnly()}${btn('savePart','tapSave','check','primary wide')}${btn('back','back','','link wide')}`
+}
+function tapSave(){
+ const {n,i,via,to,id}=tapDraft, book=loadBook();
+ let j=book.records.find(x=>x.id===id);
+ if(id&&(!j||hasProof(id)||j.purchase?.received))return back();
+ if(!j){
+ j={id:nextShopID(book),category:n<4?0:3,type:'one',photos:[],sample:n===0||n===1?0:null,service:n<4?0:5,district:'',createdAt:Date.now(),fromShop:true};
+ book.records.push(j)
+ }
+ const {fee,price,total,when,mode}=priceTap(tapDraft);
+ j.purchase={product:goodsName(n),n,i,via,to,fee,price,total,mode,when,received:false};
+ if(j.fromShop){
+ j.address=t('place')+', '+tapTarget(to);
+ j.description=local('Montaż|Установка|Встановлення|Installation')+' · '+goodsName(n)+'. '+t('gwTerm')+'?';
+ }
+ book.activeId=j.id;
+ if(!writeLocal(RECORDS,book))return;
+ focusOrder=j.id;
+ if(!id||stack.at(-1)!=='matches'){stack=['home','jobs'];page='matches';return render()}
+ back()
+}
+const delivered=p=>p.received?local('Odebrano|Получено|Отримано|Received'):local('Zarezerwowano|Зарезервировано|Зарезервовано|Reserved');
+function purchaseBox(j,readonly=false){
+ if(![0,5].includes(jobService(j)))return '';
+ const x=j.purchase;
+ if(!x)return readonly||hasProof(j.id)||j.suggestion?'':btn('askGoods','askGoods','chat','outline wide')+btn('shopJob','tapBuy','facade','outline wide');
+ const {via,i,to,n,price,fee,total}=x,waiting=via===1&&!hasVisit(j);
+ return `<div class="paper tapReceipt"><b>${goodsName(n)} · ${zl(total)}</b>
+ <small>${stockist(i)} · ${delivered(x)}<br>${shipChoices(i,to)[via][0]} · ${zl(price)} + ${zl(fee)}</small>
+ ${!readonly&&hasVisit(j)?labourSum(j.booked,total):''}
+ <details><summary>${local('Odbiór i kontakt|Получение и связь|Отримання і зв’язок|Collection & contact')}</summary>${contactBox(i)}
+ ${via?`<small>→ ${tapTarget(to)} · ${({1:'Jan · +48 ••• ••• 029',3:'Adam · +48 ••• ••• 063',4:'Piotr · +48 ••• ••• 080'})[to]}</small>`:''}
+ <small>${esc(via===1&&hasVisit(j)?j.booked.name+' · '+j.booked.slot:x.when)}</small>
+ <small>${local('Sklep kompletuje paczkę. Po potwierdzeniu gotowości można odebrać ją po numerze zlecenia.|Магазин соберёт заказ. После подтверждения готовности его можно забрать по номеру заявки.|Магазин збере замовлення. Після підтвердження готовності його можна забрати за номером заявки.|The shop packs the order. Collect it with the job number once ready.')}</small></details>
+ ${readonly||x.received||hasProof(j.id)?'':`<div class="tapActions">${buttonLine('shopJob',local('Zmień|Изменить|Змінити|Change'),'edit')}${waiting?'':buttonLine('tapPickup',t('tapPickup'),'check')}</div>${waiting?`<small>${local('Najpierw wybierz fachowca i termin.|Сначала выбери мастера и дату визита.|Спершу обери майстра й дату візиту.|Choose a pro and time first.')}</small>`:''}`}</div>`
+}
+document.addEventListener('change',e=>{
+ if(page!=='shop'||!['tapPart','tapTo'].includes(e.target.id))return;
+ tapDraft[e.target.id==='tapPart'?'n':'to']=+e.target.value;stayHere()
+});
+function plusAction(k,b){
+ if(k.startsWith('benefit-'))return partnerBenefit(k.slice(8));
+ if(k==='benefits')return partnerBenefit(selectedSide||'client');
+ if(k==='guidePlus')return guidePlus();
+ if(k==='toDraft')return makeDescription();
+ if(k==='bankChat'||k==='cargo')return go(k);
+ if(k==='tapStore')return page==='thread'||page==='compare'?tapOpen(null,1,0):tapOpen();
+ if(k==='shopJob')return tapOpen(findRecord());
+ if(k.startsWith('outlet-')||k.startsWith('deliver-')){
+  tapDraft[k.startsWith('outlet-')?'i':'via']=+k.split('-')[1];return stayHere()
+ }
+ if(k==='savePart')return tapSave();
+ if(k==='tapPickup'){
+  const book=loadBook(),j=book.records.find(x=>x.id===focusOrder);
+  if(!j?.purchase||hasProof(j.id)||j.purchase.via===1&&!hasVisit(j))return;
+  j.purchase.received=true;
+  if(writeLocal(RECORDS,book))stayHere();
+  return
+ }
+ return false
+}
+
+
+// Recommendations point to a public product and store. No job or personal data in these URLs.
+Object.assign(texts,{
+ suggestGoods:'Poleć produkt|Рекомендовать товар|Порадити товар|Recommend a product',
+ askGoods:'Poproś o dobór|Попросить подобрать|Попросити підібрати|Ask a pro to choose',
+ sendGoods:'Wyślij link klientowi|Отправить ссылку клиенту|Надіслати посилання клієнту|Send link to client',
+ fromPro:'Polecenie fachowca|Рекомендация мастера|Порада майстра|Pro recommendation',
+ adviseShop:'Sklep i zakup|Выбор и покупка|Вибір і купівля|Shop and compare',
+ whyGoods:'Dlaczego ten produkt?|Почему эта модель?|Чому ця модель?|Why this product?',
+ recHint:'Sprawdź wymiary przed zakupem. Link nie tworzy zamówienia.|Перед покупкой сверь размеры. Открытие ссылки ничего не заказывает.|Перед купівлею звір розміри. Відкриття посилання не створює замовлення.|Check the dimensions before buying. Opening a link does not place an order.',
+ collectPrice:'Produkt i odbiór|Товар и получение|Товар і отримання|Item and collection'
+});
+supply.push(
+ ['Wąż do pralki|Шланг для стиральной машины|Шланг для пральної машини|Washing machine hose','Flex W15',[59,55]],
+ ['Filtr do okapu|Фильтр для вытяжки|Фільтр для витяжки|Hood filter','Carbon C20',[79,89]]
+);
+const specs=[
+ 'Wysoka wylewka, 1 otwór Ø35 mm, ⅜″|Высокий излив, 1 отверстие Ø35 мм, ⅜″|Високий вилив, 1 отвір Ø35 мм, ⅜″|High spout, 1 hole Ø35 mm, ⅜″',
+ 'Niska wylewka, 1 otwór Ø32 mm, ⅜″|Низкий излив, 1 отверстие Ø32 мм, ⅜″|Низький вилив, 1 отвір Ø32 мм, ⅜″|Low spout, 1 hole Ø32 mm, ⅜″',
+ 'Uszczelka Ø12 mm, 4 szt.|Прокладка Ø12 мм, 4 шт.|Прокладка Ø12 мм, 4 шт.|Ø12 mm seals, pack of 4',
+ 'Odpływ Ø40 mm|Выпуск Ø40 мм|Випуск Ø40 мм|Ø40 mm outlet',
+ 'Dopływ wody 1,5 m, ¾″|Подача воды, 1,5 м, ¾″|Подача води, 1,5 м, ¾″|Water inlet, 1.5 m, ¾″',
+ 'Wkład węglowy Ø20 cm|Угольный фильтр Ø20 см|Вугільний фільтр Ø20 см|Carbon insert Ø20 cm'
+];
+const canRecommend=j=>j&&!j.demo&&[0,5].includes(jobService(j))&&!hasProof(j.id)&&!j.purchase?.received;
+const preferredPart=j=>jobService(j)===5?4:[3,7].includes(j.sample)?3:0;
+const itemChoices=(j,n)=>supplyTypes().map((s,k)=>j&&(k>=4)!==(jobService(j)===5)?'':option(k,s,n)).join('');
+const stockID=n=>supply[n][1].split(' ').at(-1);
+const itemLink=(n,i)=>'?lang='+codes[lang]+'&screen=shop&sku='+stockID(n)+'&store='+i;
+const productPreview=(n,i)=>`<div class="spec"><strong>${goodsName(n)}</strong><small>${local(specs[n])}</small><b>${stockist(i)} · ${zl(supply[n][2][i])}</b></div>`;
+const chooseGoods=j=>canRecommend(j)?btn('recommend-'+j.id,'suggestGoods','facade','outline wide'):'';
+function advice(j){
+ if(!j||hasProof(j.id)||j.purchase?.received)return '';
+ const rec=j.suggestion;
+ if(!rec||!supply[rec.n])return '';
+ const {n,i,name,note}=rec;
+ return `<section class="paper recBox"><small>${ic('chat')}${t('fromPro')} · ${esc(name)} · ${j.id}</small>
+ ${productPreview(n,i)}${note?`<p>${esc(note)}</p>`:''}
+ ${j.purchase?.received?'':`<div class="buyLinks">${[i,1-i].map(store=>`<a href="${esc(itemLink(n,store))}" data-a="product-${j.id}-${store}">${stockist(store)} · ${zl(supply[n][2][store])} ${ic('go')}</a>`).join('')}</div>`}
+ <small>${t('recHint')}</small></section>`
+}
+let recommending;
+const nextShopID=book=>'WH-'+String(1+book.records.reduce((v,j)=>Math.max(v,+j.id.slice(3)||0),0)).padStart(3,'0');
+function demoRecommendation(){
+ const j={id:nextShopID(loadBook()),demoLink:true,category:0,service:0,sample:0,photos:[],type:'one',address:t('place'),district:'',createdAt:Date.now(),description:t('gwTap'),pro:{name:'Adam K.',price:175,warranty:6}};
+ suggest(j)
+}
+function suggest(j){
+ if(!canRecommend(j))return;
+ const o=hasVisit(j)?j.booked:j.demoLink?j.pro:j[bidRole()];
+ if(!o)return;
+ const n=j.suggestion?.n??(j.demoLink?1:preferredPart(j)),i=j.suggestion?.i??(j.demoLink?1:0);
+ recommending={id:j.id,name:o.name,demo:j.demoLink?j:null};
+ dialog('suggestGoods',`<div class="connectForm"><b>${esc(o.name)} · ${j.id}</b>
+ ${selectField('recPart',t('goodsRoof'),itemChoices(j,n))}
+ ${selectField('recStore',t('shop'),[0,1].map(k=>option(k,stockist(k),i)).join(''))}
+ <div id="recPreview">${productPreview(n,i)}</div>
+ <label>${t('whyGoods')}<textarea rows="2" maxlength="200" id="recNote" style="min-height:6em">${esc(j.suggestion?.note||(j.demoLink?local('Niska wylewka pasuje do małej umywalki. Sprawdźmy średnicę otworu przed zakupem.|Низкий излив подойдёт для небольшой раковины. Перед покупкой проверим диаметр отверстия.|Низький вилив підійде для невеликої раковини. Перед купівлею перевіримо діаметр отвору.|A low spout suits a small basin. Let’s check the hole diameter before ordering.'):''))}</textarea></label>
+ ${demoOnly()}${btn('sendGoods','sendGoods','send','primary wide')}</div>`)
+}
+document.addEventListener('change',e=>{
+ if(e.target.id==='recPart')$('recNote').value='';
+ if(['recStore','recPart'].includes(e.target.id))$('recPreview').innerHTML=productPreview(+$('recPart').value,+$('recStore').value)
+});
+function sendGoods(){
+ const book=loadBook();
+ let j=book.records.find(x=>x.id===recommending.id);
+ if(recommending.demo){
+  j={...recommending.demo,id:nextShopID(book)};
+  delete j.demoLink;
+  book.records.push(j);
+  book.activeId=j.id
+ }
+ if(!canRecommend(j))return closePanel();
+ j.suggestion={name:recommending.name,n:+$('recPart').value,i:+$('recStore').value,note:$('recNote').value.trim()};
+ if(!writeLocal(RECORDS,book))return;
+ closePanel();render();
+ dialog('fromPro',advice(j)+btn('buyer-'+j.id,'viewAsClient','go','primary wide'))
+}
+function suggestAction(k){
+ if(k==='demoRecommendation')return demoRecommendation();
+ if(k.startsWith('recommend-'))return suggest(related().find(j=>j.id===k.slice(10)));
+ if(k==='sendGoods')return sendGoods();
+ if(k==='askGoods'){
+  const book=loadBook(),j=book.records.find(x=>x.id===focusOrder);
+  if(!canRecommend(j))return;
+  const n=preferredPart(j),o=hasVisit(j)?j.booked:matchSet(j)[0];
+  j.suggestion={n,i:0,name:o.name,note:local('To przykładowy model. Prześlij zdjęcie przyłącza i wymiary, zanim go zamówisz.|Это пример модели. Пришли фото подключения и размеры, чтобы проверить совместимость до покупки.|Це приклад моделі. Надішли фото з’єднання й розміри для перевірки сумісності до купівлі.|Here is a sample model. Please send a photo of the connection and measurements to check compatibility before buying.')};
+  if(writeLocal(RECORDS,book)){render();dialog('fromPro',advice(j)+demoOnly())}
+  return
+ }
+ if(k.startsWith('product-')){
+  const [,id,i]=/^product-(WH-\d+)-([01])$/.exec(k)||[];
+  const j=related().find(r=>r.id===id);
+  if(!canRecommend(j)||!j.suggestion)return;
+  focusOrder=id;return tapOpen(j,j.suggestion.n,+i)
+ }
+ return false
+}
+
+const connected={cargo,warranties,bankChat,shop,...screensRoof,firms:leadsFeed,leads:leadsFeed,gigs,vacancy,lead,matches,timeslot,registerBiz};
 window.addEventListener('message',e=>{
  if(e.origin!==location.origin||!$('board')||e.source!==$('board').contentWindow||!['firms','gigs','leads','roof'].includes(e.data?.workHubRoute))return;
  if(e.data.workHubRoute==='roof')project=freshRoof();
@@ -1647,11 +2385,11 @@ function home(){
  <button class="heroMe" data-a="assist"><span class="hey">${star} ${t('hello')}</span><h1>${t('help')}</h1>
  <img class="wave" src="amis-wave.webp" alt="Amis"></button>
  <div class="chatTap">${lab('photo','photo','camera','camera')}<button class="placeholder" data-a="write">${t('write')}</button>${lab('assist','assist','go','go')}</div></section>
- ${portals()}${roofLink()}${sub('services','services')}${services(false)}
+ ${portals()}${roofLink()}<div class="quickPartners">${partnerKeys()}${proofStrip()}</div>${sub('services','services')}${services(false)}
  ${sub('mine','jobs')}${plans().length?projectLink(plans()[0]):''}${related().length?clientRow(related()[0]):list.length?draftTile(list[0]):''}${card()}
  <div class="group more">${jump('loanExample','sampleLoan','bankIcon')}${jump('leads','leads','loupe')}${jump('boardPro','proPanel','pro')}${jump('album','album','album')}${jump('benefits','benefits','people')}</div>`
 }
-function jobs(){return `${btn('create','newJob','plus','primary wide')}${btn('leads','leads','loupe','outline wide')}${plans().map(projectLink).join('')}${related().map(clientRow).join('')}${list.map(draftTile).join('')}${sub('prevJob')}${card()}<div class="group">${jump('new','new','two')}${jump('log','history','history')}${jump('boardClient','market','grid')}</div><p class="fine">${t('storage')}</p>`}
+function jobs(){return `${btn('create','newJob','plus','primary wide')}${btn('leads','leads','loupe','outline wide')}${gwExplain()}${partnerLinks()}${plans().map(projectLink).join('')}${freightHistory()}${related().map(clientRow).join('')}${list.map(draftTile).join('')}${sub('prevJob')}${card()}<div class="group">${jump('new','new','two')}${jump('log','history','history')}${jump('boardClient','market','grid')}</div><p class="fine">${t('storage')}</p>`}
 
 
 const bubble=(text,me=false)=>`<div class="bubble ${me?'mine':''}">${me?'':avatar}<div>${text}</div></div>`;
@@ -1668,7 +2406,7 @@ function assist(){
  ${bubble(task.sample!=null&&examples[task.sample][0]===task.kind&&examples[task.sample][3]?local(examples[task.sample][3]):Guide.prompt(task.kind,lang))}
  ${task.details?bubble(esc(task.details),true):''}
  <div class="suggestions quickDate">${['today','tomorrow','weekend'].map(k=>`<button class="chip" data-a="${k}" aria-pressed="${task.when===k}">${t(k)}</button>`).join('')}</div>
- ${task.body||task.details?btn('review','review','jobs','primary wide'):''}`:`<div class="suggestions">${chip('leak','issue')}${chip('roofStart','roof')}${chip('album')}${chip('services')}${chip('new','check')}</div>`}
+ ${task.body||task.details?btn('review','review','jobs','primary wide'):''}`:`<div class="suggestions">${chip('guidePlus')}${chip('leak','issue')}${chip('roofStart','roof')}${chip('album')}${chip('services')}${chip('new','check')}</div>`}
  </div>`
 }
 function composer(){
@@ -1703,14 +2441,14 @@ function review(){
 const proName=()=>['Marek K.','Adam W.','Piotr S.'][topic];
 const proface=()=>`<span class="face initials">${proName()[0]}${proName().at(-2)}</span>`;
 function inbox(){
- return `<div class="group plain">
+ return `${related().filter(j=>j.suggestion&&!hasProof(j.id)&&!j.purchase?.received).map(j=>advice(j)+btn('buyer-'+j.id,'openFull','go','link wide')).join('')}<div class="group plain">${jump('bankChat','bankChat','colonnade')}
  <button class="job" data-a="assist">${avatar}<span class="grow"><strong>${t('assist')}</strong><small>${t('inboxTip')}</small></span>${ic('right')}</button>
  <button class="job" data-a="thread">${proface()}<span class="grow"><strong>${proName()}</strong><small>${shortTitle()}</small></span>${!seen?'<i class="count">1</i>':ic('right')}</button></div><p class="fine">${t('sim')}</p>`
 }
 function thread(){
  return `<div class="conversation">
  <button data-a="compare" class="job paper compact"><span class="thumb">${topic===0?'<img src="job-0.webp?v=62" alt="">':iconTile(topic)}</span><span class="grow"><strong>${shortTitle()}</strong><small>${t('example')} · ${t('place')}</small></span>${ic('right')}</button>
- <div class="their">${esc(first().raw)}</div>
+ ${topic===0?btn('demoRecommendation','suggestGoods','send','outline wide')+btn('tapStore','tapBuy','facade','outline wide'):''}<div class="their">${esc(first().raw)}</div>
  <div class="mine their">${t('askCost')}</div>
  <div class="their">${esc(last().raw)}</div>
  <button class="advice" data-a="compare"><span class="line by">${star} ${t('assist')} ${delta()?`<b>${diff()}</b>`:''}</span>${caption()}<strong>${t('check')} ${ic('right')}</strong></button>
@@ -1719,13 +2457,13 @@ function thread(){
 }
 const language=()=>`<label class="locale">${ic('globe')} ${t('lang')}${select('lang',titles,lang,t('lang'))}</label>`;
 function profile(){
- return `${userIntro()}${portals()}
+ return `${userIntro()}${portals()}${partnerLinks()}
  <div class="group">${language()}${jump('about','about','about')}${jump('album','album','album')}${jump('loanExample','sampleLoan','bankIcon')}${jump('leads','leads','loupe')}${jump('boardPro','proPanel','pro')}${jump('boardClient','market','grid')}</div>
  <div class="group">${jump('new','new','two')}${jump('info','info','help')}</div><p class="fine">${t('marketHint')} ${t('storage')}</p>`
 }
 function quote(){
  return `<div class="switch">${steps.map(k=>`<button data-a="${k}" aria-pressed="${page===k}">${t(k==='confirm'?'papers':k)}${k==='confirm'?' '+current().ok.filter(Boolean).length+'/2':''}</button>`).join('')}</div>
- ${page==='log'?history():page==='confirm'?approvals():`${result()}<div class="group">${jump('ask','askH','chat')}${jump('thread','qdemo','inbox')}</div><section class="paper left"> <h2>${t('pairs')}</h2>${message(first(),0)}${message(last(),1)}</section>${btn('new','new','plus','outline wide')}`}
+ ${page==='log'?history():page==='confirm'?approvals():`${result()}<div class="group">${topic===0?jump('tapStore','tapBuy','facade'):''}${jump('ask','askH','chat')}${jump('thread','qdemo','inbox')}</div><section class="paper left"> <h2>${t('pairs')}</h2>${message(first(),0)}${message(last(),1)}</section>${btn('new','new','plus','outline wide')}`}
  <p class="fine">${t('sim')} ${t('net')}</p>`
 }
 const topRight=()=>`${lab('about','about','about','mobileInfo')}${lab('themes','chooseLook','paint','round paintBtn')}<label class="short">${select('lang',['PL','RU','UA','EN'],lang,t('lang'))}</label>${lab('notify','notify','bell',seen?'round':'round unread')}`;
@@ -1736,7 +2474,7 @@ function head(){
  return `<header class="bar">${lab('back','back','back')}<span class="label">${page==='thread'?proface():page==='assist'?avatar:''}<span>${key}${page==='thread'?`<small>${t('qdemo')}</small>`:''}</span></span>${extra}</header>`
 }
 function tabs(){
- const active=steps.includes(page)||stepsRoof.includes(page)||['details','timeslot','matches'].includes(page)?'jobs':page==='thread'?'inbox':['review','services'].includes(page)?'assist':page;
+ const active=steps.includes(page)||stepsRoof.includes(page)||['details','timeslot','matches','cargo','shop','warranties'].includes(page)?'jobs':['thread','bankChat'].includes(page)?'inbox':['review','services'].includes(page)?'assist':page;
  return `<nav>${tabkeys.map(k=>`<button data-a="${k}" aria-pressed="${active===k}"><span class="navIcon ${k==='inbox'&&!seen?'unread':''}">${k==='assist'?avatar:ic(k)}</span>${t(k)}</button>`).join('')}</nav>`
 }
 function render(){
@@ -1845,6 +2583,11 @@ document.addEventListener('click',async e=>{
  if(key==='back')return back();
  if(b.closest('nav')||['home','inbox','profile','services','jobs','thread','assist'].includes(key)||steps.includes(key))return go(key);
  if(key==='write'){go('assist');$('chatfield').focus();return}
+ if(key.startsWith('product-')){
+  if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+  e.preventDefault()
+ }
+ if(suggestAction(key)!==false||plusAction(key,b)!==false||warrantyAction(key,b)!==false||freightAction(key,b)!==false||bankChatAction(key,b)!==false)return;
  if(projectAction(key,b)!==false)return;
  if(connectAction(key,b)!==false)return;
  if(sideAction(key)!==false)return;
@@ -1926,12 +2669,20 @@ preset(['1','2'].includes(q.get('job'))?+q.get('job'):0);
 stack=[];page='home';render();
 const requested=q.get('screen');
 const jumpTo={gig:'gigs',jobsBoard:'gigs',companies:'firms',business:'firms',firm:'firms',pro:'leads'}[requested]||requested;
-if(jumpTo==='finance')bankExample();
+if(jumpTo==='recommend')demoRecommendation();
+else if(jumpTo==='shop'){
+ const n=supply.findIndex((s,i)=>stockID(i)===q.get('sku'));
+ tapOpen(null,n<0?0:n,q.get('store')==='1'?1:0)
+}
+else if(['cargo','warranties','bankChat'].includes(jumpTo))go(jumpTo);
+else if(Object.hasOwn(roleMap,jumpTo)&&jumpTo!=='pro')partnerBenefit(jumpTo);
+else if(jumpTo==='finance')bankExample();
 else if(jumpTo==='roof')go('roof');
 else if(['gigs','firms','leads'].includes(jumpTo))openPortal(jumpTo);
 else if([...tabkeys,...steps,'services','thread'].includes(requested))go(requested);
 else if(q.has('job'))go('compare');
-if(location.hash==='#how'||requested==='benefits')roleSheet(-1,true);
+if(location.hash==='#how')roleSheet(-1,true);
+if(requested==='benefits')partnerBenefit('client');
 if(requested==='gallery')allPhotos();
 if(requested==='themes')lookMenu();
 if(q.has('photo')&&/^(?:[0-9]|1[01])$/.test(q.get('photo')))detail(+q.get('photo'));
