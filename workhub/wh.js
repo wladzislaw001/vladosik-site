@@ -1082,7 +1082,7 @@ function opinionActions(roof){
 texts.pickTime='Wybierz termin|Выбрать время|Обрати час|Choose a time';
 const planKey='wh-roof-plans-v1';
 const plans=()=>{const a=readLocal(planKey);return Array.isArray(a)?a.filter(p=>p&&/^D-\d+$/.test(p.id)):[]};
-const freshRoof=()=>({length:10,width:8,slope:35,eave:0.5,hip:0,clay:0,foreman:0,crew:3,district:0,frame:0,shop:0,delivery:1,months:12,deposit:0});
+const freshRoof=()=>({funding:'bank',term:36,annual:10,cash:0,length:10,width:8,slope:35,eave:0.5,hip:0,clay:0,foreman:0,crew:3,district:0,frame:0,shop:0,delivery:1,months:12,deposit:0});
 let project=freshRoof(),pendingTime=0;
 const zNum=(v,dec=0)=>v.toLocaleString(['pl-PL','ru-RU','uk-UA','en-GB'][lang],{minimumFractionDigits:dec,maximumFractionDigits:dec});
 const zl=(n)=>zNum(n,n%1?2:0)+' zł';
@@ -1123,7 +1123,7 @@ const stepsRoof=['roof','bidsRoof','meetRoof','waitRoof','measureRoof','teamRoof
 function trail(){
  const idx=stepsRoof.indexOf(page);
  const pos=[0,1,2,2,3,4,5,6,7,7][idx];
- return `<div class="roofTrail"><span>${project.id||'WorkHub'} · ${t('demoSide')}</span><b>${pos+1} / 8</b></div><div class="roofTicks">${Array.from({length:8},(_,n)=>`<i class="${n<=pos?'on':''}"></i>`).join('')}</div>`
+ return `<div class="roofTrail"><span>${project.id||(project.exampleLoan?t('example'): 'WorkHub')} · ${t('demoSide')}</span><b>${pos+1} / 8</b></div><div class="roofTicks">${Array.from({length:8},(_,n)=>`<i class="${n<=pos?'on':''}"></i>`).join('')}</div>`
 }
 const phase=(title,txt,art=false)=>`<div class="phase ${art?'blueprint':''}">${art?house:''}<strong>${title}</strong><p>${txt}</p></div>`;
 const roofInput=(f,label,min,max,step=1)=>`<label>${label}<input id="dim-${f}" type="number" inputmode="${step===1?'numeric':'decimal'}" required step="${step}" min="${min}" max="${max}" value="${project[f]}"></label>`;
@@ -1145,7 +1145,7 @@ function roof(){
  ${roofSelect('frame',local('Konstrukcja|Конструкция|Конструкція|Structure'),frameLabels().map((x,i)=>[i,x]))}
  ${roofSelect('clay',local('Pokrycie|Чем покрыть|Покриття|Roof covering'),[[0,t('metalTile')],[1,t('clayTile')]])}
  <p class="roofHint">${local('Z membraną, łatami i rynnami. Bez ocieplenia, okien i rozbiórki.|С мембраной, обрешёткой и водостоками. Без утепления, окон и демонтажа.|З мембраною, латами та ринвами. Без утеплення, вікон і демонтажу.|Includes membrane, battens and gutters. Excludes insulation, windows and removal.')}</p>
- ${btn('roofQuote','rangeRoof','loupe','primary wide')}</form>`
+ ${btn('roofQuote','rangeRoof','loupe','primary wide')}</form>${btn('loanExample','sampleLoan','bankIcon','link wide')}`
 }
 function approx(p,i){
  const area=roofArea(p),labour=baseWork(p,i),unit=206+p.frame*36+p.clay*58+p.hip*18;
@@ -1277,6 +1277,198 @@ function storeRoof(){
  }).join('')}
  ${demoOnly()}`
 }
+// Demo with a fixed nominal annual percentage and no fees. PLN in, integer grosz out.
+function bankSchedule(gross, upfront, months, annual) {
+  if (!Number.isSafeInteger(gross) || !Number.isSafeInteger(gross * 100) ||
+      !Number.isSafeInteger(upfront) || upfront < 0 || upfront >= gross ||
+      ![12,24,36,48,60].includes(months) || !Number.isFinite(annual) || annual < 0 || annual > 18)
+    throw new RangeError('Invalid financing terms');
+  const principal = (gross - upfront) * 100;
+  // Express the monthly rate as a / b to round exact half-grosz charges up.
+  const [digits, exp = '0'] = String(annual).split('e');
+  const a = BigInt(digits.replace('.', ''));
+  const b = 1200n * 10n ** BigInt((digits.split('.')[1] || '').length - Number(exp));
+  const round = (n,d) => Number((n + d / 2n) / d);
+  const p = BigInt(principal), m = BigInt(months), growth = (a+b) ** m;
+  let regular = a ? round(p*a*growth, b*(growth - b**m)) : round(p,m);
+  // Tiny balances can run out before the last month. Retry one grosz lower.
+  for (; regular > 0; regular--) {
+    let balance = principal, total = 0;
+    const rows = [];
+    for (let number = 1; number <= months; number++) {
+      const interest = round(BigInt(balance)*a,b);
+      const amount = number === months ? balance + interest : regular;
+      const paid = amount - interest;
+      if (paid < 0 || !Number.isSafeInteger(total + amount)) throw new RangeError('Invalid repayment');
+      if (number < months && paid >= balance) break;
+      total += amount;
+      balance -= paid;
+      rows.push({number,amount,interest,principal:paid,balance});
+    }
+    if (rows.length === months)
+      return {principal,regular,last:rows[months-1].amount,total,months,interest:total-principal,rows};
+  }
+  throw new RangeError('Invalid repayment');
+}
+
+// WorkHub loan simulation. No bank integration or personal data.
+Object.assign(texts,{
+ payRoof:'Płatność za projekt|Оплата проекта|Оплата проєкту|Project payment',
+ bankPlan:'Bank · cały projekt|Банк · весь проект|Банк · весь проєкт|Bank · full project',
+ sampleLoan:'Przykład kredytu na cały dach|Пример кредита на всю крышу|Приклад кредиту на весь дах|Example loan for the whole roof',
+ bankFile:'Pobierz kosztorys i raty|Скачать смету и график|Завантажити кошторис і графік|Download quote and schedule',
+ bankReview:'Symuluj decyzję banku|Смоделировать ответ банка|Змоделювати відповідь банку|Simulate bank response',
+ ownCash:'Wkład własny|Свои средства|Власні кошти|Own funds',
+ creditAmt:'Kwota kredytu|Сумма кредита|Сума кредиту|Loan amount',
+ financingCost:'Odsetki|Проценты|Відсотки|Interest',
+ bankTotal:'Do spłaty w banku|Возврат банку|Повернути банку|Total to repay',
+ budgetTotal:'Koszt z odsetkami|Всего с процентами|Разом з відсотками|Cost incl. interest',
+ lastDue:'Ostatnia rata|Последний платёж|Останній платіж|Final payment',
+ annualRate:'Stała stopa roczna|Годовая ставка|Річна ставка|Annual rate',
+ bankEdit:'Zmień warunki|Изменить расчёт|Змінити розрахунок|Adjust terms',
+ bankTerms:'Harmonogram spłat|График платежей|Графік платежів|Repayment schedule',
+ bankOutcome:'Decyzja banku · demo|Ответ банка · демо|Рішення банку · демо|Bank response · demo',
+ bankPart:'Mniejsza kwota|Меньшая сумма|Менша сума|Lower amount', bankNo:'Odmowa|Отказ|Відмова|Declined',
+ bankYes:'Pełna kwota|Вся сумма|Уся сума|Full amount',
+ bankGap:'Brakująca kwota|Не хватает|Бракує|Shortfall',
+ paidGoods:'Razem dla sklepu|Итого магазину|Разом магазину|Store total'
+});
+icons.bankIcon='M2 9 12 3l10 6H2Zm1 12h18M5 18h14M6 12v4m6-4v4m6-4v4';
+const viaBank=p=>p.funding==='bank';
+const bankGross=p=>basket(p).gross+work(p);
+const loanOf=p=>bankSchedule(bankGross(p),p.cash,p.term,p.annual);
+const bankMoney=g=>zNum(g/100,2)+' zł';
+const bankRisk=()=>local('Przykład bez prowizji i ubezpieczenia. Stała stopa nominalna. Bank osobno sprawdza zdolność i podaje RRSO.|Пример с фиксированной ставкой, без комиссии и страховки. Банк отдельно проверяет платёжеспособность и указывает фактическую годовую ставку (RRSO).|Приклад з фіксованою ставкою без комісії та страхування. Банк окремо перевіряє платоспроможність і вказує RRSO.|Example with fixed nominal rate, no fees or insurance. The bank checks eligibility and quotes the APR separately.');
+const bankFlow=()=>local('Po zawarciu umowy bank przelewa środki na konto klienta. Klient płaci sklepowi przy zakupie, a ekipie po odbiorze prac. Do banku wraca jedna rata miesięczna.|После подписания договора банк перечисляет деньги на счёт клиента. Клиент платит магазину при покупке, бригаде после приёмки работ. Банку возвращает один платёж в месяц.|Після підписання договору банк переказує гроші на рахунок клієнта. Клієнт платить магазину при купівлі, бригаді після приймання робіт. Банку повертає один платіж на місяць.|After signing, the bank pays the customer. The customer pays the shop at purchase and the crew after accepting the work. One monthly payment goes to the bank.');
+const loanDemo=()=>local('Symulacja bez wniosku i przelewów. To nie oferta banku.|Демонстрация без заявки и переводов. Это не предложение банка.|Демонстрація без заявки й переказів. Це не пропозиція банку.|Simulation only. No loan offer, application or transfers.');
+function bankExample(){
+ project={...freshRoof(),length:12,hip:1,clay:1,area:146,gutters:44,survey:true,crew:5,exampleLoan:true};
+ go('payRoof')
+}
+const modeSwitch=p=>`<div class="funding" role="group" aria-label="${t('payRoof')}">${[
+ ['bankMode',local('Bank|Банк|Банк|Bank'),viaBank(p)],
+ ['plan-12',local('Sklep 0%|Магазин 0%|Магазин 0%|Store 0%'),!viaBank(p)&&p.months>0],
+ ['plan-0',t('fullNow'),!viaBank(p)&&!p.months]
+].map(([id,name,on])=>`<button data-a="${id}" aria-pressed="${on}">${name}</button>`).join('')}</div>`;
+const quoteLines=p=>`${prefix(t('goodsRoof'),zl(basket(p).goods))}${prefix(t('freightRoof'),zl(basket(p).delivery))}${prefix(t('teamCost'),zl(work(p)))}`;
+const scheduleTitles=()=>[local('Nr|№|№|No.'),local('Rata|Платёж|Платіж|Payment'),t('financingCost'),local('Saldo|Остаток|Залишок|Balance')];
+function bankFigures(p,full=false){
+ const s=loanOf(p),same=s.regular===s.last;
+ return `<div class="loanMain"><span>${same?s.months:s.months-1} ×</span> ${bankMoney(s.regular)} <small>/ ${monthLabel()}</small></div>
+ ${same?'':prefix(t('lastDue'),bankMoney(s.last))}
+ ${full?prefix(t('annualRate'),zNum(p.annual,p.annual%1?2:0)+'% · '+p.term+' '+monthLabel())+prefix(t('ownCash'),zl(p.cash)):''}
+ ${prefix(t('creditAmt'),zl(s.principal/100))}
+ ${prefix(t('financingCost'),bankMoney(s.interest))}
+ ${p.cash?prefix(t('bankTotal'),bankMoney(s.total)):''}
+ <div class="roofGrand">${prefix(t('budgetTotal'),bankMoney(s.total+p.cash*100))}</div>
+ <details class="bill bankTable"><summary>${t('bankTerms')} · ${p.term} ${monthLabel()}</summary>
+ <div tabindex="0"><table><thead><tr>${scheduleTitles().map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>
+ ${s.rows.map(r=>`<tr><td>${r.number}</td>${[r.amount,r.interest,r.balance].map(n=>`<td>${zNum(n/100,2)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details>`
+}
+function bankView(p){
+ return `${trail()}${modeSwitch(p)}
+ <section class="phase loanHead"><strong>${ic('bankIcon')} ${t('bankPlan')}</strong>
+ ${quoteLines(p)}<div>${prefix(t('costRoof'),zl(bankGross(p)))}</div></section>
+ <div class="paper bidCard calcBank">
+ <div class="loanInputs"><label>${t('ownCash')}, zł<input type="number" id="ownMoney" min="0" max="${bankGross(p)-1}" step="1" inputmode="numeric" required value="${p.cash}"></label>
+ <label>${t('annualRate')}, %<input type="number" id="annualRate" min="0" max="18" step="0.01" inputmode="decimal" required value="${p.annual}"></label></div>
+ <div class="loanMonths"><small>${monthLabel()}</small>${[12,24,36,48,60].map(n=>`<button data-a="months-${n}" aria-pressed="${n===p.term}">${n}</button>`).join('')}</div>
+ <section id="bankFigures" aria-live="polite">${bankFigures(p)}</section>
+ <p class="roofHint">${bankRisk()}</p>
+ ${btn('bankCheck','bankReview','bankIcon','primary wide')}
+ ${btn('bankFile','bankFile','save','link wide')}</div>
+ <div class="paper bidCard">${bankPath(p)}${beforeAfter(p)}</div>
+ <p class="roofExplain">${loanDemo()}</p>`
+}
+function bankPath(p){
+ return `<h3>${local('Jak płacisz?|Как проходят платежи|Як проходять платежі|How payments work')}</h3><p>${bankFlow()}</p>
+ ${prefix(shops[p.shop].name,zl(basket(p).gross))}${prefix(RoofMasters[p.foreman].name,zl(work(p)))}
+ <p class="roofHint">${local('Kwota dla ekipy jest już w budżecie. Odłóż ją do odbioru prac.|Деньги на бригаду уже в бюджете. Отложи их до приёмки работ.|Суму на бригаду вже враховано. Відклади її до приймання робіт.|The crew is included. Keep its share for acceptance of the work.')}</p>`
+}
+let responseMode='';
+function decisionDemo(p){
+ const approved=responseMode==='bankYes',principal=bankGross(p)-p.cash;
+ const exampleLimit=principal>60000?60000:Math.floor(principal*.8);
+ const gap=principal-exampleLimit;
+ const labels=['bankYes','bankPart','bankNo'];
+ return `<section class="paper bidCard decision"><h3>${t('bankOutcome')}</h3>
+ <p class="roofHint">${local('Wybierz scenariusz. Żadne dane nie trafią do banku.|Выбери сценарий. Данные в банк не передаются.|Обери сценарій. Дані до банку не передаються.|Choose an outcome. Nothing is sent to a bank.')}</p>
+ <div class="funding">${labels.map(x=>`<button data-a="${x}" aria-pressed="${responseMode===x}">${t(x)}</button>`).join('')}</div>
+ ${approved?`<p class="success">${ic('check')} ${t('creditAmt')} · ${zl(bankGross(p)-p.cash)}</p><p class="roofHint">${local('W demo zakładamy, że umowa została podpisana, a pieniądze wpłynęły na konto.|В этом сценарии считаем, что договор подписан и деньги поступили клиенту.|У цьому сценарії договір підписано, кошти отримано.|Assume the agreement is signed and the customer has received the funds.')}</p>`:responseMode==='bankPart'?`
+ ${prefix(local('Przykładowy limit|Пример лимита|Приклад ліміту|Sample limit'),zl(exampleLimit))}
+ ${prefix(t('bankGap'),zl(gap))}
+ <p>${local('Zmień zakres lub wkład własny. Zamówienie wstrzymane.|Измени смету или свой взнос. Заказ приостановлен.|Зміни кошторис чи власний внесок. Замовлення призупинено.|Revise the project or your contribution. Order on hold.')}</p>`:responseMode==='bankNo'?`<p>${local('Nie zamawiamy materiałów ani prac. Wróć do kalkulacji.|Материалы и работы не заказаны. Можно вернуться к расчёту.|Матеріали та роботи не замовлено. Можна змінити розрахунок.|Materials and work are on hold. Return to your estimate.')}</p>`:''}
+ ${approved?prefix(t('bankTotal'),bankMoney(loanOf(p).total))+prefix(t('ownCash'),zl(p.cash))+btn('roofBuy','roofBuy','check','primary wide'):''}${btn('back','bankEdit','back','outline wide')}</section>`
+}
+function bankCheckout(p,done){
+ return `${trail()}${phase(done?local('Zapisano w demo|Заказ сохранён в демо|Замовлення збережено в демо|Demo order saved'):t('bankPlan'),roofScope(p)+' · '+square(p.area),true)}
+ ${done?'':decisionDemo(p)}
+ <div class="paper bidCard">${bankPath(p)}
+ ${prefix(t('district'),distName(p))}${p.exampleLoan?'':prefix(t('meetRoof'),labelSlot(p.at))}
+ ${prefix(local('Ekipa|Бригада|Бригада|Crew'),p.crew+' '+local('os.|чел.|осіб|people'))}
+ ${productList(p)}${quoteLines(p)}${prefix(t('costRoof'),zl(bankGross(p)))}
+ ${beforeAfter(p)}</div><div class="paper bidCard">${bankFigures(p,true)}
+ <p class="roofHint">${bankRisk()} ${loanDemo()}</p>${btn('bankFile','bankFile','save','outline wide')}</div>
+ ${done?opinionActions(true)+btn('roofStart','newRoof','plus','outline wide')+btn('jobs','mine','','link wide'):''}`
+}
+
+
+function saveBankSummary(p){
+ const s=loanOf(p),b=basket(p),row=(title,value)=>title+' — '+value;
+ const items=[
+  'WorkHub · '+t('roof')+' · '+(p.id||t('example')),loanDemo(),roofScope(p),row(t('measureRoof'),square(p.area)),
+  shops[p.shop].name,...b.rows.map(([n,q,u,v])=>row(n,q+' '+u+' × '+zl(v)+' = '+zl(q*v))),
+  row(t('goodsRoof'),zl(b.goods)),row(t('freightRoof'),zl(b.delivery)),row(t('paidGoods'),zl(b.gross)),
+  row(RoofMasters[p.foreman].name+' · '+t('teamCost'),zl(work(p))),row(t('costRoof'),zl(bankGross(p))),
+  '',bankFlow(),bankRisk(),row(t('ownCash'),zl(p.cash)),row(t('creditAmt'),zl(bankGross(p)-p.cash)),
+  row(t('annualRate'),p.annual+'%'),row(t('financingCost'),bankMoney(s.interest)),row(t('bankTotal'),bankMoney(s.total)),
+  row(t('budgetTotal'),bankMoney(s.total+p.cash*100)),'',t('bankTerms')+' · PLN',scheduleTitles().join('\t'),
+  ...s.rows.map(r=>[r.number,...[r.amount,r.interest,r.balance].map(x=>zNum(x/100,2))].join('\t'))
+ ];
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob(['\ufeff'+items.join('\r\n')],{type:'text/plain;charset=utf-8'}));
+ a.download='WorkHub-'+(p.id||'demo')+'-PLN-'+codes[lang]+'.txt';
+ document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+}
+function readLoan(report=false){
+ const cash=$('ownMoney'),rate=$('annualRate');
+ if(!cash)return true;
+ const bad=[cash,rate].find(el=>!el.validity.valid);
+ if(bad){
+  $('bankFigures').textContent=bad===cash?t('ownCash')+' · 0–'+zl(+cash.max):t('annualRate')+' · 0–18%';
+  if(report)bad.reportValidity();
+  return false
+ }
+ project.cash=cash.valueAsNumber;project.annual=rate.valueAsNumber;
+ $('bankFigures').innerHTML=bankFigures(project);
+ return true
+}
+document.addEventListener('input',e=>{
+ if(['annualRate','ownMoney'].includes(e.target.id))readLoan()
+});
+function bankAction(k){
+ if(k==='loanExample')return bankExample();
+ if(k==='bankMode'){
+  // A project created before the bank option has only store terms.
+  project={term:36,cash:0,annual:10,...project,funding:'bank'};
+  return stayHere()
+ }
+ if(k.startsWith('months-')){
+  if(!readLoan(true))return;
+  project.term=Number(k.split('-')[1]);return stayHere()
+ }
+ if(k==='bankFile'){if(readLoan(true))saveBankSummary(project);return}
+ if(k==='bankCheck'){
+  if(!readLoan(true))return;
+  responseMode='';return go('checkRoof')
+ }
+ if(['bankYes','bankPart','bankNo'].includes(k)){
+  responseMode=k;return stayHere()
+ }
+ return false
+}
+
+
 const lenderNote=()=>`<p class="roofHint">${local('Przykład 0% bez opłat. Tylko zakup w sklepie. To nie oferta banku ani decyzja kredytowa.|Пример под 0% без комиссий только на покупку в магазине. Это расчёт для демо. Банк не рассматривал заявку.|Приклад під 0% без комісій лише на покупку в магазині. Схвалення банку немає.|Example only. 0% with no fees covers the store order only. No bank offer or credit approval.')}</p>`;
 const payLabel=p=>p.months?t('splitPay'):t('fullNow');
 const monthLabel=()=>local('mies.|мес.|міс.|mo.');
@@ -1305,8 +1497,9 @@ const totalRoof=p=>`<div class="paper bidCard billTotal">
  <p class="roofHint">${local('Za prace zapłacisz ekipie po odbiorze, osobno od sklepu.|Бригаде платишь отдельно после приёмки работ.|Бригаді платиш окремо після приймання робіт.|Pay the crew separately after accepting the work.')}</p></div>`;
 function payRoof(){
  const p=project,{gross}=basket(p);
- return `${trail()}${phase(shops[p.shop].name,zl(gross)+' · '+local('razem za zakup|за покупку|за покупку|store total'))}
- <section class="paper bidCard"><div class="hours">${[0,12].map(m=>`<button data-a="plan-${m}" aria-pressed="${!!p.months===!!m}">${m?t('splitPay'):t('fullNow')}</button>`).join('')}</div>
+ if(viaBank(p))return bankView(p);
+ return `${trail()}${modeSwitch(p)}${phase(shops[p.shop].name,zl(gross)+' · '+local('razem za zakup|за покупку|за покупку|store total'))}
+ <section class="paper bidCard">
  ${p.months?`<div class="hours">${[6,12,24].map(m=>`<button data-a="term-${m}" aria-pressed="${p.months===m}">${m} ${monthLabel()}</button>`).join('')}</div>
  <label class="depositLabel">${local('Wpłata własna, zł|Первый взнос, zł|Перший внесок, zł|Down payment, zł')}<input id="advance" inputmode="numeric" type="number" step="1" min="0" max="${gross-1}" required value="${p.deposit}"></label>`:''}
  <div id="payments" aria-live="polite">${scheduleDetails(p)}</div>${p.months?lenderNote():''}</section>
@@ -1316,9 +1509,10 @@ function payRoof(){
 
 function checkoutRoof(done){
  const p=project;
+ if(viaBank(p))return bankCheckout(p,done);
  return `${trail()}${phase(done?local('Zapisano w demo|Заказ сохранён в демо|Замовлення збережено в демо|Demo order saved'):t('roof'),roofScope(p),true)}
  <section class="paper bidCard"><h3>${RoofMasters[p.foreman].name}</h3>
- ${prefix(t('district'),distName(p))}${prefix(t('meetRoof'),labelSlot(p.at))}
+ ${prefix(t('district'),distName(p))}${p.exampleLoan?'':prefix(t('meetRoof'),labelSlot(p.at))}
  ${prefix(t('measureRoof'),square(p.area))}
  ${prefix(local('Ekipa|Бригада|Бригада|Crew'),p.crew+' '+local('os.|чел.|осіб|people'))}
  ${prefix(t('teamCost'),zl(work(p)))}
@@ -1357,6 +1551,7 @@ document.addEventListener('input',e=>{
 });
 const roofIntent=txt=>/(?:^|\s)(?:dach(?:u|em|ów)?|крыш[ауие]|кровл[яию]|дах(?:у|ом)?|покрівл[яію]|roof(?:ing)?)(?=$|[\s.,!?])/iu.test(txt);
 function projectAction(k,b){
+ if(bankAction(k)!==false)return;
  const v=Number(k.split('-').at(-1));
  if(k.startsWith('roofRatings-'))return showReviews(v,true);
  if(k.startsWith('ratings-'))return showReviews(v,false);
@@ -1410,7 +1605,7 @@ function projectAction(k,b){
   return go('measureRoof')
  }
  if(k==='approveMeasure'){
-  if(readRoof())bookingChanged({survey:true,deposit:0},'teamRoof');
+  if(readRoof())bookingChanged({survey:true,deposit:0,cash:0},'teamRoof');
   return
  }
  if(k.startsWith('crew-')){project.crew=v;return stayHere()}
@@ -1421,17 +1616,21 @@ function projectAction(k,b){
  if(k.startsWith('ship-')){project.delivery=v;project.deposit=0;return stayHere()}
  if(k.startsWith('shop-')){
   if(project.shop!==v)project.deposit=0;
-  project.shop=v;return go('payRoof')
+  project.shop=v;if(project.cash>=bankGross(project))project.cash=0;return go('payRoof')
  }
  if(k.startsWith('plan-')||k.startsWith('term-')){
   if(k.startsWith('term-')&&!readAdvance())return $('advance').reportValidity()||undefined;
-  project.months=v;return stayHere()
+  project.funding='store';project.months=v;return stayHere()
  }
  if(k==='roofCheck'){
   if(!readAdvance())return $('advance').reportValidity()||undefined;
   return go('checkRoof')
  }
- if(k==='roofBuy')return bookingChanged({ordered:true},'savedRoof');
+ if(k==='roofBuy'){
+  if(page!=='checkRoof'||(viaBank(project)&&responseMode!=='bankYes'))return;
+  const next=plans().reduce((n,x)=>Math.max(n,+x.id.slice(2)),0)+1;
+  return bookingChanged({id:project.id||'D-'+String(next).padStart(3,'0'),ordered:true},'savedRoof')
+ }
  return false
 }
 const connected={...screensRoof,firms:leadsFeed,leads:leadsFeed,gigs,vacancy,lead,matches,timeslot,registerBiz};
@@ -1450,7 +1649,7 @@ function home(){
  <div class="chatTap">${lab('photo','photo','camera','camera')}<button class="placeholder" data-a="write">${t('write')}</button>${lab('assist','assist','go','go')}</div></section>
  ${portals()}${roofLink()}${sub('services','services')}${services(false)}
  ${sub('mine','jobs')}${plans().length?projectLink(plans()[0]):''}${related().length?clientRow(related()[0]):list.length?draftTile(list[0]):''}${card()}
- <div class="group more">${jump('leads','leads','loupe')}${jump('boardPro','proPanel','pro')}${jump('album','album','album')}${jump('benefits','benefits','people')}</div>`
+ <div class="group more">${jump('loanExample','sampleLoan','bankIcon')}${jump('leads','leads','loupe')}${jump('boardPro','proPanel','pro')}${jump('album','album','album')}${jump('benefits','benefits','people')}</div>`
 }
 function jobs(){return `${btn('create','newJob','plus','primary wide')}${btn('leads','leads','loupe','outline wide')}${plans().map(projectLink).join('')}${related().map(clientRow).join('')}${list.map(draftTile).join('')}${sub('prevJob')}${card()}<div class="group">${jump('new','new','two')}${jump('log','history','history')}${jump('boardClient','market','grid')}</div><p class="fine">${t('storage')}</p>`}
 
@@ -1521,7 +1720,7 @@ function thread(){
 const language=()=>`<label class="locale">${ic('globe')} ${t('lang')}${select('lang',titles,lang,t('lang'))}</label>`;
 function profile(){
  return `${userIntro()}${portals()}
- <div class="group">${language()}${jump('about','about','about')}${jump('album','album','album')}${jump('leads','leads','loupe')}${jump('boardPro','proPanel','pro')}${jump('boardClient','market','grid')}</div>
+ <div class="group">${language()}${jump('about','about','about')}${jump('album','album','album')}${jump('loanExample','sampleLoan','bankIcon')}${jump('leads','leads','loupe')}${jump('boardPro','proPanel','pro')}${jump('boardClient','market','grid')}</div>
  <div class="group">${jump('new','new','two')}${jump('info','info','help')}</div><p class="fine">${t('marketHint')} ${t('storage')}</p>`
 }
 function quote(){
@@ -1543,7 +1742,7 @@ function tabs(){
 function render(){
  paintStory();
  document.documentElement.lang=codes[lang];document.title='WorkHub · '+t('assist')+' · '+t('place');
- const body={...connected,home,jobs,assist,inbox,profile,details:review,review,thread,services:()=>`<h2>${t('selectQ')}</h2>${roofLink()}${services(true)}<div class="group">${jump('boardClient','market','grid')}${jump('leads','leads','loupe')}${jump('boardPro','proPanel','pro')}${jump('album','album','album')}${jump('benefits','benefits','people')}</div>`,board:()=>`<iframe id="board" title="${t('market')}"></iframe>`};
+ const body={...connected,home,jobs,assist,inbox,profile,details:review,review,thread,services:()=>`<h2>${t('selectQ')}</h2>${roofLink()}${services(true)}<div class="group">${jump('boardClient','market','grid')}${jump('loanExample','sampleLoan','bankIcon')}${jump('leads','leads','loupe')}${jump('boardPro','proPanel','pro')}${jump('album','album','album')}${jump('benefits','benefits','people')}</div>`,board:()=>`<iframe id="board" title="${t('market')}"></iframe>`};
  const chat=page==='thread'||page==='assist';
  $('app').innerHTML=`${head()}<main class="${page}">${(body[page]||quote)()}</main>${chat?composer():page==='board'?'':tabs()}`;
  if(page==='board'){window.openBoard($('board'),lang,marketRole,bridge,t('boardSend'));bridge=null}
@@ -1562,6 +1761,7 @@ function go(p){$('toast').hidden=true;
  if(p==='thread'&&talk.length)bottom()
 }
 function back(){$('toast').hidden=true;
+ if(page==='payRoof'&&project.exampleLoan&&stack.at(-1)==='roof')project=freshRoof();
  if(!$('veil').hidden)return closePanel();
  page=stack.pop()||'home';render()
 }
@@ -1726,7 +1926,8 @@ preset(['1','2'].includes(q.get('job'))?+q.get('job'):0);
 stack=[];page='home';render();
 const requested=q.get('screen');
 const jumpTo={gig:'gigs',jobsBoard:'gigs',companies:'firms',business:'firms',firm:'firms',pro:'leads'}[requested]||requested;
-if(jumpTo==='roof')go('roof');
+if(jumpTo==='finance')bankExample();
+else if(jumpTo==='roof')go('roof');
 else if(['gigs','firms','leads'].includes(jumpTo))openPortal(jumpTo);
 else if([...tabkeys,...steps,'services','thread'].includes(requested))go(requested);
 else if(q.has('job'))go('compare');
